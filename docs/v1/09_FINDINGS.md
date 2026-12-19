@@ -331,4 +331,95 @@ Written before any result existed; left unchanged below.
 - **Evidence:** `engine/results/gen004b-vs-gen003.json`, `engine/results/gen004tide-vs-gen003.json`, `engine/data/generations/gen-004.json`.
 - **What moved from gen-003:** queen 8.28 → 7.39, rook 4.83 → 4.24, bishop 3.53 → 3.12, knight 3.04 → 2.72 (every piece lighter relative to the pawn); the king's own pull `kappa` 1.88 → 2.63; `alpha` 0.46 → 0.54; the spec-1 Roche gain `beta` 1.49 → 2.75.
 - **Roche row at Gen 4:** switching the spec-1 Roche gauge off changes strength by **-6 [-16, +4]** (H0, `engine/results/ledger-gen004-roche0.json`). As at Gen 3 (F27): training keeps growing its weight, but it doesn't make the engine stronger. Growth of a weight under TDLeaf is not evidence a law helps.
-- **Caveat:** engine vs engine at fixed depth. No new ladder yet.
+- **Caveat:** engine vs engine at fixed depth. No new ladder yet (closed in F43).
+
+### F37 · Broken-universe load bounds and the equal-mass `m = 1` quiescence cliff (2026-12-18) · confirmed
+- **What:** `Params::validate()` in `kepler-core/src/params.rs` was widened to `LOAD_BOUNDS` (`m_r`, `m_q` down to `1.0`; `lambda_space` in `[-2, 2]`, `lambda_bind` in `[-1, 1]`) while keeping `GRAD_BOUNDS` unchanged for training projection (`02_LAWS_SPEC.md` §1). Four untrained broken-law variants of `gen-004` were built (`gen004-antigravity.json`, `gen004-equal-mass.json`, `gen004-vacuum.json`, `gen004-c1.json`).
+- **Unexpected side-observation:** Setting `m_n = m_b = m_r = m_q = 1.0` (every piece equal to one pawn) caused fixed-depth `kepler-train selfplay` to stall even at depth 2, while `m = 2.0`, `3.0`, and `4.43` all ran at normal speed (4.5 games/s at depth 3 for `4.43`). Fixed-node search (`400,000` nodes, as used in the browser) did not stall.
+- **Why:** In `search/mod.rs`, quiescence delta pruning uses a fixed 1-pawn slack (`stand + rest_mass(victim) + promo + 1.0 < alpha`). When every piece weighs `1.0 ku`, the slack equals a whole piece and held-space swings (~1–2 ku) outweigh capturing a queen, so almost no capture prunes and quiescence explodes in crowded positions.
+- **Consequence:** `gen004-equal-mass.json` uses `N = B = R = Q = 4.43` (matching the army-preserving Genesis start in F20) so it runs cleanly under both fixed-depth matches and browser node budgets. Determinism reference hashes (`engine/data/determinism/reference.json`) are bit-identical before and after the change.
+
+### F38 · Opening choices come from the physics, not move-generation order (2026-12-18) · confirmed
+- **What:** Pure static evaluation (zero search) of all 20 legal White first moves in Home (`gen-004`), paired with deterministic depth-4 and depth-6 opening choices from `startpos` and after `1.e4`, `1.d4`, `1.c4`, `1.Nf3` across seven universes.
+- **Evidence:** `engine/results/opening-probe.json`, `engine/results/opening-probe.md`, `scripts/audit/opening_probe.py`.
+- **Key numbers (Home static eval, zero search):**
+  - Top six first moves: `1.e3` (**+1.65 ku**), `1.e4` (**+1.40**), `1.d4` (**+1.04**), `1.d3` (**+0.89**), `1.c3` (**+0.88**), `1.c4` (**+0.63**).
+  - Fianchetto pawns tie next: `1.g3` and `1.b3` (**+0.43**).
+  - Bottom three (dead last): `1.a3` (**+0.07**), `1.h3` (**+0.05**), `1.Na3` (**+0.01**).
+- **Deterministic replies (depth 4 / depth 6):**
+  - **Material only** plays `a2a3` from startpos and `a7a5` against every White first move — pure move-generation order, because every move scores `0.00`.
+  - **Home** plays `e2e3` and replies `d7d5` or `e7e6` to every opening. It prefers `1.e3` over `1.e4` because `e3` opens both the queen and light-squared bishop's 2-hop light cones while staying defended on `e3`.
+  - **Short Light (`c = 1`)** shifts immediately to classical `1.e4` / `1.Nf3` and `1...d5` / `1...e5`: without 2-hop credit, `1.e3` loses its light-cone advantage.
+  - **Anti-Gravity (`lambda_space = -0.126`)** flips the static ranking upside down and plays `1.h3` / `1...h6` to hold as little of the board as possible.
+- **Reading:** Deterministic opening repetition in Home is driven by the physics field, not by alpha-beta move-generation bias.
+
+### F39 · Emergent chess habits and alien quirks across nine universes (2026-12-18) · confirmed
+- **What:** 200 self-play games per universe from the starting position (1,800 games total, zero human opening book, depth 4, first 6 plies randomised within `0.15 ku`, `max_plies = 200`, seed `20261218`) run on GitHub Actions (`r-baruah/kepler-64-compute`, run `50338589811`).
+- **Evidence:** `engine/results/behavior-audit.json`, `engine/results/behavior-audit.md`, `scripts/audit/behavior.py`.
+- **Table (depth 4, 200 games each):**
+
+  | Universe | Castling % | O-O / O-O-O | Center @ m10 | Minors dev @ m10 (of 4) | Early Q % (≤5 moves) | B/N @ m20 | Draw % | Avg plies | Top 1st move |
+  |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+  | Home (Gen 4) | 27.3% | 46 / 63 | 1.68 | 2.02 | 71.5% | 1.02 | 16.5% | 117.6 | `e2e3` (70) |
+  | Material only | 0.5% | 0 / 2 | 1.01 | 1.05 | 8.8% | 0.97 | 33.0% | 108.4 | `d2d4` (19) |
+  | Hunger (accretion) | 20.8% | 45 / 38 | 2.15 | 1.86 | 70.5% | 1.03 | 11.0% | 97.5 | `e2e3` (70) |
+  | Roche (strong king) | 22.2% | 32 / 57 | 1.72 | 2.10 | 69.2% | 1.06 | 15.5% | 109.0 | `e2e3` (70) |
+  | Undertow (tidal load) | 21.8% | 36 / 51 | 1.41 | 2.16 | 89.8% | 1.27 | 32.0% | 122.9 | `e2e3` (102) |
+  | Anti-Gravity | 12.0% | 43 / 5 | 0.89 | 2.02 | 2.5% | 1.07 | 57.5% | 140.3 | `f2f3` (57) |
+  | Equal Mass (4.43) | 25.0% | 56 / 44 | 1.72 | 2.56 | 18.0% | 1.08 | 13.0% | 99.6 | `b2b3` (37) |
+  | Vacuum (`sigma = 0`) | 37.2% | 33 / 116 | 1.97 | 2.30 | 43.0% | 1.37 | 20.0% | 110.1 | `e2e3` (102) |
+  | Short Light (`c = 1`) | 17.5% | 36 / 34 | 1.70 | 2.10 | 92.0% | 1.12 | 22.0% | 124.2 | `e2e3` (57) |
+
+- **Notable discoveries & side-clues for later study:**
+  - **Castling without king safety:** Home castles **55× more often** than material alone (27.3% vs 0.5%) and prefers **queenside castling** (`63` vs `46`), because `O-O-O` lands the rook on the central `d`-file where it immediately pulls down an open/semi-open central line.
+  - **Alien habit — early queen sorties:** **71.5%** of sides in Home move the queen in the first 5 moves (vs 8.8% material-only). Under Equal Mass (where the queen is no heavier than a knight) this drops to **18.0%**; under Anti-Gravity it collapses to **2.5%**. The queen's large mass (`7.39 ku`) makes bringing it out early a massive held-space windfall.
+  - **Vacuum (`sigma = 0`) hoards bishops and castles queenside:** Without flux spreading, long-range pieces are never diluted by shell size — `B/N` survival at move 20 jumps to **1.37** (highest of all universes) and queenside castling surges to **116 vs 33** kingside.
+  - **Hunger is the most crowded and violent:** Highest center occupation (`2.15` pieces), shortest games (`97.5` plies), and lowest draw rate (`11.0%`), as pieces fight over captures to grow heavier.
+  - **Anti-Gravity turns pacifist:** `57.5%` draws, longest games (`140.3` plies), lowest center occupation (`0.89`), top first move `1.f3` (`57/200`), and kingside-only castling (`43` vs `5`, tucking the rook away instead of centralising it).
+  - **Undertow White-first asymmetry (note from local depth-3 pilot):** In the 40-game depth-3 pilot, Undertow produced `33 W / 4 D / 3 L` with `100%` early queen and `40/40` `1.e3`, because the side moving first immediately loads enemy king-body pull. Worth checking White/Black score splits across all 9 depth-4 batches later.
+
+### F40 · Grandmaster vs. Physics audit on four famous attacking games (2026-12-18) · confirmed
+- **What:** Exact move-agreement audit comparing Kepler-64 (`gen-003`, depth 4) against Paul Morphy (Opera Game 1858), Adolf Anderssen (Immortal 1851, Evergreen 1852), and Bobby Fischer (Game of the Century 1956), read from the committed Replay v3 files in `engine/results/replays/`.
+- **Evidence:** `engine/results/grandmaster-audit.json`, `engine/results/grandmaster-audit.md`, `scripts/audit/grandmaster_audit.py`.
+- **Key numbers:**
+  - Overall exact move match: **89/207 plies (43.0%)** (winning master 41.9%, losing side 44.1%).
+  - **Opera Game (1858):** Matched **9/17 (53%)** of Morphy's moves, including **every move of the closing attack** from `11.Bxb5+` through `12.O-O-O`, `13.Rxd7` (exchange sacrifice), `14.Rd1` (down `−2.34 ku` in material, up `+1.14 ku` in held space, search `+1.46 ku`), `15.Bxd7+`, `16.Qb8+`, and `17.Rd8#`.
+  - **Game of the Century (1956):** Matched **18/41 (44%)** of Fischer's moves, including the entire windmill sequence (`18...Bxc4+`, `19...Ne2+`, `20...Nxd4+`, `21...Ne2+`, `22...Nc3+`) while down `−3.75 ku` in mass.
+  - **Immortal (35%) & Evergreen (38%):** Disagreed on Anderssen's quieter speculative sacrifices (`12.h4`, `14.Qf3`, `17.Nd5`) where compensation was pure king-hunt danger — consistent with Open Problem #1 (Kepler has no king-safety law).
+
+### F41 · Concrete board positions where rejected and broken laws fail (2026-12-18) · confirmed
+- **What:** Automated scan of 78 real positions (from `v0_closed_blunders.epd` and the committed replays) at depth 4, ranking the largest move disagreements between Home (`gen-004`) and Material-only, Hunger, Roche, and Anti-Gravity.
+- **Evidence:** `engine/results/broken-cases.json`, `engine/results/broken-cases.md`, `scripts/audit/broken_cases.py`.
+- **Highlighted concrete failures:**
+  - **Hunger (Opera Game, move 15):** Home plays Morphy's winning `15.Bxd7+` (`+5.96 ku`); Hunger plays `15.Bxf6` (`−1.48 ku`) to capture a heavier piece and absorb its weight.
+  - **Roche (ladder game, move 23):** Home pushes `g2g4` (`+1.62 ku`); Roche panics over enemy pull near the `f4` king and walks it to `g5` (`−1.62 ku`).
+  - **Anti-Gravity (self-play, move 21):** Home opens lines with `d2d3` (`+0.67 ku`); Anti-Gravity retreats its active `b2` bishop back to `c1` (`−1.78 ku`) just to shrink its own light cone.
+  - **Material-only vs. Home (Opera Game, move 9):** Home castles `e1g1` (`+0.92 ku`); Material-only has nothing to capture and pushes `a2a3` (`−0.63 ku`).
+
+### F42 · Gauss's law phase curve: flux spreading `sigma` peaks smoothly at Home (2026-12-18) · confirmed
+- **What:** Six values of `sigma` (`0.00, 0.20, 0.40, 0.75, 0.90, 1.00`) played against Home (`gen-004`, `sigma = 0.577`) over 2,000 deterministic games each at depth 4 (**12,000 games total**) on GitHub Actions (`r-baruah/kepler-64-compute`, determinism gate D8 passed).
+- **Evidence:** `engine/results/sigma-sweep-gen004.json`, `engine/results/sigma-sweep-gen004.md`, raw SPRT files in `engine/results/sigma-sweep/`, presets in `engine/data/ablations/sigma-sweep/`.
+- **Curve:**
+
+  | `sigma` | Meaning | W / D / L | Elo vs. Home [95% CI] |
+  |---:|---|---|---:|
+  | `0.00` | No spreading | 194 / 99 / 1,707 | **−343.3** [−366.7, −322.0] |
+  | `0.20` | Weak spreading | 483 / 120 / 1,397 | **−171.5** [−188.6, −155.1] |
+  | `0.40` | Partial spreading | 715 / 253 / 1,032 | **−55.5** [−70.0, −41.2] |
+  | `0.577` | Home (self-play) | — | **0.0** (baseline) |
+  | `0.75` | Stronger spreading | 843 / 277 / 880 | **−6.4** [−20.4, +7.5] |
+  | `0.90` | Near-conserved flux | 674 / 222 / 1,104 | **−75.9** [−91.2, −60.9] |
+  | `1.00` | Exact flux conservation | 559 / 190 / 1,251 | **−125.4** [−141.0, −110.2] |
+
+- **Reading:** Neither extreme works on a chessboard. With no spreading (`sigma = 0`), long-range pieces flood every square at full weight and collapse by **−343 Elo** (even steeper than the −129 Elo drop measured back at Gen 1 in F16, because Gen 4 relies more heavily on held space). With exact Gauss conservation (`sigma = 1`), opening lines dilutes per-square pull too steeply and costs **−125 Elo**. Self-play landed right on the broad peak (`sigma ≈ 0.58–0.75`).
+- **Caveat:** One constant swept with all other constants held fixed at `gen-004` values (no re-tuning per `sigma`).
+
+### F43 · Full-strength external match (Rustic Alpha 3.0.0) and Gen 4 Stockfish ladder (2026-12-18) · confirmed
+- **What (non-handicapped reference match):** Home (`gen-004`) against **Rustic Alpha 3.0.0** (full-strength, CCRL-rated Rust UCI engine with tapered piece-square tables), 200 games (100 balanced openings, both colours), `30+0.3`, Hash 32 MB each, on GitHub Actions (`r-baruah/kepler-64-compute`, run `50343441524`).
+  - **Result:** **114 W / 27 D / 59 L (63.8%)**, **+98.1 Elo [+53.2, +146.4]**. All 200 games finished cleanly (173 checkmates, 9 fifty-move, 9 threefold repetitions, 9 insufficient material; zero forfeits or timeouts).
+  - **Evidence:** `engine/results/match-gen004-vs-rustic3.json`.
+- **What (Gen 4 Stockfish 19 ladder):** Home (`gen-004`) against Stockfish 19 `UCI_LimitStrength` at `1500, 1700, 1900, 2100, 2300`, 200 games per rung (**1,000 games total**), `30+0.3`, Hash 32 MB each (`r-baruah/kepler-64-compute`, run `50345515787`).
+  - **Result:** 1500: **90.3%** (`179/3/18`) · 1700: **74.0%** (`148/0/52`) · 1900: **62.3%** (`123/3/74`) · 2100: **48.3%** (`95/3/102`, −12.2 [−60.5, +35.7]) · 2300: **41.3%** (`80/5/115`). Zero crashes or forfeits.
+  - **Evidence:** `engine/results/ladder-gen004.json`.
+- **Discarded diagnostic runs (logged for transparency):** Two earlier external-match candidates on CI were discarded before selecting Rustic Alpha 3.0.0: MinimalChess 0.4.1 exited immediately on UCI handshake on `ubuntu-latest` (missing `.NET` runtime), and Simbelmyne v1.0.0 forfeited 32 of 200 games by printing uppercase promotion strings (`c7c8Q`; on the 168 cleanly completed games Kepler scored 90W / 15D / 63L = 58.0%). Neither discarded run is used as evidence.
+- **Caveat:** Clock games are non-deterministic statistics with error bars (determinism rule D3). The website's fixed node-budget levels (`60k / 400k / 1.5M` nodes) still need their own node-budget ladder if we want to publish strength for the browser opponent specifically.

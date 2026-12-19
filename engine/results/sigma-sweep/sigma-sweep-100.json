@@ -1,0 +1,84 @@
+{
+  "bounds": {
+    "lower": -2.9444389791664403,
+    "upper": 2.9444389791664403
+  },
+  "config": {
+    "a_hash": "2d6b2403711a973c",
+    "alpha": 0.05,
+    "b_hash": "bdb755a5a6da1b40",
+    "beta": 0.05,
+    "created": "2026-12-18T17:05:45Z",
+    "deterministic": true,
+    "elo0": 0.0,
+    "elo1": 10.0,
+    "note": "result is for A versus B; judged once on the summed pentanomial",
+    "shard_config": {
+      "a": {
+        "file": "engine/data/ablations/sigma-sweep/gen004-sigma-100.json",
+        "generation": 4
+      },
+      "adjudication": {
+        "draw_after": 80,
+        "draw_ku": 0.15000000596046448,
+        "draw_plies": 20,
+        "enabled": true,
+        "resign_ku": 8.0,
+        "resign_plies": 6
+      },
+      "b": {
+        "file": "engine/data/generations/gen-004.json",
+        "generation": 4
+      },
+      "created": "2026-12-18T17:05:01Z",
+      "depth": 4,
+      "explore_plies": 6,
+      "hash_mb": 8,
+      "max_plies": 300,
+      "movetime_ms": null,
+      "note": "pentanomial = pairs scoring 0, 0.5, 1, 1.5, 2 for A",
+      "openings": "engine/data/openings/balanced-200.epd",
+      "openings_hash": "f572f886e751625c",
+      "pairs": 100,
+      "round_seed": 202700,
+      "shard_index": 0,
+      "threads": 4
+    },
+    "shard_seeds": [
+      4209383652298353511,
+      14247335029775309744,
+      4013185068188984401,
+      2265337790144412832,
+      7914366553186528514,
+      5247080256498555653,
+      7955424688062143550,
+      10168705801325836949,
+      56255650616958023,
+      13528745720695141316
+    ],
+    "shards": 10,
+    "spec": "v1.0-spec-1"
+  },
+  "elo": {
+    "estimate": -125.38692462547631,
+    "hi95": -110.22912760224641,
+    "lo95": -141.01690472182634,
+    "reliable": true
+  },
+  "games": 2000,
+  "llr": -26.234083796267583,
+  "pentanomial": [
+    393,
+    118,
+    356,
+    54,
+    79
+  ],
+  "result": "H0",
+  "shard_seconds_sum": 695.908,
+  "wdl": {
+    "d": 190,
+    "l": 1251,
+    "w": 559
+  }
+}

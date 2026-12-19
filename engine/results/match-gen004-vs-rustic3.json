@@ -1,0 +1,23 @@
+{
+  "name": "gen004-vs-rustic3",
+  "gen": "engine/data/generations/gen-004.json",
+  "opponent": "Rustic Alpha 3.0.0 (full strength, CCRL-rated Rust UCI engine, tapered PSTs)",
+  "tc": "30+0.3",
+  "deterministic": false,
+  "run": "https://github.com/r-baruah/kepler-64-compute/actions/runs/50343441524",
+  "games": 200,
+  "w": 114,
+  "d": 27,
+  "l": 59,
+  "score": 0.6375,
+  "elo_diff": 98.1,
+  "elo_diff_lo95": 53.2,
+  "elo_diff_hi95": 146.4,
+  "shards": 10,
+  "reasons": {
+    "checkmate": 173,
+    "fifty_move_rule": 9,
+    "threefold_repetition": 9,
+    "insufficient_material": 9
+  }
+}

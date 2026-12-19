@@ -1,0 +1,405 @@
+{
+  "home_static_first_moves": [
+    {
+      "move": "e2e3",
+      "static_white_ku": 1.6525118350982666,
+      "space_ku": 1.6244152784347534,
+      "bind_ku": 0.023975921794772148,
+      "roche_ku": 0.004120564553886652
+    },
+    {
+      "move": "e2e4",
+      "static_white_ku": 1.3977131843566895,
+      "space_ku": 1.4065191745758057,
+      "bind_ku": -0.013228191062808037,
+      "roche_ku": 0.004422155674546957
+    },
+    {
+      "move": "d2d4",
+      "static_white_ku": 1.044432520866394,
+      "space_ku": 1.111528754234314,
+      "bind_ku": -0.06787387281656265,
+      "roche_ku": 0.0007776348502375185
+    },
+    {
+      "move": "d2d3",
+      "static_white_ku": 0.890263557434082,
+      "space_ku": 0.9126548767089844,
+      "bind_ku": -0.023089582100510597,
+      "roche_ku": 0.000698267191182822
+    },
+    {
+      "move": "c2c3",
+      "static_white_ku": 0.884601891040802,
+      "space_ku": 0.8949110507965088,
+      "bind_ku": -0.013094821944832802,
+      "roche_ku": 0.0027856812812387943
+    },
+    {
+      "move": "c2c4",
+      "static_white_ku": 0.6312231421470642,
+      "space_ku": 0.6174746155738831,
+      "bind_ku": 0.012316908687353134,
+      "roche_ku": 0.0014316646847873926
+    },
+    {
+      "move": "g2g3",
+      "static_white_ku": 0.43123966455459595,
+      "space_ku": 0.3931855857372284,
+      "bind_ku": 0.03706502169370651,
+      "roche_ku": 0.0009890483925119042
+    },
+    {
+      "move": "b2b3",
+      "static_white_ku": 0.431239515542984,
+      "space_ku": 0.3931855857372284,
+      "bind_ku": 0.03706487640738487,
+      "roche_ku": 0.0009890483925119042
+    },
+    {
+      "move": "b1c3",
+      "static_white_ku": 0.3325909972190857,
+      "space_ku": 0.17199823260307312,
+      "bind_ku": 0.15996532142162323,
+      "roche_ku": 0.0006274580373428762
+    },
+    {
+      "move": "g2g4",
+      "static_white_ku": 0.32312649488449097,
+      "space_ku": 0.31390276551246643,
+      "bind_ku": 0.009223743341863155,
+      "roche_ku": 0.0
+    },
+    {
+      "move": "b2b4",
+      "static_white_ku": 0.32312601804733276,
+      "space_ku": 0.3139022886753082,
+      "bind_ku": 0.009223743341863155,
+      "roche_ku": 0.0
+    },
+    {
+      "move": "g1f3",
+      "static_white_ku": 0.2845301032066345,
+      "space_ku": 0.1811094880104065,
+      "bind_ku": 0.10213946551084518,
+      "roche_ku": 0.0012811478227376938
+    },
+    {
+      "move": "g1h3",
+      "static_white_ku": 0.1318913698196411,
+      "space_ku": 0.07680362462997437,
+      "bind_ku": 0.05427653342485428,
+      "roche_ku": 0.0008112219511531293
+    },
+    {
+      "move": "f2f3",
+      "static_white_ku": 0.10542131215333939,
+      "space_ku": 0.04483168199658394,
+      "bind_ku": 0.06058963015675545,
+      "roche_ku": 0.0
+    },
+    {
+      "move": "a2a4",
+      "static_white_ku": 0.07973718643188477,
+      "space_ku": 0.13352954387664795,
+      "bind_ku": -0.053792353719472885,
+      "roche_ku": 0.0
+    },
+    {
+      "move": "h2h4",
+      "static_white_ku": 0.07973669469356537,
+      "space_ku": 0.13352905213832855,
+      "bind_ku": -0.053792353719472885,
+      "roche_ku": 0.0
+    },
+    {
+      "move": "f2f4",
+      "static_white_ku": 0.07668103277683258,
+      "space_ku": 0.05656987801194191,
+      "bind_ku": 0.02011115290224552,
+      "roche_ku": 0.0
+    },
+    {
+      "move": "a2a3",
+      "static_white_ku": 0.07296419143676758,
+      "space_ku": 0.0362309068441391,
+      "bind_ku": 0.03673328831791878,
+      "roche_ku": 0.0
+    },
+    {
+      "move": "h2h3",
+      "static_white_ku": 0.047707922756671906,
+      "space_ku": 0.020135287195444107,
+      "bind_ku": 0.02757263369858265,
+      "roche_ku": 0.0
+    },
+    {
+      "move": "b1a3",
+      "static_white_ku": 0.007945157587528229,
+      "space_ku": 0.012422192841768265,
+      "bind_ku": -0.004477035254240036,
+      "roche_ku": 0.0
+    }
+  ],
+  "universes": [
+    {
+      "slug": "home",
+      "name": "Home (Gen 4)",
+      "gen_file": "engine/data/generations/gen-004.json",
+      "replies": {
+        "startpos": {
+          "d4_best": "e2e3",
+          "d4_score_ku": 0.0,
+          "d6_best": "e2e3",
+          "d6_score_ku": 0.0
+        },
+        "after 1.e4": {
+          "d4_best": "d7d5",
+          "d4_score_ku": -0.22,
+          "d6_best": "e7e6",
+          "d6_score_ku": -0.2
+        },
+        "after 1.d4": {
+          "d4_best": "e7e6",
+          "d4_score_ku": -0.24,
+          "d6_best": "e7e6",
+          "d6_score_ku": -0.26
+        },
+        "after 1.c4": {
+          "d4_best": "d7d5",
+          "d4_score_ku": 0.11,
+          "d6_best": "e7e6",
+          "d6_score_ku": 0.11
+        },
+        "after 1.Nf3": {
+          "d4_best": "e7e6",
+          "d4_score_ku": 0.27,
+          "d6_best": "e7e6",
+          "d6_score_ku": -0.11
+        }
+      }
+    },
+    {
+      "slug": "material",
+      "name": "Material only",
+      "gen_file": "engine/data/ablations/gen001-material-only.json",
+      "replies": {
+        "startpos": {
+          "d4_best": "a2a3",
+          "d4_score_ku": 0.0,
+          "d6_best": "a2a3",
+          "d6_score_ku": 0.0
+        },
+        "after 1.e4": {
+          "d4_best": "a7a5",
+          "d4_score_ku": 0.0,
+          "d6_best": "a7a5",
+          "d6_score_ku": 0.0
+        },
+        "after 1.d4": {
+          "d4_best": "a7a5",
+          "d4_score_ku": 0.0,
+          "d6_best": "a7a5",
+          "d6_score_ku": 0.0
+        },
+        "after 1.c4": {
+          "d4_best": "a7a5",
+          "d4_score_ku": 0.0,
+          "d6_best": "a7a5",
+          "d6_score_ku": 0.0
+        },
+        "after 1.Nf3": {
+          "d4_best": "a7a5",
+          "d4_score_ku": 0.0,
+          "d6_best": "a7a5",
+          "d6_score_ku": 0.0
+        }
+      }
+    },
+    {
+      "slug": "antigravity",
+      "name": "Anti-Gravity",
+      "gen_file": "engine/data/ablations/gen004-antigravity.json",
+      "replies": {
+        "startpos": {
+          "d4_best": "h2h3",
+          "d4_score_ku": 0.0,
+          "d6_best": "h2h3",
+          "d6_score_ku": 0.0
+        },
+        "after 1.e4": {
+          "d4_best": "h7h6",
+          "d4_score_ku": 0.01,
+          "d6_best": "h7h6",
+          "d6_score_ku": 0.06
+        },
+        "after 1.d4": {
+          "d4_best": "b8c6",
+          "d4_score_ku": 0.67,
+          "d6_best": "b8c6",
+          "d6_score_ku": 0.51
+        },
+        "after 1.c4": {
+          "d4_best": "b8c6",
+          "d4_score_ku": 0.64,
+          "d6_best": "b8c6",
+          "d6_score_ku": 0.51
+        },
+        "after 1.Nf3": {
+          "d4_best": "f7f6",
+          "d4_score_ku": 0.07,
+          "d6_best": "b8c6",
+          "d6_score_ku": -0.1
+        }
+      }
+    },
+    {
+      "slug": "equal-mass",
+      "name": "Equal Mass",
+      "gen_file": "engine/data/ablations/gen004-equal-mass.json",
+      "replies": {
+        "startpos": {
+          "d4_best": "e2e3",
+          "d4_score_ku": 0.0,
+          "d6_best": "d2d4",
+          "d6_score_ku": 0.07
+        },
+        "after 1.e4": {
+          "d4_best": "e7e6",
+          "d4_score_ku": -0.21,
+          "d6_best": "e7e6",
+          "d6_score_ku": -0.28
+        },
+        "after 1.d4": {
+          "d4_best": "e7e6",
+          "d4_score_ku": -0.21,
+          "d6_best": "e7e6",
+          "d6_score_ku": -0.28
+        },
+        "after 1.c4": {
+          "d4_best": "d7d5",
+          "d4_score_ku": 0.14,
+          "d6_best": "e7e6",
+          "d6_score_ku": 0.06
+        },
+        "after 1.Nf3": {
+          "d4_best": "e7e6",
+          "d4_score_ku": -0.11,
+          "d6_best": "b8c6",
+          "d6_score_ku": -0.25
+        }
+      }
+    },
+    {
+      "slug": "vacuum",
+      "name": "Vacuum (sigma=0)",
+      "gen_file": "engine/data/ablations/gen004-vacuum.json",
+      "replies": {
+        "startpos": {
+          "d4_best": "e2e3",
+          "d4_score_ku": 0.11,
+          "d6_best": "d2d4",
+          "d6_score_ku": 0.07
+        },
+        "after 1.e4": {
+          "d4_best": "d7d5",
+          "d4_score_ku": -0.61,
+          "d6_best": "e7e6",
+          "d6_score_ku": -0.74
+        },
+        "after 1.d4": {
+          "d4_best": "d7d5",
+          "d4_score_ku": -0.85,
+          "d6_best": "d7d5",
+          "d6_score_ku": -0.59
+        },
+        "after 1.c4": {
+          "d4_best": "e7e5",
+          "d4_score_ku": 0.07,
+          "d6_best": "d7d5",
+          "d6_score_ku": 0.39
+        },
+        "after 1.Nf3": {
+          "d4_best": "e7e6",
+          "d4_score_ku": 0.37,
+          "d6_best": "e7e5",
+          "d6_score_ku": -0.47
+        }
+      }
+    },
+    {
+      "slug": "short-light",
+      "name": "Short-Sighted (c=1)",
+      "gen_file": "engine/data/ablations/gen004-c1.json",
+      "replies": {
+        "startpos": {
+          "d4_best": "e2e4",
+          "d4_score_ku": 0.0,
+          "d6_best": "g1f3",
+          "d6_score_ku": 0.0
+        },
+        "after 1.e4": {
+          "d4_best": "d7d5",
+          "d4_score_ku": 0.09,
+          "d6_best": "e7e5",
+          "d6_score_ku": -0.12
+        },
+        "after 1.d4": {
+          "d4_best": "d7d5",
+          "d4_score_ku": -0.18,
+          "d6_best": "d7d5",
+          "d6_score_ku": -0.12
+        },
+        "after 1.c4": {
+          "d4_best": "e7e5",
+          "d4_score_ku": 0.02,
+          "d6_best": "d7d5",
+          "d6_score_ku": 0.1
+        },
+        "after 1.Nf3": {
+          "d4_best": "d7d5",
+          "d4_score_ku": -0.18,
+          "d6_best": "d7d5",
+          "d6_score_ku": -0.12
+        }
+      }
+    },
+    {
+      "slug": "roche",
+      "name": "Roche",
+      "gen_file": "engine/data/ablations/gen004-strong-roche.json",
+      "replies": {
+        "startpos": {
+          "d4_best": "e2e3",
+          "d4_score_ku": 0.0,
+          "d6_best": "e2e3",
+          "d6_score_ku": 0.0
+        },
+        "after 1.e4": {
+          "d4_best": "d7d5",
+          "d4_score_ku": -0.21,
+          "d6_best": "e7e6",
+          "d6_score_ku": -0.19
+        },
+        "after 1.d4": {
+          "d4_best": "e7e6",
+          "d4_score_ku": -0.23,
+          "d6_best": "e7e6",
+          "d6_score_ku": -0.18
+        },
+        "after 1.c4": {
+          "d4_best": "d7d5",
+          "d4_score_ku": 0.13,
+          "d6_best": "e7e6",
+          "d6_score_ku": 0.11
+        },
+        "after 1.Nf3": {
+          "d4_best": "e7e6",
+          "d4_score_ku": 0.28,
+          "d6_best": "e7e6",
+          "d6_score_ku": -0.11
+        }
+      }
+    }
+  ]
+}

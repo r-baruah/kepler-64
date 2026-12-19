@@ -1,0 +1,484 @@
+{
+  "setup": {
+    "opening": "startpos (no human opening book)",
+    "games_per_universe": 200,
+    "depth": 4,
+    "max_plies": 200,
+    "explore_plies": 6,
+    "explore_margin_ku": 0.15,
+    "seed": 20261218,
+    "run": "https://github.com/r-baruah/kepler-64-compute/actions/runs/50338589811"
+  },
+  "universes": [
+    {
+      "slug": "home",
+      "name": "Home (Gen 4)",
+      "gen_file": "engine/data/generations/gen-004.json",
+      "games": 200,
+      "mean_plies": 117.6,
+      "checkmate_rate": 0.065,
+      "draw_rate": 0.165,
+      "castling_rate_per_side": 0.2725,
+      "castled_kingside": 46,
+      "castled_queenside": 63,
+      "mean_castle_ply": 29.1,
+      "center_pieces_ply10": 1.6,
+      "center_pieces_ply20": 1.68,
+      "minors_developed_by_move10": 2.02,
+      "early_queen_rate_per_side": 0.715,
+      "bishop_knight_ratio_ply40": 1.02,
+      "top_white_first_moves": [
+        [
+          "e2e3",
+          70
+        ],
+        [
+          "d2d4",
+          67
+        ],
+        [
+          "e2e4",
+          63
+        ]
+      ],
+      "top_black_first_moves": [
+        [
+          "e7e6",
+          57
+        ],
+        [
+          "d7d5",
+          57
+        ],
+        [
+          "e7e5",
+          38
+        ],
+        [
+          "d7d6",
+          27
+        ],
+        [
+          "b7b6",
+          21
+        ]
+      ]
+    },
+    {
+      "slug": "material",
+      "name": "Material only",
+      "gen_file": "engine/data/ablations/gen001-material-only.json",
+      "games": 200,
+      "mean_plies": 108.4,
+      "checkmate_rate": 0.035,
+      "draw_rate": 0.33,
+      "castling_rate_per_side": 0.005,
+      "castled_kingside": 0,
+      "castled_queenside": 2,
+      "mean_castle_ply": 52.0,
+      "center_pieces_ply10": 0.59,
+      "center_pieces_ply20": 1.01,
+      "minors_developed_by_move10": 1.05,
+      "early_queen_rate_per_side": 0.0875,
+      "bishop_knight_ratio_ply40": 0.97,
+      "top_white_first_moves": [
+        [
+          "d2d4",
+          19
+        ],
+        [
+          "d2d3",
+          18
+        ],
+        [
+          "e2e4",
+          13
+        ],
+        [
+          "a2a4",
+          13
+        ],
+        [
+          "g2g3",
+          11
+        ]
+      ],
+      "top_black_first_moves": [
+        [
+          "g7g6",
+          18
+        ],
+        [
+          "b7b6",
+          16
+        ],
+        [
+          "g8f6",
+          12
+        ],
+        [
+          "b8c6",
+          11
+        ],
+        [
+          "c7c6",
+          11
+        ]
+      ]
+    },
+    {
+      "slug": "hunger",
+      "name": "Hunger (accretion)",
+      "gen_file": "engine/data/ablations/gen004-accretion.json",
+      "games": 200,
+      "mean_plies": 97.5,
+      "checkmate_rate": 0.005,
+      "draw_rate": 0.11,
+      "castling_rate_per_side": 0.2075,
+      "castled_kingside": 45,
+      "castled_queenside": 38,
+      "mean_castle_ply": 33.5,
+      "center_pieces_ply10": 1.87,
+      "center_pieces_ply20": 2.15,
+      "minors_developed_by_move10": 1.86,
+      "early_queen_rate_per_side": 0.705,
+      "bishop_knight_ratio_ply40": 1.03,
+      "top_white_first_moves": [
+        [
+          "e2e3",
+          70
+        ],
+        [
+          "d2d4",
+          67
+        ],
+        [
+          "e2e4",
+          63
+        ]
+      ],
+      "top_black_first_moves": [
+        [
+          "e7e6",
+          57
+        ],
+        [
+          "d7d5",
+          57
+        ],
+        [
+          "e7e5",
+          38
+        ],
+        [
+          "d7d6",
+          27
+        ],
+        [
+          "b7b6",
+          21
+        ]
+      ]
+    },
+    {
+      "slug": "roche",
+      "name": "Roche (strong king)",
+      "gen_file": "engine/data/ablations/gen004-strong-roche.json",
+      "games": 200,
+      "mean_plies": 109.0,
+      "checkmate_rate": 0.015,
+      "draw_rate": 0.155,
+      "castling_rate_per_side": 0.2225,
+      "castled_kingside": 32,
+      "castled_queenside": 57,
+      "mean_castle_ply": 29.2,
+      "center_pieces_ply10": 1.59,
+      "center_pieces_ply20": 1.72,
+      "minors_developed_by_move10": 2.1,
+      "early_queen_rate_per_side": 0.6925,
+      "bishop_knight_ratio_ply40": 1.06,
+      "top_white_first_moves": [
+        [
+          "e2e3",
+          70
+        ],
+        [
+          "d2d4",
+          67
+        ],
+        [
+          "e2e4",
+          63
+        ]
+      ],
+      "top_black_first_moves": [
+        [
+          "e7e6",
+          76
+        ],
+        [
+          "d7d5",
+          65
+        ],
+        [
+          "e7e5",
+          38
+        ],
+        [
+          "b7b6",
+          21
+        ]
+      ]
+    },
+    {
+      "slug": "undertow",
+      "name": "Undertow (tidal load)",
+      "gen_file": "engine/data/ablations/gen004-tidal.json",
+      "games": 200,
+      "mean_plies": 122.9,
+      "checkmate_rate": 0.025,
+      "draw_rate": 0.32,
+      "castling_rate_per_side": 0.2175,
+      "castled_kingside": 36,
+      "castled_queenside": 51,
+      "mean_castle_ply": 29.8,
+      "center_pieces_ply10": 0.84,
+      "center_pieces_ply20": 1.41,
+      "minors_developed_by_move10": 2.16,
+      "early_queen_rate_per_side": 0.8975,
+      "bishop_knight_ratio_ply40": 1.27,
+      "top_white_first_moves": [
+        [
+          "e2e3",
+          102
+        ],
+        [
+          "e2e4",
+          98
+        ]
+      ],
+      "top_black_first_moves": [
+        [
+          "e7e6",
+          149
+        ],
+        [
+          "d7d5",
+          51
+        ]
+      ]
+    },
+    {
+      "slug": "antigravity",
+      "name": "Anti-Gravity",
+      "gen_file": "engine/data/ablations/gen004-antigravity.json",
+      "games": 200,
+      "mean_plies": 140.3,
+      "checkmate_rate": 0.125,
+      "draw_rate": 0.575,
+      "castling_rate_per_side": 0.12,
+      "castled_kingside": 43,
+      "castled_queenside": 5,
+      "mean_castle_ply": 18.2,
+      "center_pieces_ply10": 0.68,
+      "center_pieces_ply20": 0.89,
+      "minors_developed_by_move10": 2.02,
+      "early_queen_rate_per_side": 0.025,
+      "bishop_knight_ratio_ply40": 1.07,
+      "top_white_first_moves": [
+        [
+          "f2f3",
+          57
+        ],
+        [
+          "e2e3",
+          51
+        ],
+        [
+          "h2h3",
+          47
+        ],
+        [
+          "d2d3",
+          45
+        ]
+      ],
+      "top_black_first_moves": [
+        [
+          "h7h6",
+          47
+        ],
+        [
+          "e7e6",
+          46
+        ],
+        [
+          "f7f6",
+          38
+        ],
+        [
+          "d7d6",
+          28
+        ],
+        [
+          "e7e5",
+          24
+        ]
+      ]
+    },
+    {
+      "slug": "equal-mass",
+      "name": "Equal Mass (N=B=R=Q=4.43)",
+      "gen_file": "engine/data/ablations/gen004-equal-mass.json",
+      "games": 200,
+      "mean_plies": 99.6,
+      "checkmate_rate": 0.035,
+      "draw_rate": 0.13,
+      "castling_rate_per_side": 0.25,
+      "castled_kingside": 56,
+      "castled_queenside": 44,
+      "mean_castle_ply": 26.4,
+      "center_pieces_ply10": 1.75,
+      "center_pieces_ply20": 1.72,
+      "minors_developed_by_move10": 2.56,
+      "early_queen_rate_per_side": 0.18,
+      "bishop_knight_ratio_ply40": 1.08,
+      "top_white_first_moves": [
+        [
+          "b2b3",
+          37
+        ],
+        [
+          "g2g3",
+          35
+        ],
+        [
+          "d2d4",
+          35
+        ],
+        [
+          "b1c3",
+          33
+        ],
+        [
+          "e2e4",
+          30
+        ]
+      ],
+      "top_black_first_moves": [
+        [
+          "e7e6",
+          36
+        ],
+        [
+          "d7d5",
+          35
+        ],
+        [
+          "b8c6",
+          34
+        ],
+        [
+          "e7e5",
+          31
+        ],
+        [
+          "b7b6",
+          25
+        ]
+      ]
+    },
+    {
+      "slug": "vacuum",
+      "name": "Vacuum (sigma = 0)",
+      "gen_file": "engine/data/ablations/gen004-vacuum.json",
+      "games": 200,
+      "mean_plies": 110.1,
+      "checkmate_rate": 0.0,
+      "draw_rate": 0.2,
+      "castling_rate_per_side": 0.3725,
+      "castled_kingside": 33,
+      "castled_queenside": 116,
+      "mean_castle_ply": 23.0,
+      "center_pieces_ply10": 1.98,
+      "center_pieces_ply20": 1.97,
+      "minors_developed_by_move10": 2.3,
+      "early_queen_rate_per_side": 0.43,
+      "bishop_knight_ratio_ply40": 1.37,
+      "top_white_first_moves": [
+        [
+          "e2e3",
+          102
+        ],
+        [
+          "e2e4",
+          98
+        ]
+      ],
+      "top_black_first_moves": [
+        [
+          "e7e5",
+          102
+        ],
+        [
+          "d7d5",
+          98
+        ]
+      ]
+    },
+    {
+      "slug": "short-light",
+      "name": "Short-Sighted (c = 1)",
+      "gen_file": "engine/data/ablations/gen004-c1.json",
+      "games": 200,
+      "mean_plies": 124.2,
+      "checkmate_rate": 0.085,
+      "draw_rate": 0.22,
+      "castling_rate_per_side": 0.175,
+      "castled_kingside": 36,
+      "castled_queenside": 34,
+      "mean_castle_ply": 26.1,
+      "center_pieces_ply10": 1.36,
+      "center_pieces_ply20": 1.7,
+      "minors_developed_by_move10": 2.1,
+      "early_queen_rate_per_side": 0.92,
+      "bishop_knight_ratio_ply40": 1.12,
+      "top_white_first_moves": [
+        [
+          "e2e3",
+          57
+        ],
+        [
+          "d2d4",
+          51
+        ],
+        [
+          "e2e4",
+          47
+        ],
+        [
+          "d2d3",
+          45
+        ]
+      ],
+      "top_black_first_moves": [
+        [
+          "d7d6",
+          85
+        ],
+        [
+          "d7d5",
+          61
+        ],
+        [
+          "e7e5",
+          38
+        ],
+        [
+          "e7e6",
+          16
+        ]
+      ]
+    }
+  ]
+}

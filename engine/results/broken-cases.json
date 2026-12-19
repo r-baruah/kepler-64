@@ -1,0 +1,3025 @@
+{
+  "material_vs_home": [
+    {
+      "source": "ladder-loss-sf2300-gen003-d4.json:ply28",
+      "fen": "Qn2r1k1/p5pp/bpp5/2P1pP2/7q/2PP1P2/P2N2PP/R1B1KB1n w Q - 2 15",
+      "turn": "w",
+      "home_move": "e1e2",
+      "home_score_ku": 1.14,
+      "other_move": "e1d1",
+      "other_score_ku": 1.48,
+      "home_eval_of_other_move_ku": -0.01,
+      "home_loss_ku": 1.15,
+      "other_breakdown": {
+        "bind": 0.0,
+        "black_king": {
+          "binding": 13.049470901489258,
+          "body": [
+            "f7",
+            "g7",
+            "h7",
+            "f8",
+            "g8",
+            "h8"
+          ],
+          "break_ratio": 0.13686968386173248,
+          "eta": 0.1883862167596817,
+          "gauge": 0.18830271065235138,
+          "square": "g8",
+          "stress": 2.4583404064178467
+        },
+        "material": 2.476893186569214,
+        "roche": -0.0,
+        "score_white": 2.476893186569214,
+        "space": -0.0,
+        "white_king": {
+          "binding": 9.397079467773438,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2"
+          ],
+          "break_ratio": 0.7824413180351257,
+          "eta": 1.0769453048706055,
+          "gauge": 0.40895771980285645,
+          "square": "e1",
+          "stress": 10.120140075683594
+        }
+      },
+      "home_breakdown": {
+        "bind": 0.36407989263534546,
+        "black_king": {
+          "binding": 13.41563606262207,
+          "body": [
+            "f7",
+            "g7",
+            "h7",
+            "f8",
+            "g8",
+            "h8"
+          ],
+          "break_ratio": 0.1320326328277588,
+          "eta": 0.20606161653995514,
+          "gauge": 0.0107528455555439,
+          "square": "g8",
+          "stress": 2.7644476890563965
+        },
+        "material": 2.401514768600464,
+        "roche": -0.12030074000358582,
+        "score_white": 1.1310423612594604,
+        "space": -1.5142515897750854,
+        "white_king": {
+          "binding": 10.901869773864746,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2"
+          ],
+          "break_ratio": 0.45251360535621643,
+          "eta": 0.7062320709228516,
+          "gauge": 0.05456812307238579,
+          "square": "e1",
+          "stress": 7.699249744415283
+        }
+      }
+    },
+    {
+      "source": "selfplay-gen003-d4-s6.json:ply28",
+      "fen": "2b1k1r1/r1p2pp1/2pb3p/3p4/Pn2p1nQ/1P2P3/1BPP1PPP/R2K2NR w - - 4 15",
+      "turn": "w",
+      "home_move": "f2f4",
+      "home_score_ku": 2.57,
+      "other_move": "f2f3",
+      "other_score_ku": 4.79,
+      "home_eval_of_other_move_ku": 1.62,
+      "home_loss_ku": 0.95,
+      "other_breakdown": {
+        "bind": 0.0,
+        "black_king": {
+          "binding": 14.740610122680664,
+          "body": [
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.48236289620399475,
+          "eta": 0.6639200448989868,
+          "gauge": 0.29395800828933716,
+          "square": "e8",
+          "stress": 9.78658676147461
+        },
+        "material": 4.791730880737305,
+        "roche": 0.0,
+        "score_white": 4.791730880737305,
+        "space": 0.0,
+        "white_king": {
+          "binding": 12.378825187683105,
+          "body": [
+            "c1",
+            "d1",
+            "e1",
+            "c2",
+            "d2",
+            "e2"
+          ],
+          "break_ratio": 0.12891899049282074,
+          "eta": 0.17744295299053192,
+          "gauge": 0.18625424802303314,
+          "square": "d1",
+          "stress": 2.196535348892212
+        }
+      },
+      "home_breakdown": {
+        "bind": 0.24971066415309906,
+        "black_king": {
+          "binding": 15.24685001373291,
+          "body": [
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.30249378085136414,
+          "eta": 0.47209811210632324,
+          "gauge": 0.02573736570775509,
+          "square": "e8",
+          "stress": 7.198009014129639
+        },
+        "material": 2.5414857864379883,
+        "roche": 0.045219454914331436,
+        "score_white": 3.091251850128174,
+        "space": 0.2548361122608185,
+        "white_king": {
+          "binding": 13.230066299438477,
+          "body": [
+            "c1",
+            "d1",
+            "e1",
+            "c2",
+            "d2",
+            "e2"
+          ],
+          "break_ratio": 0.10321541875600815,
+          "eta": 0.16108696162700653,
+          "gauge": 0.009267781861126423,
+          "square": "d1",
+          "stress": 2.1311912536621094
+        }
+      }
+    },
+    {
+      "source": "ladder-win-sf2300-gen003-d4.json:ply32",
+      "fen": "r6r/1bqpk1bp/pnn3p1/4p3/1PP2P2/1Q2P2N/1B1P3P/RN1K1BR1 b - - 2 17",
+      "turn": "b",
+      "home_move": "c6d8",
+      "home_score_ku": -1.89,
+      "other_move": "g7f8",
+      "other_score_ku": -1.0,
+      "home_eval_of_other_move_ku": -2.68,
+      "home_loss_ku": 0.79,
+      "other_breakdown": {
+        "bind": -0.0,
+        "black_king": {
+          "binding": 44.273441314697266,
+          "body": [
+            "d6",
+            "e6",
+            "f6",
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.04195072501897812,
+          "eta": 0.05774060636758804,
+          "gauge": 0.16496337950229645,
+          "square": "e7",
+          "stress": 2.55637526512146
+        },
+        "material": 1.0,
+        "roche": -0.0,
+        "score_white": 1.0,
+        "space": 0.0,
+        "white_king": {
+          "binding": 19.812742233276367,
+          "body": [
+            "c1",
+            "d1",
+            "e1",
+            "c2",
+            "d2",
+            "e2"
+          ],
+          "break_ratio": 0.048485636711120605,
+          "eta": 0.06673520058393478,
+          "gauge": 0.16649284958839417,
+          "square": "d1",
+          "stress": 1.3222073316574097
+        }
+      },
+      "home_breakdown": {
+        "bind": -0.4704125225543976,
+        "black_king": {
+          "binding": 39.48466110229492,
+          "body": [
+            "d6",
+            "e6",
+            "f6",
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.04959278181195259,
+          "eta": 0.07739880681037903,
+          "gauge": 0.007024839054793119,
+          "square": "e7",
+          "stress": 3.056065559387207
+        },
+        "material": 1.0,
+        "roche": 2.837326428561937e-05,
+        "score_white": 1.5786268711090088,
+        "space": 1.049010992050171,
+        "white_king": {
+          "binding": 19.16454315185547,
+          "body": [
+            "c1",
+            "d1",
+            "e1",
+            "c2",
+            "d2",
+            "e2"
+          ],
+          "break_ratio": 0.04930823668837547,
+          "eta": 0.07695472240447998,
+          "gauge": 0.007014505099505186,
+          "square": "d1",
+          "stress": 1.4748021364212036
+        }
+      }
+    },
+    {
+      "source": "ladder-win-sf2300-gen003-d4.json:ply24",
+      "fen": "r4b1r/1bqp1k1p/pnn1ppp1/8/1P3PP1/2PQP2N/1B1P3P/RN1K1BR1 b - g3 0 13",
+      "turn": "b",
+      "home_move": "a6a5",
+      "home_score_ku": -1.15,
+      "other_move": "f7e8",
+      "other_score_ku": -1.0,
+      "home_eval_of_other_move_ku": -1.9,
+      "home_loss_ku": 0.75,
+      "other_breakdown": {
+        "bind": -0.0,
+        "black_king": {
+          "binding": 28.569475173950195,
+          "body": [
+            "e6",
+            "f6",
+            "g6",
+            "e7",
+            "f7",
+            "g7",
+            "e8",
+            "f8",
+            "g8"
+          ],
+          "break_ratio": 0.16039437055587769,
+          "eta": 0.2207653969526291,
+          "gauge": 0.19446493685245514,
+          "square": "f7",
+          "stress": 6.3071513175964355
+        },
+        "material": 1.0,
+        "roche": 0.0,
+        "score_white": 1.0,
+        "space": 0.0,
+        "white_king": {
+          "binding": 21.204681396484375,
+          "body": [
+            "c1",
+            "d1",
+            "e1",
+            "c2",
+            "d2",
+            "e2"
+          ],
+          "break_ratio": 0.023735223338007927,
+          "eta": 0.03266895189881325,
+          "gauge": 0.16075967252254486,
+          "square": "d1",
+          "stress": 0.6927347183227539
+        }
+      },
+      "home_breakdown": {
+        "bind": -0.1597764939069748,
+        "black_king": {
+          "binding": 28.904783248901367,
+          "body": [
+            "e6",
+            "f6",
+            "g6",
+            "e7",
+            "f7",
+            "g7",
+            "e8",
+            "f8",
+            "g8"
+          ],
+          "break_ratio": 0.12719257175922394,
+          "eta": 0.19850778579711914,
+          "gauge": 0.010487913154065609,
+          "square": "f7",
+          "stress": 5.737824440002441
+        },
+        "material": 1.0,
+        "roche": 0.011569543741643429,
+        "score_white": 1.6961617469787598,
+        "space": 0.8443687558174133,
+        "white_king": {
+          "binding": 19.919931411743164,
+          "body": [
+            "c1",
+            "d1",
+            "e1",
+            "c2",
+            "d2",
+            "e2"
+          ],
+          "break_ratio": 0.027753332629799843,
+          "eta": 0.043314263224601746,
+          "gauge": 0.006274117156863213,
+          "square": "d1",
+          "stress": 0.8628171682357788
+        }
+      }
+    },
+    {
+      "source": "human-opera-game-1858-gen003-d4.json:ply16",
+      "fen": "rn2kb1r/pp2qppp/2p2n2/4p3/2B1P3/1QN5/PPP2PPP/R1B1K2R w KQkq - 0 9",
+      "turn": "w",
+      "home_move": "e1g1",
+      "home_score_ku": 0.92,
+      "other_move": "a2a3",
+      "other_score_ku": 0.48,
+      "home_eval_of_other_move_ku": 0.29,
+      "home_loss_ku": 0.63,
+      "other_breakdown": {
+        "bind": -0.0,
+        "black_king": {
+          "binding": 27.669729232788086,
+          "body": [
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.09018677473068237,
+          "eta": 0.12413228303194046,
+          "gauge": 0.17652077972888947,
+          "square": "e8",
+          "stress": 3.434706687927246
+        },
+        "material": 0.47689318656921387,
+        "roche": 0.0,
+        "score_white": 0.47689318656921387,
+        "space": 0.0,
+        "white_king": {
+          "binding": 17.68592071533203,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2"
+          ],
+          "break_ratio": 0.08993440121412277,
+          "eta": 0.12378491461277008,
+          "gauge": 0.1764586865901947,
+          "square": "e1",
+          "stress": 2.1892502307891846
+        }
+      },
+      "home_breakdown": {
+        "bind": -0.21474818885326385,
+        "black_king": {
+          "binding": 21.75982666015625,
+          "body": [
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.09615204483270645,
+          "eta": 0.15006324648857117,
+          "gauge": 0.008935944177210331,
+          "square": "e8",
+          "stress": 3.265350103378296
+        },
+        "material": 0.40151476860046387,
+        "roche": 0.0019178648944944143,
+        "score_white": 0.9921480417251587,
+        "space": 0.8034636378288269,
+        "white_king": {
+          "binding": 17.612972259521484,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2"
+          ],
+          "break_ratio": 0.0803932175040245,
+          "eta": 0.1254686415195465,
+          "gauge": 0.008237429894506931,
+          "square": "e1",
+          "stress": 2.2098755836486816
+        }
+      }
+    },
+    {
+      "source": "v0_closed_blunders#2",
+      "fen": "r1b1kbnr/pp3ppp/1qn1p3/4P3/2BP4/2P2N2/PP3PPP/RNB1K2R b KQkq - 0 1",
+      "turn": "b",
+      "home_move": "c6a5",
+      "home_score_ku": 7.07,
+      "other_move": "a7a5",
+      "other_score_ku": 8.58,
+      "home_eval_of_other_move_ku": 6.45,
+      "home_loss_ku": 0.62,
+      "other_breakdown": {
+        "bind": -0.0,
+        "black_king": {
+          "binding": 19.465911865234375,
+          "body": [
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.03335213288664818,
+          "eta": 0.04590558260679245,
+          "gauge": 0.16296812891960144,
+          "square": "e8",
+          "stress": 0.8935940265655518
+        },
+        "material": -8.575230598449707,
+        "roche": 0.0,
+        "score_white": -8.575230598449707,
+        "space": -0.0,
+        "white_king": {
+          "binding": 19.146116256713867,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2"
+          ],
+          "break_ratio": 0.02703210711479187,
+          "eta": 0.037206754088401794,
+          "gauge": 0.1615140289068222,
+          "square": "e1",
+          "stress": 0.7123648524284363
+        }
+      },
+      "home_breakdown": {
+        "bind": -0.7005027532577515,
+        "black_king": {
+          "binding": 19.470964431762695,
+          "body": [
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.037474583834409714,
+          "eta": 0.05848609656095505,
+          "gauge": 0.006597898900508881,
+          "square": "e8",
+          "stress": 1.1387807130813599
+        },
+        "material": -5.386493682861328,
+        "roche": 0.0012137203011661768,
+        "score_white": -7.170574188232422,
+        "space": -1.0847910642623901,
+        "white_king": {
+          "binding": 18.85061264038086,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2"
+          ],
+          "break_ratio": 0.024077413603663445,
+          "eta": 0.0375773049890995,
+          "gauge": 0.006155844312161207,
+          "square": "e1",
+          "stress": 0.7083552479743958
+        }
+      }
+    },
+    {
+      "source": "ladder-loss-sf2300-gen003-d4.json:ply20",
+      "fen": "Qn1qr1k1/p1p3pp/bp6/2b1pP2/6n1/1PPP4/P4PPP/RNB1KB1R w KQ - 1 11",
+      "turn": "w",
+      "home_move": "f2f3",
+      "home_score_ku": 1.34,
+      "other_move": "a8a7",
+      "other_score_ku": 2.66,
+      "home_eval_of_other_move_ku": 0.73,
+      "home_loss_ku": 0.61,
+      "other_breakdown": {
+        "bind": -0.0,
+        "black_king": {
+          "binding": 14.029438018798828,
+          "body": [
+            "f7",
+            "g7",
+            "h7",
+            "f8",
+            "g8",
+            "h8"
+          ],
+          "break_ratio": 0.08309124410152435,
+          "eta": 0.11436605453491211,
+          "gauge": 0.17478162050247192,
+          "square": "g8",
+          "stress": 1.6044914722442627
+        },
+        "material": 4.135340690612793,
+        "roche": -0.0,
+        "score_white": 4.135340690612793,
+        "space": -0.0,
+        "white_king": {
+          "binding": 15.035964965820312,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2"
+          ],
+          "break_ratio": 0.2121122032403946,
+          "eta": 0.2919493615627289,
+          "gauge": 0.20854659378528595,
+          "square": "e1",
+          "stress": 4.389740467071533
+        }
+      },
+      "home_breakdown": {
+        "bind": -0.15784825384616852,
+        "black_king": {
+          "binding": 15.23741340637207,
+          "body": [
+            "f7",
+            "g7",
+            "h7",
+            "f8",
+            "g8",
+            "h8"
+          ],
+          "break_ratio": 0.07471092790365219,
+          "eta": 0.11660036444664001,
+          "gauge": 0.007999081164598465,
+          "square": "g8",
+          "stress": 1.7766879796981812
+        },
+        "material": 3.519559144973755,
+        "roche": -0.011760825291275978,
+        "score_white": 2.4884676933288574,
+        "space": -0.8614823222160339,
+        "white_king": {
+          "binding": 15.764111518859863,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2"
+          ],
+          "break_ratio": 0.1578611135482788,
+          "eta": 0.2463717758655548,
+          "gauge": 0.012282544746994972,
+          "square": "e1",
+          "stress": 3.8838322162628174
+        }
+      }
+    },
+    {
+      "source": "human-game-of-the-century-1956-gen003-d4.json:ply20",
+      "fen": "r2q1rk1/pp2ppbp/1np2np1/2Q5/3PPBb1/2N2N2/PP3PPP/3RKB1R w K - 5 11",
+      "turn": "w",
+      "home_move": "h2h3",
+      "home_score_ku": 0.7,
+      "other_move": "a2a3",
+      "other_score_ku": 0.0,
+      "home_eval_of_other_move_ku": 0.11,
+      "home_loss_ku": 0.59,
+      "other_breakdown": {
+        "bind": -0.0,
+        "black_king": {
+          "binding": 19.00406837463379,
+          "body": [
+            "f7",
+            "g7",
+            "h7",
+            "f8",
+            "g8",
+            "h8"
+          ],
+          "break_ratio": 0.08857855200767517,
+          "eta": 0.12191873788833618,
+          "gauge": 0.17612537741661072,
+          "square": "g8",
+          "stress": 2.3169519901275635
+        },
+        "material": 0.0,
+        "roche": 0.0,
+        "score_white": 0.0,
+        "space": 0.0,
+        "white_king": {
+          "binding": 21.027908325195312,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2"
+          ],
+          "break_ratio": 0.007956589572131634,
+          "eta": 0.01095137931406498,
+          "gauge": 0.15718869864940643,
+          "square": "e1",
+          "stress": 0.23028460144996643
+        }
+      },
+      "home_breakdown": {
+        "bind": -0.5977522730827332,
+        "black_king": {
+          "binding": 17.347148895263672,
+          "body": [
+            "f7",
+            "g7",
+            "h7",
+            "f8",
+            "g8",
+            "h8"
+          ],
+          "break_ratio": 0.09452251344919205,
+          "eta": 0.147520050406456,
+          "gauge": 0.008861072361469269,
+          "square": "g8",
+          "stress": 2.5590522289276123
+        },
+        "material": 0.0,
+        "roche": 0.00868193432688713,
+        "score_white": 0.410940021276474,
+        "space": 1.000010371208191,
+        "white_king": {
+          "binding": 19.992292404174805,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2"
+          ],
+          "break_ratio": 0.009187019430100918,
+          "eta": 0.014338061213493347,
+          "gauge": 0.0056989858858287334,
+          "square": "e1",
+          "stress": 0.28665071725845337
+        }
+      }
+    },
+    {
+      "source": "selfplay-gen003-d4-s9.json:ply16",
+      "fen": "r1bk1b1r/ppp2pp1/4pn2/3p3p/1n2P2P/2NB3R/PPPP1PP1/R1B1K1N1 w Q - 2 9",
+      "turn": "w",
+      "home_move": "a2a3",
+      "home_score_ku": 0.01,
+      "other_move": "e4d5",
+      "other_score_ku": -0.48,
+      "home_eval_of_other_move_ku": -0.53,
+      "home_loss_ku": 0.54,
+      "other_breakdown": {
+        "bind": 0.0,
+        "black_king": {
+          "binding": 14.562031745910645,
+          "body": [
+            "c7",
+            "d7",
+            "e7",
+            "c8",
+            "d8",
+            "e8"
+          ],
+          "break_ratio": 0.042455222457647324,
+          "eta": 0.05843499302864075,
+          "gauge": 0.16508105397224426,
+          "square": "d8",
+          "stress": 0.850932240486145
+        },
+        "material": 0.0,
+        "roche": 0.0,
+        "score_white": 0.0,
+        "space": 0.0,
+        "white_king": {
+          "binding": 14.982589721679688,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2"
+          ],
+          "break_ratio": 0.027584632858633995,
+          "eta": 0.037967246025800705,
+          "gauge": 0.1616407334804535,
+          "square": "e1",
+          "stress": 0.56884765625
+        }
+      },
+      "home_breakdown": {
+        "bind": 0.08490506559610367,
+        "black_king": {
+          "binding": 15.420074462890625,
+          "body": [
+            "c7",
+            "d7",
+            "e7",
+            "c8",
+            "d8",
+            "e8"
+          ],
+          "break_ratio": 0.04471120610833168,
+          "eta": 0.06978019326925278,
+          "gauge": 0.006849649362266064,
+          "square": "d8",
+          "stress": 1.076015830039978
+        },
+        "material": 0.0,
+        "roche": 0.0014254036359488964,
+        "score_white": 0.0748441144824028,
+        "space": -0.011486349627375603,
+        "white_king": {
+          "binding": 15.706926345825195,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2"
+          ],
+          "break_ratio": 0.02948136441409588,
+          "eta": 0.04601117968559265,
+          "gauge": 0.00633049663156271,
+          "square": "e1",
+          "stress": 0.7226942181587219
+        }
+      }
+    },
+    {
+      "source": "selfplay-gen003-d4-s6.json:ply52",
+      "fen": "4k3/2pb1p2/r4brp/P2p2pQ/1n2p3/1PP1P1PN/1K1p1P1P/R1R5 w - - 0 27",
+      "turn": "w",
+      "home_move": "c1b1",
+      "home_score_ku": 0.58,
+      "other_move": "c1f1",
+      "other_score_ku": 2.31,
+      "home_eval_of_other_move_ku": 0.07,
+      "home_loss_ku": 0.51,
+      "other_breakdown": {
+        "bind": 0.0,
+        "black_king": {
+          "binding": 11.48564338684082,
+          "body": [
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.0429762564599514,
+          "eta": 0.05915214121341705,
+          "gauge": 0.16520264744758606,
+          "square": "e8",
+          "stress": 0.6794003844261169
+        },
+        "material": 3.31483793258667,
+        "roche": -0.0,
+        "score_white": 3.31483793258667,
+        "space": 0.0,
+        "white_king": {
+          "binding": 23.87062644958496,
+          "body": [
+            "a1",
+            "b1",
+            "c1",
+            "a2",
+            "b2",
+            "c2",
+            "a3",
+            "b3",
+            "c3"
+          ],
+          "break_ratio": 0.20182310044765472,
+          "eta": 0.27778753638267517,
+          "gauge": 0.20568637549877167,
+          "square": "b2",
+          "stress": 6.630962371826172
+        }
+      },
+      "home_breakdown": {
+        "bind": 0.43317094445228577,
+        "black_king": {
+          "binding": 13.867989540100098,
+          "body": [
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.030978288501501083,
+          "eta": 0.048347409814596176,
+          "gauge": 0.006379739847034216,
+          "square": "e8",
+          "stress": 0.6704813838005066
+        },
+        "material": 1.1399707794189453,
+        "roche": -0.019726278260350227,
+        "score_white": 1.796791911125183,
+        "space": 0.24337650835514069,
+        "white_king": {
+          "binding": 22.28199577331543,
+          "body": [
+            "a1",
+            "b1",
+            "c1",
+            "a2",
+            "b2",
+            "c2",
+            "a3",
+            "b3",
+            "c3"
+          ],
+          "break_ratio": 0.17716461420059204,
+          "eta": 0.2764984965324402,
+          "gauge": 0.0135643370449543,
+          "square": "b2",
+          "stress": 6.160938262939453
+        }
+      }
+    }
+  ],
+  "hunger_vs_home": [
+    {
+      "source": "human-game-of-the-century-1956-gen003-d4.json:ply40",
+      "fen": "r3r1k1/pp3pbp/1Bp3p1/8/2bn4/Q4N2/P4PPP/3R1K1R w - - 0 21",
+      "turn": "w",
+      "home_move": "f1g1",
+      "home_score_ku": -3.09,
+      "other_move": "d1d3",
+      "other_score_ku": -2.54,
+      "home_eval_of_other_move_ku": -6.32,
+      "home_loss_ku": 3.23,
+      "other_breakdown": {
+        "bind": 0.054041944444179535,
+        "black_king": {
+          "binding": 10.973247528076172,
+          "body": [
+            "f7",
+            "g7",
+            "h7",
+            "f8",
+            "g8",
+            "h8"
+          ],
+          "break_ratio": 0.22352954745292664,
+          "eta": 0.34885963797569275,
+          "gauge": 0.017206527292728424,
+          "square": "g8",
+          "stress": 3.828123092651367
+        },
+        "material": 2.2632322311401367,
+        "roche": 0.01033689733594656,
+        "score_white": 2.9162559509277344,
+        "space": 0.5886450409889221,
+        "white_king": {
+          "binding": 20.1783447265625,
+          "body": [
+            "e1",
+            "f1",
+            "g1",
+            "e2",
+            "f2",
+            "g2"
+          ],
+          "break_ratio": 0.17539697885513306,
+          "eta": 0.2737397849559784,
+          "gauge": 0.013441679067909718,
+          "square": "f1",
+          "stress": 5.523615837097168
+        }
+      },
+      "home_breakdown": {
+        "bind": 0.054041944444179535,
+        "black_king": {
+          "binding": 10.973247528076172,
+          "body": [
+            "f7",
+            "g7",
+            "h7",
+            "f8",
+            "g8",
+            "h8"
+          ],
+          "break_ratio": 0.22352954745292664,
+          "eta": 0.34885963797569275,
+          "gauge": 0.017206527292728424,
+          "square": "g8",
+          "stress": 3.828123092651367
+        },
+        "material": 2.2632322311401367,
+        "roche": 0.01033689733594656,
+        "score_white": 2.9162559509277344,
+        "space": 0.5886450409889221,
+        "white_king": {
+          "binding": 20.1783447265625,
+          "body": [
+            "e1",
+            "f1",
+            "g1",
+            "e2",
+            "f2",
+            "g2"
+          ],
+          "break_ratio": 0.17539697885513306,
+          "eta": 0.2737397849559784,
+          "gauge": 0.013441679067909718,
+          "square": "f1",
+          "stress": 5.523615837097168
+        }
+      }
+    },
+    {
+      "source": "selfplay-gen003-d4-s6.json:ply24",
+      "fen": "2b1k1r1/r1p2pp1/n1pb1n1p/3p4/P3p3/1P2P1Q1/1BPP1PPP/R3K1NR w KQ - 0 13",
+      "turn": "w",
+      "home_move": "f2f4",
+      "home_score_ku": 2.63,
+      "other_move": "b2e5",
+      "other_score_ku": 3.0,
+      "home_eval_of_other_move_ku": 0.96,
+      "home_loss_ku": 1.67,
+      "other_breakdown": {
+        "bind": 0.3957204520702362,
+        "black_king": {
+          "binding": 16.492942810058594,
+          "body": [
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.11697094887495041,
+          "eta": 0.18255503475666046,
+          "gauge": 0.00994944479316473,
+          "square": "e8",
+          "stress": 3.0108697414398193
+        },
+        "material": 2.5414857864379883,
+        "roche": 0.006611483171582222,
+        "score_white": 3.5112972259521484,
+        "space": 0.5674794316291809,
+        "white_king": {
+          "binding": 15.04322624206543,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2"
+          ],
+          "break_ratio": 0.06331396847963333,
+          "eta": 0.09881328791379929,
+          "gauge": 0.007541446480900049,
+          "square": "e1",
+          "stress": 1.4864706993103027
+        }
+      },
+      "home_breakdown": {
+        "bind": 0.3957204520702362,
+        "black_king": {
+          "binding": 16.492942810058594,
+          "body": [
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.11697094887495041,
+          "eta": 0.18255503475666046,
+          "gauge": 0.00994944479316473,
+          "square": "e8",
+          "stress": 3.0108697414398193
+        },
+        "material": 2.5414857864379883,
+        "roche": 0.006611483171582222,
+        "score_white": 3.5112972259521484,
+        "space": 0.5674794316291809,
+        "white_king": {
+          "binding": 15.04322624206543,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2"
+          ],
+          "break_ratio": 0.06331396847963333,
+          "eta": 0.09881328791379929,
+          "gauge": 0.007541446480900049,
+          "square": "e1",
+          "stress": 1.4864706993103027
+        }
+      }
+    },
+    {
+      "source": "human-opera-game-1858-gen003-d4.json:ply28",
+      "fen": "4kb1r/p2r1ppp/4qn2/1B2p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 2 15",
+      "turn": "w",
+      "home_move": "b5d7",
+      "home_score_ku": 5.96,
+      "other_move": "g5f6",
+      "other_score_ku": 4.2,
+      "home_eval_of_other_move_ku": 4.48,
+      "home_loss_ku": 1.48,
+      "other_breakdown": {
+        "bind": -0.1400180160999298,
+        "black_king": {
+          "binding": 21.25439453125,
+          "body": [
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.10687502473592758,
+          "eta": 0.1667984575033188,
+          "gauge": 0.009444485418498516,
+          "square": "e8",
+          "stress": 3.5452003479003906
+        },
+        "material": -1.8397910594940186,
+        "roche": -0.015003031119704247,
+        "score_white": -1.524039626121521,
+        "space": 0.47077250480651855,
+        "white_king": {
+          "binding": 15.033079147338867,
+          "body": [
+            "b1",
+            "c1",
+            "d1",
+            "b2",
+            "c2",
+            "d2"
+          ],
+          "break_ratio": 0.19556745886802673,
+          "eta": 0.3052195906639099,
+          "gauge": 0.01490880735218525,
+          "square": "c1",
+          "stress": 4.588390350341797
+        }
+      },
+      "home_breakdown": {
+        "bind": -0.1400180160999298,
+        "black_king": {
+          "binding": 21.25439453125,
+          "body": [
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.10687502473592758,
+          "eta": 0.1667984575033188,
+          "gauge": 0.009444485418498516,
+          "square": "e8",
+          "stress": 3.5452003479003906
+        },
+        "material": -1.8397910594940186,
+        "roche": -0.015003031119704247,
+        "score_white": -1.524039626121521,
+        "space": 0.47077250480651855,
+        "white_king": {
+          "binding": 15.033079147338867,
+          "body": [
+            "b1",
+            "c1",
+            "d1",
+            "b2",
+            "c2",
+            "d2"
+          ],
+          "break_ratio": 0.19556745886802673,
+          "eta": 0.3052195906639099,
+          "gauge": 0.01490880735218525,
+          "square": "c1",
+          "stress": 4.588390350341797
+        }
+      }
+    },
+    {
+      "source": "human-opera-game-1858-gen003-d4.json:ply24",
+      "fen": "3rkb1r/p2nqppp/5n2/1B2p1B1/4P3/1Q6/PPP2PPP/2KR3R w k - 3 13",
+      "turn": "w",
+      "home_move": "d1d7",
+      "home_score_ku": 1.87,
+      "other_move": "b3a4",
+      "other_score_ku": 1.24,
+      "home_eval_of_other_move_ku": 0.49,
+      "home_loss_ku": 1.38,
+      "other_breakdown": {
+        "bind": -0.5500309467315674,
+        "black_king": {
+          "binding": 24.650209426879883,
+          "body": [
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.12631824612617493,
+          "eta": 0.19714322686195374,
+          "gauge": 0.010440744459629059,
+          "square": "e8",
+          "stress": 4.859622001647949
+        },
+        "material": -0.32023191452026367,
+        "roche": 0.001835603965446353,
+        "score_white": 0.7822092771530151,
+        "space": 1.6506365537643433,
+        "white_king": {
+          "binding": 16.60123634338379,
+          "body": [
+            "b1",
+            "c1",
+            "d1",
+            "b2",
+            "c2",
+            "d2"
+          ],
+          "break_ratio": 0.11348601430654526,
+          "eta": 0.17711614072322845,
+          "gauge": 0.009772190824151039,
+          "square": "c1",
+          "stress": 2.9403469562530518
+        }
+      },
+      "home_breakdown": {
+        "bind": -0.5500309467315674,
+        "black_king": {
+          "binding": 24.650209426879883,
+          "body": [
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.12631824612617493,
+          "eta": 0.19714322686195374,
+          "gauge": 0.010440744459629059,
+          "square": "e8",
+          "stress": 4.859622001647949
+        },
+        "material": -0.32023191452026367,
+        "roche": 0.001835603965446353,
+        "score_white": 0.7822092771530151,
+        "space": 1.6506365537643433,
+        "white_king": {
+          "binding": 16.60123634338379,
+          "body": [
+            "b1",
+            "c1",
+            "d1",
+            "b2",
+            "c2",
+            "d2"
+          ],
+          "break_ratio": 0.11348601430654526,
+          "eta": 0.17711614072322845,
+          "gauge": 0.009772190824151039,
+          "square": "c1",
+          "stress": 2.9403469562530518
+        }
+      }
+    },
+    {
+      "source": "selfplay-gen003-d4-s9.json:ply56",
+      "fen": "8/1pr2kp1/5n2/4R2p/p6r/P3B3/3PKP2/1R6 w - - 0 29",
+      "turn": "w",
+      "home_move": "e5b5",
+      "home_score_ku": 0.58,
+      "other_move": "e2d3",
+      "other_score_ku": -0.26,
+      "home_eval_of_other_move_ku": -0.37,
+      "home_loss_ku": 0.95,
+      "other_breakdown": {
+        "bind": 0.12624219059944153,
+        "black_king": {
+          "binding": 13.944540023803711,
+          "body": [
+            "e6",
+            "f6",
+            "g6",
+            "e7",
+            "f7",
+            "g7",
+            "e8",
+            "f8",
+            "g8"
+          ],
+          "break_ratio": 0.33231326937675476,
+          "eta": 0.5186370015144348,
+          "gauge": 0.029933424666523933,
+          "square": "f7",
+          "stress": 7.232154369354248
+        },
+        "material": -0.5984852313995361,
+        "roche": 0.04034414142370224,
+        "score_white": -0.29958733916282654,
+        "space": 0.13231156766414642,
+        "white_king": {
+          "binding": 15.977916717529297,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2",
+            "d3",
+            "e3",
+            "f3"
+          ],
+          "break_ratio": 0.19984310865402222,
+          "eta": 0.3118925392627716,
+          "gauge": 0.015239502303302288,
+          "square": "e2",
+          "stress": 4.98339319229126
+        }
+      },
+      "home_breakdown": {
+        "bind": 0.12624219059944153,
+        "black_king": {
+          "binding": 13.944540023803711,
+          "body": [
+            "e6",
+            "f6",
+            "g6",
+            "e7",
+            "f7",
+            "g7",
+            "e8",
+            "f8",
+            "g8"
+          ],
+          "break_ratio": 0.33231326937675476,
+          "eta": 0.5186370015144348,
+          "gauge": 0.029933424666523933,
+          "square": "f7",
+          "stress": 7.232154369354248
+        },
+        "material": -0.5984852313995361,
+        "roche": 0.04034414142370224,
+        "score_white": -0.29958733916282654,
+        "space": 0.13231156766414642,
+        "white_king": {
+          "binding": 15.977916717529297,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2",
+            "d3",
+            "e3",
+            "f3"
+          ],
+          "break_ratio": 0.19984310865402222,
+          "eta": 0.3118925392627716,
+          "gauge": 0.015239502303302288,
+          "square": "e2",
+          "stress": 4.98339319229126
+        }
+      }
+    },
+    {
+      "source": "ladder-loss-sf2300-gen003-d4.json:ply16",
+      "fen": "rn1qr1k1/p1p3pp/bp1p1n2/2b1NP2/8/1PPP4/P3QPPP/RNB1KB1R w KQ - 0 9",
+      "turn": "w",
+      "home_move": "f2f4",
+      "home_score_ku": -0.73,
+      "other_move": "c1f4",
+      "other_score_ku": -1.44,
+      "home_eval_of_other_move_ku": -1.62,
+      "home_loss_ku": 0.89,
+      "other_breakdown": {
+        "bind": -0.13164734840393066,
+        "black_king": {
+          "binding": 16.12168312072754,
+          "body": [
+            "f7",
+            "g7",
+            "h7",
+            "f8",
+            "g8",
+            "h8"
+          ],
+          "break_ratio": 0.134293794631958,
+          "eta": 0.20959056913852692,
+          "gauge": 0.010878873988986015,
+          "square": "g8",
+          "stress": 3.378952741622925
+        },
+        "material": 2.0,
+        "roche": 0.009518363513052464,
+        "score_white": 2.5317816734313965,
+        "space": 0.6539106965065002,
+        "white_king": {
+          "binding": 21.683778762817383,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2"
+          ],
+          "break_ratio": 0.05996935814619064,
+          "eta": 0.09359339624643326,
+          "gauge": 0.007412147708237171,
+          "square": "e1",
+          "stress": 2.029458522796631
+        }
+      },
+      "home_breakdown": {
+        "bind": -0.13164734840393066,
+        "black_king": {
+          "binding": 16.12168312072754,
+          "body": [
+            "f7",
+            "g7",
+            "h7",
+            "f8",
+            "g8",
+            "h8"
+          ],
+          "break_ratio": 0.134293794631958,
+          "eta": 0.20959056913852692,
+          "gauge": 0.010878873988986015,
+          "square": "g8",
+          "stress": 3.378952741622925
+        },
+        "material": 2.0,
+        "roche": 0.009518363513052464,
+        "score_white": 2.5317816734313965,
+        "space": 0.6539106965065002,
+        "white_king": {
+          "binding": 21.683778762817383,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2"
+          ],
+          "break_ratio": 0.05996935814619064,
+          "eta": 0.09359339624643326,
+          "gauge": 0.007412147708237171,
+          "square": "e1",
+          "stress": 2.029458522796631
+        }
+      }
+    },
+    {
+      "source": "ladder-win-sf2300-gen003-d4.json:ply12",
+      "fen": "r3kbnr/pb1p3p/1qn1ppp1/1Q6/1p6/P3P2N/2PP1PPP/RNBK1BR1 b kq - 2 7",
+      "turn": "b",
+      "home_move": "g8h6",
+      "home_score_ku": 0.02,
+      "other_move": "e8c8",
+      "other_score_ku": 0.19,
+      "home_eval_of_other_move_ku": -0.67,
+      "home_loss_ku": 0.69,
+      "other_breakdown": {
+        "bind": -0.15449132025241852,
+        "black_king": {
+          "binding": 20.414268493652344,
+          "body": [
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.05986996740102768,
+          "eta": 0.0934382751584053,
+          "gauge": 0.007408338598906994,
+          "square": "e8",
+          "stress": 1.9074740409851074
+        },
+        "material": 0.0,
+        "roche": -0.0020000850781798363,
+        "score_white": 0.15355297923088074,
+        "space": 0.31004437804222107,
+        "white_king": {
+          "binding": 16.736854553222656,
+          "body": [
+            "c1",
+            "d1",
+            "e1",
+            "c2",
+            "d2",
+            "e2"
+          ],
+          "break_ratio": 0.0780143216252327,
+          "eta": 0.1217559278011322,
+          "gauge": 0.00813679862767458,
+          "square": "d1",
+          "stress": 2.037811279296875
+        }
+      },
+      "home_breakdown": {
+        "bind": -0.15449132025241852,
+        "black_king": {
+          "binding": 20.414268493652344,
+          "body": [
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.05986996740102768,
+          "eta": 0.0934382751584053,
+          "gauge": 0.007408338598906994,
+          "square": "e8",
+          "stress": 1.9074740409851074
+        },
+        "material": 0.0,
+        "roche": -0.0020000850781798363,
+        "score_white": 0.15355297923088074,
+        "space": 0.31004437804222107,
+        "white_king": {
+          "binding": 16.736854553222656,
+          "body": [
+            "c1",
+            "d1",
+            "e1",
+            "c2",
+            "d2",
+            "e2"
+          ],
+          "break_ratio": 0.0780143216252327,
+          "eta": 0.1217559278011322,
+          "gauge": 0.00813679862767458,
+          "square": "d1",
+          "stress": 2.037811279296875
+        }
+      }
+    },
+    {
+      "source": "ladder-win-sf2300-gen003-d4.json:ply20",
+      "fen": "r4b1r/pbqp1k1p/2n1ppp1/1Q1n4/1P3P2/2P1P2N/1B1P2PP/RN1K1BR1 b - - 0 11",
+      "turn": "b",
+      "home_move": "a7a5",
+      "home_score_ku": -0.63,
+      "other_move": "c7b6",
+      "other_score_ku": -0.96,
+      "home_eval_of_other_move_ku": -1.31,
+      "home_loss_ku": 0.68,
+      "other_breakdown": {
+        "bind": -0.13004624843597412,
+        "black_king": {
+          "binding": 30.715885162353516,
+          "body": [
+            "e6",
+            "f6",
+            "g6",
+            "e7",
+            "f7",
+            "g7",
+            "e8",
+            "f8",
+            "g8"
+          ],
+          "break_ratio": 0.07884110510349274,
+          "eta": 0.12304628640413284,
+          "gauge": 0.008171635679900646,
+          "square": "f7",
+          "stress": 3.779475688934326
+        },
+        "material": 1.0,
+        "roche": 0.00575747387483716,
+        "score_white": 1.3349817991256714,
+        "space": 0.4592706561088562,
+        "white_king": {
+          "binding": 16.52086067199707,
+          "body": [
+            "c1",
+            "d1",
+            "e1",
+            "c2",
+            "d2",
+            "e2"
+          ],
+          "break_ratio": 0.021514084190130234,
+          "eta": 0.03357674926519394,
+          "gauge": 0.0060746800154447556,
+          "square": "d1",
+          "stress": 0.5547168254852295
+        }
+      },
+      "home_breakdown": {
+        "bind": -0.13004624843597412,
+        "black_king": {
+          "binding": 30.715885162353516,
+          "body": [
+            "e6",
+            "f6",
+            "g6",
+            "e7",
+            "f7",
+            "g7",
+            "e8",
+            "f8",
+            "g8"
+          ],
+          "break_ratio": 0.07884110510349274,
+          "eta": 0.12304628640413284,
+          "gauge": 0.008171635679900646,
+          "square": "f7",
+          "stress": 3.779475688934326
+        },
+        "material": 1.0,
+        "roche": 0.00575747387483716,
+        "score_white": 1.3349817991256714,
+        "space": 0.4592706561088562,
+        "white_king": {
+          "binding": 16.52086067199707,
+          "body": [
+            "c1",
+            "d1",
+            "e1",
+            "c2",
+            "d2",
+            "e2"
+          ],
+          "break_ratio": 0.021514084190130234,
+          "eta": 0.03357674926519394,
+          "gauge": 0.0060746800154447556,
+          "square": "d1",
+          "stress": 0.5547168254852295
+        }
+      }
+    },
+    {
+      "source": "ladder-win-sf2300-gen003-d4.json:ply40",
+      "fen": "r2n3r/2qpk1bp/R1b3p1/2P1p3/1Q2PP2/7N/1B1P3P/1N1K1BR1 b - - 0 21",
+      "turn": "b",
+      "home_move": "d8e6",
+      "home_score_ku": -3.79,
+      "other_move": "a8b8",
+      "other_score_ku": -4.0,
+      "home_eval_of_other_move_ku": -4.47,
+      "home_loss_ku": 0.68,
+      "other_breakdown": {
+        "bind": -0.22453592717647552,
+        "black_king": {
+          "binding": 32.21087646484375,
+          "body": [
+            "d6",
+            "e6",
+            "f6",
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.10857180505990982,
+          "eta": 0.16944660246372223,
+          "gauge": 0.009527537040412426,
+          "square": "e7",
+          "stress": 5.458023548126221
+        },
+        "material": 3.7217466831207275,
+        "roche": 0.004175170790404081,
+        "score_white": 4.409942626953125,
+        "space": 0.9085566401481628,
+        "white_king": {
+          "binding": 16.508949279785156,
+          "body": [
+            "c1",
+            "d1",
+            "e1",
+            "c2",
+            "d2",
+            "e2"
+          ],
+          "break_ratio": 0.07489952445030212,
+          "eta": 0.11689471453428268,
+          "gauge": 0.00800687912851572,
+          "square": "d1",
+          "stress": 1.9298088550567627
+        }
+      },
+      "home_breakdown": {
+        "bind": -0.22453592717647552,
+        "black_king": {
+          "binding": 32.21087646484375,
+          "body": [
+            "d6",
+            "e6",
+            "f6",
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.10857180505990982,
+          "eta": 0.16944660246372223,
+          "gauge": 0.009527537040412426,
+          "square": "e7",
+          "stress": 5.458023548126221
+        },
+        "material": 3.7217466831207275,
+        "roche": 0.004175170790404081,
+        "score_white": 4.409942626953125,
+        "space": 0.9085566401481628,
+        "white_king": {
+          "binding": 16.508949279785156,
+          "body": [
+            "c1",
+            "d1",
+            "e1",
+            "c2",
+            "d2",
+            "e2"
+          ],
+          "break_ratio": 0.07489952445030212,
+          "eta": 0.11689471453428268,
+          "gauge": 0.00800687912851572,
+          "square": "d1",
+          "stress": 1.9298088550567627
+        }
+      }
+    },
+    {
+      "source": "ladder-loss-sf2300-gen003-d4.json:ply44",
+      "fen": "Qn2r1k1/p5pp/1pp5/2P2P2/2P2K2/1Nq5/P4nPP/R1B2B2 w - - 6 23",
+      "turn": "w",
+      "home_move": "g2g4",
+      "home_score_ku": 1.62,
+      "other_move": "g2g3",
+      "other_score_ku": 1.75,
+      "home_eval_of_other_move_ku": 1.15,
+      "home_loss_ku": 0.47,
+      "other_breakdown": {
+        "bind": 0.18269990384578705,
+        "black_king": {
+          "binding": 11.18079662322998,
+          "body": [
+            "f7",
+            "g7",
+            "h7",
+            "f8",
+            "g8",
+            "h8"
+          ],
+          "break_ratio": 0.15842358767986298,
+          "eta": 0.24724961817264557,
+          "gauge": 0.012318143621087074,
+          "square": "g8",
+          "stress": 2.7644476890563965
+        },
+        "material": 4.524776458740234,
+        "roche": -0.5523854494094849,
+        "score_white": 2.5892324447631836,
+        "space": -1.5658583641052246,
+        "white_king": {
+          "binding": 14.76588249206543,
+          "body": [
+            "e3",
+            "f3",
+            "g3",
+            "e4",
+            "f4",
+            "g4",
+            "e5",
+            "f5",
+            "g5"
+          ],
+          "break_ratio": 0.7497075796127319,
+          "eta": 1.1700588464736938,
+          "gauge": 0.21350495517253876,
+          "square": "f4",
+          "stress": 17.27695083618164
+        }
+      },
+      "home_breakdown": {
+        "bind": 0.18269990384578705,
+        "black_king": {
+          "binding": 11.18079662322998,
+          "body": [
+            "f7",
+            "g7",
+            "h7",
+            "f8",
+            "g8",
+            "h8"
+          ],
+          "break_ratio": 0.15842358767986298,
+          "eta": 0.24724961817264557,
+          "gauge": 0.012318143621087074,
+          "square": "g8",
+          "stress": 2.7644476890563965
+        },
+        "material": 4.524776458740234,
+        "roche": -0.5523854494094849,
+        "score_white": 2.5892324447631836,
+        "space": -1.5658583641052246,
+        "white_king": {
+          "binding": 14.76588249206543,
+          "body": [
+            "e3",
+            "f3",
+            "g3",
+            "e4",
+            "f4",
+            "g4",
+            "e5",
+            "f5",
+            "g5"
+          ],
+          "break_ratio": 0.7497075796127319,
+          "eta": 1.1700588464736938,
+          "gauge": 0.21350495517253876,
+          "square": "f4",
+          "stress": 17.27695083618164
+        }
+      }
+    }
+  ],
+  "roche_vs_home": [
+    {
+      "source": "ladder-loss-sf2300-gen003-d4.json:ply44",
+      "fen": "Qn2r1k1/p5pp/1pp5/2P2P2/2P2K2/1Nq5/P4nPP/R1B2B2 w - - 6 23",
+      "turn": "w",
+      "home_move": "g2g4",
+      "home_score_ku": 1.62,
+      "other_move": "f4g5",
+      "other_score_ku": 0.0,
+      "home_eval_of_other_move_ku": 0.0,
+      "home_loss_ku": 1.62,
+      "other_breakdown": {
+        "bind": 0.18269990384578705,
+        "black_king": {
+          "binding": 11.18079662322998,
+          "body": [
+            "f7",
+            "g7",
+            "h7",
+            "f8",
+            "g8",
+            "h8"
+          ],
+          "break_ratio": 0.15842358767986298,
+          "eta": 0.24724961817264557,
+          "gauge": 0.012318143621087074,
+          "square": "g8",
+          "stress": 2.7644476890563965
+        },
+        "material": 4.524776458740234,
+        "roche": -2.0118680000305176,
+        "score_white": 1.1297497749328613,
+        "space": -1.5658583641052246,
+        "white_king": {
+          "binding": 14.76588249206543,
+          "body": [
+            "e3",
+            "f3",
+            "g3",
+            "e4",
+            "f4",
+            "g4",
+            "e5",
+            "f5",
+            "g5"
+          ],
+          "break_ratio": 0.7497075796127319,
+          "eta": 1.1700588464736938,
+          "gauge": 0.21350495517253876,
+          "square": "f4",
+          "stress": 17.27695083618164
+        }
+      },
+      "home_breakdown": {
+        "bind": 0.18269990384578705,
+        "black_king": {
+          "binding": 11.18079662322998,
+          "body": [
+            "f7",
+            "g7",
+            "h7",
+            "f8",
+            "g8",
+            "h8"
+          ],
+          "break_ratio": 0.15842358767986298,
+          "eta": 0.24724961817264557,
+          "gauge": 0.012318143621087074,
+          "square": "g8",
+          "stress": 2.7644476890563965
+        },
+        "material": 4.524776458740234,
+        "roche": -0.5523854494094849,
+        "score_white": 2.5892324447631836,
+        "space": -1.5658583641052246,
+        "white_king": {
+          "binding": 14.76588249206543,
+          "body": [
+            "e3",
+            "f3",
+            "g3",
+            "e4",
+            "f4",
+            "g4",
+            "e5",
+            "f5",
+            "g5"
+          ],
+          "break_ratio": 0.7497075796127319,
+          "eta": 1.1700588464736938,
+          "gauge": 0.21350495517253876,
+          "square": "f4",
+          "stress": 17.27695083618164
+        }
+      }
+    },
+    {
+      "source": "ladder-loss-sf2300-gen003-d4.json:ply28",
+      "fen": "Qn2r1k1/p5pp/bpp5/2P1pP2/7q/2PP1P2/P2N2PP/R1B1KB1n w Q - 2 15",
+      "turn": "w",
+      "home_move": "e1e2",
+      "home_score_ku": 1.14,
+      "other_move": "e1d1",
+      "other_score_ku": 0.79,
+      "home_eval_of_other_move_ku": -0.01,
+      "home_loss_ku": 1.15,
+      "other_breakdown": {
+        "bind": 0.36407989263534546,
+        "black_king": {
+          "binding": 13.41563606262207,
+          "body": [
+            "f7",
+            "g7",
+            "h7",
+            "f8",
+            "g8",
+            "h8"
+          ],
+          "break_ratio": 0.1320326328277588,
+          "eta": 0.20606161653995514,
+          "gauge": 0.0107528455555439,
+          "square": "g8",
+          "stress": 2.7644476890563965
+        },
+        "material": 2.401514768600464,
+        "roche": -0.4381527900695801,
+        "score_white": 0.8131903409957886,
+        "space": -1.5142515897750854,
+        "white_king": {
+          "binding": 10.901869773864746,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2"
+          ],
+          "break_ratio": 0.45251360535621643,
+          "eta": 0.7062320709228516,
+          "gauge": 0.05456812307238579,
+          "square": "e1",
+          "stress": 7.699249744415283
+        }
+      },
+      "home_breakdown": {
+        "bind": 0.36407989263534546,
+        "black_king": {
+          "binding": 13.41563606262207,
+          "body": [
+            "f7",
+            "g7",
+            "h7",
+            "f8",
+            "g8",
+            "h8"
+          ],
+          "break_ratio": 0.1320326328277588,
+          "eta": 0.20606161653995514,
+          "gauge": 0.0107528455555439,
+          "square": "g8",
+          "stress": 2.7644476890563965
+        },
+        "material": 2.401514768600464,
+        "roche": -0.12030074000358582,
+        "score_white": 1.1310423612594604,
+        "space": -1.5142515897750854,
+        "white_king": {
+          "binding": 10.901869773864746,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2"
+          ],
+          "break_ratio": 0.45251360535621643,
+          "eta": 0.7062320709228516,
+          "gauge": 0.05456812307238579,
+          "square": "e1",
+          "stress": 7.699249744415283
+        }
+      }
+    },
+    {
+      "source": "selfplay-gen003-d4-s9.json:ply56",
+      "fen": "8/1pr2kp1/5n2/4R2p/p6r/P3B3/3PKP2/1R6 w - - 0 29",
+      "turn": "w",
+      "home_move": "e5b5",
+      "home_score_ku": 0.58,
+      "other_move": "b1b6",
+      "other_score_ku": -0.17,
+      "home_eval_of_other_move_ku": -0.2,
+      "home_loss_ku": 0.78,
+      "other_breakdown": {
+        "bind": 0.12624219059944153,
+        "black_king": {
+          "binding": 13.944540023803711,
+          "body": [
+            "e6",
+            "f6",
+            "g6",
+            "e7",
+            "f7",
+            "g7",
+            "e8",
+            "f8",
+            "g8"
+          ],
+          "break_ratio": 0.33231326937675476,
+          "eta": 0.5186370015144348,
+          "gauge": 0.029933424666523933,
+          "square": "f7",
+          "stress": 7.232154369354248
+        },
+        "material": -0.5984852313995361,
+        "roche": 0.146939218044281,
+        "score_white": -0.19299226999282837,
+        "space": 0.13231156766414642,
+        "white_king": {
+          "binding": 15.977916717529297,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2",
+            "d3",
+            "e3",
+            "f3"
+          ],
+          "break_ratio": 0.19984310865402222,
+          "eta": 0.3118925392627716,
+          "gauge": 0.015239502303302288,
+          "square": "e2",
+          "stress": 4.98339319229126
+        }
+      },
+      "home_breakdown": {
+        "bind": 0.12624219059944153,
+        "black_king": {
+          "binding": 13.944540023803711,
+          "body": [
+            "e6",
+            "f6",
+            "g6",
+            "e7",
+            "f7",
+            "g7",
+            "e8",
+            "f8",
+            "g8"
+          ],
+          "break_ratio": 0.33231326937675476,
+          "eta": 0.5186370015144348,
+          "gauge": 0.029933424666523933,
+          "square": "f7",
+          "stress": 7.232154369354248
+        },
+        "material": -0.5984852313995361,
+        "roche": 0.04034414142370224,
+        "score_white": -0.29958733916282654,
+        "space": 0.13231156766414642,
+        "white_king": {
+          "binding": 15.977916717529297,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2",
+            "d3",
+            "e3",
+            "f3"
+          ],
+          "break_ratio": 0.19984310865402222,
+          "eta": 0.3118925392627716,
+          "gauge": 0.015239502303302288,
+          "square": "e2",
+          "stress": 4.98339319229126
+        }
+      }
+    }
+  ],
+  "antigravity_vs_home": [
+    {
+      "source": "human-game-of-the-century-1956-gen003-d4.json:ply40",
+      "fen": "r3r1k1/pp3pbp/1Bp3p1/8/2bn4/Q4N2/P4PPP/3R1K1R w - - 0 21",
+      "turn": "w",
+      "home_move": "f1g1",
+      "home_score_ku": -3.09,
+      "other_move": "d1d3",
+      "other_score_ku": -2.07,
+      "home_eval_of_other_move_ku": -6.32,
+      "home_loss_ku": 3.23,
+      "other_breakdown": {
+        "bind": 0.054041944444179535,
+        "black_king": {
+          "binding": 10.973247528076172,
+          "body": [
+            "f7",
+            "g7",
+            "h7",
+            "f8",
+            "g8",
+            "h8"
+          ],
+          "break_ratio": 0.22352954745292664,
+          "eta": 0.34885963797569275,
+          "gauge": 0.017206527292728424,
+          "square": "g8",
+          "stress": 3.828123092651367
+        },
+        "material": 2.2632322311401367,
+        "roche": 0.01033689733594656,
+        "score_white": 1.7389659881591797,
+        "space": -0.5886450409889221,
+        "white_king": {
+          "binding": 20.1783447265625,
+          "body": [
+            "e1",
+            "f1",
+            "g1",
+            "e2",
+            "f2",
+            "g2"
+          ],
+          "break_ratio": 0.17539697885513306,
+          "eta": 0.2737397849559784,
+          "gauge": 0.013441679067909718,
+          "square": "f1",
+          "stress": 5.523615837097168
+        }
+      },
+      "home_breakdown": {
+        "bind": 0.054041944444179535,
+        "black_king": {
+          "binding": 10.973247528076172,
+          "body": [
+            "f7",
+            "g7",
+            "h7",
+            "f8",
+            "g8",
+            "h8"
+          ],
+          "break_ratio": 0.22352954745292664,
+          "eta": 0.34885963797569275,
+          "gauge": 0.017206527292728424,
+          "square": "g8",
+          "stress": 3.828123092651367
+        },
+        "material": 2.2632322311401367,
+        "roche": 0.01033689733594656,
+        "score_white": 2.9162559509277344,
+        "space": 0.5886450409889221,
+        "white_king": {
+          "binding": 20.1783447265625,
+          "body": [
+            "e1",
+            "f1",
+            "g1",
+            "e2",
+            "f2",
+            "g2"
+          ],
+          "break_ratio": 0.17539697885513306,
+          "eta": 0.2737397849559784,
+          "gauge": 0.013441679067909718,
+          "square": "f1",
+          "stress": 5.523615837097168
+        }
+      }
+    },
+    {
+      "source": "selfplay-gen003-d4-s9.json:ply40",
+      "fen": "4k3/1prb2p1/1R2pn1r/p6p/7P/P7/1B1PNPP1/R3K3 w Q - 2 21",
+      "turn": "w",
+      "home_move": "d2d3",
+      "home_score_ku": 0.67,
+      "other_move": "b2c1",
+      "other_score_ku": 0.2,
+      "home_eval_of_other_move_ku": -1.11,
+      "home_loss_ku": 1.78,
+      "other_breakdown": {
+        "bind": -0.06909790635108948,
+        "black_king": {
+          "binding": 11.691017150878906,
+          "body": [
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.018360989168286324,
+          "eta": 0.028655756264925003,
+          "gauge": 0.005976303480565548,
+          "square": "e8",
+          "stress": 0.3350149393081665
+        },
+        "material": 0.0,
+        "roche": -0.014050450176000595,
+        "score_white": -0.43275749683380127,
+        "space": -0.3496091365814209,
+        "white_king": {
+          "binding": 10.561274528503418,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2"
+          ],
+          "break_ratio": 0.13808873295783997,
+          "eta": 0.21551327407360077,
+          "gauge": 0.011093681678175926,
+          "square": "e1",
+          "stress": 2.276094913482666
+        }
+      },
+      "home_breakdown": {
+        "bind": -0.06909790635108948,
+        "black_king": {
+          "binding": 11.691017150878906,
+          "body": [
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.018360989168286324,
+          "eta": 0.028655756264925003,
+          "gauge": 0.005976303480565548,
+          "square": "e8",
+          "stress": 0.3350149393081665
+        },
+        "material": 0.0,
+        "roche": -0.014050450176000595,
+        "score_white": 0.2664607763290405,
+        "space": 0.3496091365814209,
+        "white_king": {
+          "binding": 10.561274528503418,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2"
+          ],
+          "break_ratio": 0.13808873295783997,
+          "eta": 0.21551327407360077,
+          "gauge": 0.011093681678175926,
+          "square": "e1",
+          "stress": 2.276094913482666
+        }
+      }
+    },
+    {
+      "source": "selfplay-gen003-d4-s6.json:ply24",
+      "fen": "2b1k1r1/r1p2pp1/n1pb1n1p/3p4/P3p3/1P2P1Q1/1BPP1PPP/R3K1NR w KQ - 0 13",
+      "turn": "w",
+      "home_move": "f2f4",
+      "home_score_ku": 2.63,
+      "other_move": "b2e5",
+      "other_score_ku": 2.14,
+      "home_eval_of_other_move_ku": 0.96,
+      "home_loss_ku": 1.67,
+      "other_breakdown": {
+        "bind": 0.3957204520702362,
+        "black_king": {
+          "binding": 16.492942810058594,
+          "body": [
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.11697094887495041,
+          "eta": 0.18255503475666046,
+          "gauge": 0.00994944479316473,
+          "square": "e8",
+          "stress": 3.0108697414398193
+        },
+        "material": 2.5414857864379883,
+        "roche": 0.006611483171582222,
+        "score_white": 2.376338481903076,
+        "space": -0.5674794316291809,
+        "white_king": {
+          "binding": 15.04322624206543,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2"
+          ],
+          "break_ratio": 0.06331396847963333,
+          "eta": 0.09881328791379929,
+          "gauge": 0.007541446480900049,
+          "square": "e1",
+          "stress": 1.4864706993103027
+        }
+      },
+      "home_breakdown": {
+        "bind": 0.3957204520702362,
+        "black_king": {
+          "binding": 16.492942810058594,
+          "body": [
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.11697094887495041,
+          "eta": 0.18255503475666046,
+          "gauge": 0.00994944479316473,
+          "square": "e8",
+          "stress": 3.0108697414398193
+        },
+        "material": 2.5414857864379883,
+        "roche": 0.006611483171582222,
+        "score_white": 3.5112972259521484,
+        "space": 0.5674794316291809,
+        "white_king": {
+          "binding": 15.04322624206543,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2"
+          ],
+          "break_ratio": 0.06331396847963333,
+          "eta": 0.09881328791379929,
+          "gauge": 0.007541446480900049,
+          "square": "e1",
+          "stress": 1.4864706993103027
+        }
+      }
+    },
+    {
+      "source": "ladder-loss-sf2300-gen003-d4.json:ply16",
+      "fen": "rn1qr1k1/p1p3pp/bp1p1n2/2b1NP2/8/1PPP4/P3QPPP/RNB1KB1R w KQ - 0 9",
+      "turn": "w",
+      "home_move": "f2f4",
+      "home_score_ku": -0.73,
+      "other_move": "e2b2",
+      "other_score_ku": -0.42,
+      "home_eval_of_other_move_ku": -2.23,
+      "home_loss_ku": 1.5,
+      "other_breakdown": {
+        "bind": -0.13164734840393066,
+        "black_king": {
+          "binding": 16.12168312072754,
+          "body": [
+            "f7",
+            "g7",
+            "h7",
+            "f8",
+            "g8",
+            "h8"
+          ],
+          "break_ratio": 0.134293794631958,
+          "eta": 0.20959056913852692,
+          "gauge": 0.010878873988986015,
+          "square": "g8",
+          "stress": 3.378952741622925
+        },
+        "material": 2.0,
+        "roche": 0.009518363513052464,
+        "score_white": 1.2239603996276855,
+        "space": -0.6539106965065002,
+        "white_king": {
+          "binding": 21.683778762817383,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2"
+          ],
+          "break_ratio": 0.05996935814619064,
+          "eta": 0.09359339624643326,
+          "gauge": 0.007412147708237171,
+          "square": "e1",
+          "stress": 2.029458522796631
+        }
+      },
+      "home_breakdown": {
+        "bind": -0.13164734840393066,
+        "black_king": {
+          "binding": 16.12168312072754,
+          "body": [
+            "f7",
+            "g7",
+            "h7",
+            "f8",
+            "g8",
+            "h8"
+          ],
+          "break_ratio": 0.134293794631958,
+          "eta": 0.20959056913852692,
+          "gauge": 0.010878873988986015,
+          "square": "g8",
+          "stress": 3.378952741622925
+        },
+        "material": 2.0,
+        "roche": 0.009518363513052464,
+        "score_white": 2.5317816734313965,
+        "space": 0.6539106965065002,
+        "white_king": {
+          "binding": 21.683778762817383,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2"
+          ],
+          "break_ratio": 0.05996935814619064,
+          "eta": 0.09359339624643326,
+          "gauge": 0.007412147708237171,
+          "square": "e1",
+          "stress": 2.029458522796631
+        }
+      }
+    },
+    {
+      "source": "ladder-win-sf2300-gen003-d4.json:ply56",
+      "fen": "1r6/q2pk2p/B5P1/2Pb4/3BPp2/Q7/3P3P/3K2R1 b - - 0 29",
+      "turn": "b",
+      "home_move": "b8b3",
+      "home_score_ku": -6.42,
+      "other_move": "b8b1",
+      "other_score_ku": -3.8,
+      "home_eval_of_other_move_ku": -7.89,
+      "home_loss_ku": 1.47,
+      "other_breakdown": {
+        "bind": -0.0010256051318719983,
+        "black_king": {
+          "binding": 19.375314712524414,
+          "body": [
+            "d6",
+            "e6",
+            "f6",
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.21493205428123474,
+          "eta": 0.3354416489601135,
+          "gauge": 0.01646527089178562,
+          "square": "e7",
+          "stress": 6.4992876052856445
+        },
+        "material": 5.123261451721191,
+        "roche": 0.01915903389453888,
+        "score_white": 3.735888719558716,
+        "space": -1.4055062532424927,
+        "white_king": {
+          "binding": 15.267457008361816,
+          "body": [
+            "c1",
+            "d1",
+            "e1",
+            "c2",
+            "d2",
+            "e2"
+          ],
+          "break_ratio": 0.10775101184844971,
+          "eta": 0.16816559433937073,
+          "gauge": 0.0094872722402215,
+          "square": "d1",
+          "stress": 2.5674610137939453
+        }
+      },
+      "home_breakdown": {
+        "bind": -0.0010256051318719983,
+        "black_king": {
+          "binding": 19.375314712524414,
+          "body": [
+            "d6",
+            "e6",
+            "f6",
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.21493205428123474,
+          "eta": 0.3354416489601135,
+          "gauge": 0.01646527089178562,
+          "square": "e7",
+          "stress": 6.4992876052856445
+        },
+        "material": 5.123261451721191,
+        "roche": 0.01915903389453888,
+        "score_white": 6.546900749206543,
+        "space": 1.4055062532424927,
+        "white_king": {
+          "binding": 15.267457008361816,
+          "body": [
+            "c1",
+            "d1",
+            "e1",
+            "c2",
+            "d2",
+            "e2"
+          ],
+          "break_ratio": 0.10775101184844971,
+          "eta": 0.16816559433937073,
+          "gauge": 0.0094872722402215,
+          "square": "d1",
+          "stress": 2.5674610137939453
+        }
+      }
+    },
+    {
+      "source": "human-opera-game-1858-gen003-d4.json:ply24",
+      "fen": "3rkb1r/p2nqppp/5n2/1B2p1B1/4P3/1Q6/PPP2PPP/2KR3R w k - 3 13",
+      "turn": "w",
+      "home_move": "d1d7",
+      "home_score_ku": 1.87,
+      "other_move": "b5d7",
+      "other_score_ku": -0.1,
+      "home_eval_of_other_move_ku": 0.69,
+      "home_loss_ku": 1.18,
+      "other_breakdown": {
+        "bind": -0.5500309467315674,
+        "black_king": {
+          "binding": 24.650209426879883,
+          "body": [
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.12631824612617493,
+          "eta": 0.19714322686195374,
+          "gauge": 0.010440744459629059,
+          "square": "e8",
+          "stress": 4.859622001647949
+        },
+        "material": -0.32023191452026367,
+        "roche": 0.001835603965446353,
+        "score_white": -2.519063711166382,
+        "space": -1.6506365537643433,
+        "white_king": {
+          "binding": 16.60123634338379,
+          "body": [
+            "b1",
+            "c1",
+            "d1",
+            "b2",
+            "c2",
+            "d2"
+          ],
+          "break_ratio": 0.11348601430654526,
+          "eta": 0.17711614072322845,
+          "gauge": 0.009772190824151039,
+          "square": "c1",
+          "stress": 2.9403469562530518
+        }
+      },
+      "home_breakdown": {
+        "bind": -0.5500309467315674,
+        "black_king": {
+          "binding": 24.650209426879883,
+          "body": [
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.12631824612617493,
+          "eta": 0.19714322686195374,
+          "gauge": 0.010440744459629059,
+          "square": "e8",
+          "stress": 4.859622001647949
+        },
+        "material": -0.32023191452026367,
+        "roche": 0.001835603965446353,
+        "score_white": 0.7822092771530151,
+        "space": 1.6506365537643433,
+        "white_king": {
+          "binding": 16.60123634338379,
+          "body": [
+            "b1",
+            "c1",
+            "d1",
+            "b2",
+            "c2",
+            "d2"
+          ],
+          "break_ratio": 0.11348601430654526,
+          "eta": 0.17711614072322845,
+          "gauge": 0.009772190824151039,
+          "square": "c1",
+          "stress": 2.9403469562530518
+        }
+      }
+    },
+    {
+      "source": "selfplay-gen003-d4-s6.json:ply36",
+      "fen": "2b1k3/2p2p2/r2b2rp/2pp2pQ/Pn2p1n1/1P2P1PN/1BPP1P1P/R1K4R w - - 0 19",
+      "turn": "w",
+      "home_move": "b2c3",
+      "home_score_ku": 2.24,
+      "other_move": "f2f4",
+      "other_score_ku": 2.27,
+      "home_eval_of_other_move_ku": 1.06,
+      "home_loss_ku": 1.18,
+      "other_breakdown": {
+        "bind": 0.1915927231311798,
+        "black_king": {
+          "binding": 13.561967849731445,
+          "body": [
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.05699118971824646,
+          "eta": 0.0889454036951065,
+          "gauge": 0.00729886582121253,
+          "square": "e8",
+          "stress": 1.2062747478485107
+        },
+        "material": 2.5414857864379883,
+        "roche": -0.0033291855361312628,
+        "score_white": 3.4347472190856934,
+        "space": 0.7049981355667114,
+        "white_king": {
+          "binding": 15.194498062133789,
+          "body": [
+            "b1",
+            "c1",
+            "d1",
+            "b2",
+            "c2",
+            "d2"
+          ],
+          "break_ratio": 0.0867265835404396,
+          "eta": 0.13535304367542267,
+          "gauge": 0.008511403575539589,
+          "square": "c1",
+          "stress": 2.056621551513672
+        }
+      },
+      "home_breakdown": {
+        "bind": 0.1915927231311798,
+        "black_king": {
+          "binding": 13.561967849731445,
+          "body": [
+            "d7",
+            "e7",
+            "f7",
+            "d8",
+            "e8",
+            "f8"
+          ],
+          "break_ratio": 0.05699118971824646,
+          "eta": 0.0889454036951065,
+          "gauge": 0.00729886582121253,
+          "square": "e8",
+          "stress": 1.2062747478485107
+        },
+        "material": 2.5414857864379883,
+        "roche": -0.0033291855361312628,
+        "score_white": 2.0247511863708496,
+        "space": -0.7049981355667114,
+        "white_king": {
+          "binding": 15.194498062133789,
+          "body": [
+            "b1",
+            "c1",
+            "d1",
+            "b2",
+            "c2",
+            "d2"
+          ],
+          "break_ratio": 0.0867265835404396,
+          "eta": 0.13535304367542267,
+          "gauge": 0.008511403575539589,
+          "square": "c1",
+          "stress": 2.056621551513672
+        }
+      }
+    },
+    {
+      "source": "selfplay-gen003-d4-s9.json:ply32",
+      "fen": "2rk1b2/1p1b2p1/4pn1r/pp5p/7P/P1NR4/1BPPNPP1/R3K3 w Q - 0 17",
+      "turn": "w",
+      "home_move": "c3b5",
+      "home_score_ku": -0.1,
+      "other_move": "e1d1",
+      "other_score_ku": 0.04,
+      "home_eval_of_other_move_ku": -1.26,
+      "home_loss_ku": 1.16,
+      "other_breakdown": {
+        "bind": -0.005814541131258011,
+        "black_king": {
+          "binding": 14.628894805908203,
+          "body": [
+            "c7",
+            "d7",
+            "e7",
+            "c8",
+            "d8",
+            "e8"
+          ],
+          "break_ratio": 0.0752570629119873,
+          "eta": 0.1174527183175087,
+          "gauge": 0.008021686226129532,
+          "square": "d8",
+          "stress": 1.7182034254074097
+        },
+        "material": -0.40151476860046387,
+        "roche": 0.0038958173245191574,
+        "score_white": 0.36169320344924927,
+        "space": 0.7651267051696777,
+        "white_king": {
+          "binding": 15.470706939697266,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2"
+          ],
+          "break_ratio": 0.03761735558509827,
+          "eta": 0.05870891734957695,
+          "gauge": 0.006602772977203131,
+          "square": "e1",
+          "stress": 0.9082684516906738
+        }
+      },
+      "home_breakdown": {
+        "bind": -0.005814541131258011,
+        "black_king": {
+          "binding": 14.628894805908203,
+          "body": [
+            "c7",
+            "d7",
+            "e7",
+            "c8",
+            "d8",
+            "e8"
+          ],
+          "break_ratio": 0.0752570629119873,
+          "eta": 0.1174527183175087,
+          "gauge": 0.008021686226129532,
+          "square": "d8",
+          "stress": 1.7182034254074097
+        },
+        "material": -0.40151476860046387,
+        "roche": 0.0038958173245191574,
+        "score_white": -1.168560266494751,
+        "space": -0.7651267051696777,
+        "white_king": {
+          "binding": 15.470706939697266,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2"
+          ],
+          "break_ratio": 0.03761735558509827,
+          "eta": 0.05870891734957695,
+          "gauge": 0.006602772977203131,
+          "square": "e1",
+          "stress": 0.9082684516906738
+        }
+      }
+    },
+    {
+      "source": "ladder-loss-sf2300-gen003-d4.json:ply28",
+      "fen": "Qn2r1k1/p5pp/bpp5/2P1pP2/7q/2PP1P2/P2N2PP/R1B1KB1n w Q - 2 15",
+      "turn": "w",
+      "home_move": "e1e2",
+      "home_score_ku": 1.14,
+      "other_move": "e1d1",
+      "other_score_ku": 2.74,
+      "home_eval_of_other_move_ku": -0.01,
+      "home_loss_ku": 1.15,
+      "other_breakdown": {
+        "bind": 0.36407989263534546,
+        "black_king": {
+          "binding": 13.41563606262207,
+          "body": [
+            "f7",
+            "g7",
+            "h7",
+            "f8",
+            "g8",
+            "h8"
+          ],
+          "break_ratio": 0.1320326328277588,
+          "eta": 0.20606161653995514,
+          "gauge": 0.0107528455555439,
+          "square": "g8",
+          "stress": 2.7644476890563965
+        },
+        "material": 2.401514768600464,
+        "roche": -0.12030074000358582,
+        "score_white": 4.159545421600342,
+        "space": 1.5142515897750854,
+        "white_king": {
+          "binding": 10.901869773864746,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2"
+          ],
+          "break_ratio": 0.45251360535621643,
+          "eta": 0.7062320709228516,
+          "gauge": 0.05456812307238579,
+          "square": "e1",
+          "stress": 7.699249744415283
+        }
+      },
+      "home_breakdown": {
+        "bind": 0.36407989263534546,
+        "black_king": {
+          "binding": 13.41563606262207,
+          "body": [
+            "f7",
+            "g7",
+            "h7",
+            "f8",
+            "g8",
+            "h8"
+          ],
+          "break_ratio": 0.1320326328277588,
+          "eta": 0.20606161653995514,
+          "gauge": 0.0107528455555439,
+          "square": "g8",
+          "stress": 2.7644476890563965
+        },
+        "material": 2.401514768600464,
+        "roche": -0.12030074000358582,
+        "score_white": 1.1310423612594604,
+        "space": -1.5142515897750854,
+        "white_king": {
+          "binding": 10.901869773864746,
+          "body": [
+            "d1",
+            "e1",
+            "f1",
+            "d2",
+            "e2",
+            "f2"
+          ],
+          "break_ratio": 0.45251360535621643,
+          "eta": 0.7062320709228516,
+          "gauge": 0.05456812307238579,
+          "square": "e1",
+          "stress": 7.699249744415283
+        }
+      }
+    },
+    {
+      "source": "ladder-win-sf2300-gen003-d4.json:ply20",
+      "fen": "r4b1r/pbqp1k1p/2n1ppp1/1Q1n4/1P3P2/2P1P2N/1B1P2PP/RN1K1BR1 b - - 0 11",
+      "turn": "b",
+      "home_move": "a7a5",
+      "home_score_ku": -0.63,
+      "other_move": "d5b6",
+      "other_score_ku": -0.04,
+      "home_eval_of_other_move_ku": -1.57,
+      "home_loss_ku": 0.94,
+      "other_breakdown": {
+        "bind": -0.13004624843597412,
+        "black_king": {
+          "binding": 30.715885162353516,
+          "body": [
+            "e6",
+            "f6",
+            "g6",
+            "e7",
+            "f7",
+            "g7",
+            "e8",
+            "f8",
+            "g8"
+          ],
+          "break_ratio": 0.07884110510349274,
+          "eta": 0.12304628640413284,
+          "gauge": 0.008171635679900646,
+          "square": "f7",
+          "stress": 3.779475688934326
+        },
+        "material": 1.0,
+        "roche": 0.00575747387483716,
+        "score_white": 0.41644057631492615,
+        "space": -0.4592706561088562,
+        "white_king": {
+          "binding": 16.52086067199707,
+          "body": [
+            "c1",
+            "d1",
+            "e1",
+            "c2",
+            "d2",
+            "e2"
+          ],
+          "break_ratio": 0.021514084190130234,
+          "eta": 0.03357674926519394,
+          "gauge": 0.0060746800154447556,
+          "square": "d1",
+          "stress": 0.5547168254852295
+        }
+      },
+      "home_breakdown": {
+        "bind": -0.13004624843597412,
+        "black_king": {
+          "binding": 30.715885162353516,
+          "body": [
+            "e6",
+            "f6",
+            "g6",
+            "e7",
+            "f7",
+            "g7",
+            "e8",
+            "f8",
+            "g8"
+          ],
+          "break_ratio": 0.07884110510349274,
+          "eta": 0.12304628640413284,
+          "gauge": 0.008171635679900646,
+          "square": "f7",
+          "stress": 3.779475688934326
+        },
+        "material": 1.0,
+        "roche": 0.00575747387483716,
+        "score_white": 1.3349817991256714,
+        "space": 0.4592706561088562,
+        "white_king": {
+          "binding": 16.52086067199707,
+          "body": [
+            "c1",
+            "d1",
+            "e1",
+            "c2",
+            "d2",
+            "e2"
+          ],
+          "break_ratio": 0.021514084190130234,
+          "eta": 0.03357674926519394,
+          "gauge": 0.0060746800154447556,
+          "square": "d1",
+          "stress": 0.5547168254852295
+        }
+      }
+    }
+  ]
+}

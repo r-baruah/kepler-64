@@ -1,0 +1,101 @@
+{
+  "baseline_gen": "engine/data/generations/gen-004.json",
+  "baseline_sigma": 0.5765,
+  "depth": 4,
+  "games_per_point": 2000,
+  "total_games": 12000,
+  "deterministic": true,
+  "points": [
+    {
+      "sigma": 0.0,
+      "games": 2000,
+      "w": 194,
+      "d": 99,
+      "l": 1707,
+      "elo": -343.3,
+      "lo95": -366.7,
+      "hi95": -322.0,
+      "result": "H0",
+      "source": "engine/results/sigma-sweep/sigma-sweep-000.json",
+      "run": "https://github.com/r-baruah/kepler-64-compute/actions/runs/50339463745"
+    },
+    {
+      "sigma": 0.2,
+      "games": 2000,
+      "w": 483,
+      "d": 120,
+      "l": 1397,
+      "elo": -171.5,
+      "lo95": -188.6,
+      "hi95": -155.1,
+      "result": "H0",
+      "source": "engine/results/sigma-sweep/sigma-sweep-020.json",
+      "run": "https://github.com/r-baruah/kepler-64-compute/actions/runs/50342482912"
+    },
+    {
+      "sigma": 0.4,
+      "games": 2000,
+      "w": 715,
+      "d": 253,
+      "l": 1032,
+      "elo": -55.5,
+      "lo95": -70.0,
+      "hi95": -41.2,
+      "result": "H0",
+      "source": "engine/results/sigma-sweep/sigma-sweep-040.json",
+      "run": "https://github.com/r-baruah/kepler-64-compute/actions/runs/50343056118"
+    },
+    {
+      "sigma": 0.5765,
+      "games": 0,
+      "w": 0,
+      "d": 0,
+      "l": 0,
+      "elo": 0.0,
+      "lo95": 0.0,
+      "hi95": 0.0,
+      "result": "baseline",
+      "source": "engine/data/generations/gen-004.json",
+      "run": null
+    },
+    {
+      "sigma": 0.75,
+      "games": 2000,
+      "w": 843,
+      "d": 277,
+      "l": 880,
+      "elo": -6.4,
+      "lo95": -20.4,
+      "hi95": 7.5,
+      "result": "inconclusive",
+      "source": "engine/results/sigma-sweep/sigma-sweep-075.json",
+      "run": "https://github.com/r-baruah/kepler-64-compute/actions/runs/50343625739"
+    },
+    {
+      "sigma": 0.9,
+      "games": 2000,
+      "w": 674,
+      "d": 222,
+      "l": 1104,
+      "elo": -75.9,
+      "lo95": -91.2,
+      "hi95": -60.9,
+      "result": "H0",
+      "source": "engine/results/sigma-sweep/sigma-sweep-090.json",
+      "run": "https://github.com/r-baruah/kepler-64-compute/actions/runs/50344194137"
+    },
+    {
+      "sigma": 1.0,
+      "games": 2000,
+      "w": 559,
+      "d": 190,
+      "l": 1251,
+      "elo": -125.4,
+      "lo95": -141.0,
+      "hi95": -110.2,
+      "result": "H0",
+      "source": "engine/results/sigma-sweep/sigma-sweep-100.json",
+      "run": "https://github.com/r-baruah/kepler-64-compute/actions/runs/50344819372"
+    }
+  ]
+}

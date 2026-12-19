@@ -1,0 +1,100 @@
+{
+  "name": "gen004",
+  "gen": "engine/data/generations/gen-004.json",
+  "tc": "30+0.3",
+  "stockfish": "sf_19 UCI_LimitStrength",
+  "deterministic": false,
+  "run": "https://github.com/r-baruah/kepler-64-compute/actions/runs/50345515787",
+  "rungs": [
+    {
+      "stockfish_elo": 1500,
+      "games": 200,
+      "w": 179,
+      "d": 3,
+      "l": 18,
+      "score": 0.9025,
+      "elo_diff": 386.6,
+      "elo_diff_lo95": 318.7,
+      "elo_diff_hi95": 486.6,
+      "implied_rating": 1887.0,
+      "shards": 10,
+      "reasons": {
+        "checkmate": 197,
+        "insufficient_material": 1,
+        "stalemate": 1,
+        "max_plies": 1
+      }
+    },
+    {
+      "stockfish_elo": 1700,
+      "games": 200,
+      "w": 148,
+      "d": 0,
+      "l": 52,
+      "score": 0.74,
+      "elo_diff": 181.7,
+      "elo_diff_lo95": 130.3,
+      "elo_diff_hi95": 241.7,
+      "implied_rating": 1882.0,
+      "shards": 10,
+      "reasons": {
+        "checkmate": 200
+      }
+    },
+    {
+      "stockfish_elo": 1900,
+      "games": 200,
+      "w": 123,
+      "d": 3,
+      "l": 74,
+      "score": 0.6225,
+      "elo_diff": 86.9,
+      "elo_diff_lo95": 39.0,
+      "elo_diff_hi95": 138.3,
+      "implied_rating": 1987.0,
+      "shards": 10,
+      "reasons": {
+        "checkmate": 197,
+        "threefold_repetition": 1,
+        "insufficient_material": 1,
+        "fifty_move_rule": 1
+      }
+    },
+    {
+      "stockfish_elo": 2100,
+      "games": 200,
+      "w": 95,
+      "d": 3,
+      "l": 102,
+      "score": 0.4825,
+      "elo_diff": -12.2,
+      "elo_diff_lo95": -60.5,
+      "elo_diff_hi95": 35.7,
+      "implied_rating": 2088.0,
+      "shards": 10,
+      "reasons": {
+        "checkmate": 197,
+        "insufficient_material": 1,
+        "threefold_repetition": 2
+      }
+    },
+    {
+      "stockfish_elo": 2300,
+      "games": 200,
+      "w": 80,
+      "d": 5,
+      "l": 115,
+      "score": 0.4125,
+      "elo_diff": -61.4,
+      "elo_diff_lo95": -111.2,
+      "elo_diff_hi95": -14.0,
+      "implied_rating": 2239.0,
+      "shards": 10,
+      "reasons": {
+        "checkmate": 195,
+        "threefold_repetition": 4,
+        "fifty_move_rule": 1
+      }
+    }
+  ]
+}
