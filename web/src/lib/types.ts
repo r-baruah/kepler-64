@@ -227,6 +227,53 @@ export interface SigmaCurveFacts {
 	source: string;
 }
 
+export interface RoundRobinRowFacts {
+	rank: number;
+	slug: string;
+	name: string;
+	w: number;
+	d: number;
+	l: number;
+	games: number;
+	points: number;
+	scorePercent: number;
+	vsHome: { w: number; d: number; l: number; scorePercent: number } | null;
+}
+
+export interface RoundRobinFacts {
+	totalGames: number;
+	gamesPerUniverse: number;
+	gamesPerMatchup: number;
+	depth: number;
+	standings: RoundRobinRowFacts[];
+	source: string;
+}
+
+export interface EndgameCaseFacts {
+	id: string;
+	name: string;
+	short: string;
+	question: string;
+	fen: string;
+	passed: boolean;
+	outcome: string;
+	reason: string;
+	movesCount: number;
+	promotedAtMove: number | null;
+	firstMove: string;
+	firstDepth: number;
+	firstScoreKu: number | null;
+	sampleLine: string[];
+}
+
+export interface EndgameCheckFacts {
+	nodesPerMove: number;
+	passed: number;
+	total: number;
+	cases: EndgameCaseFacts[];
+	source: string;
+}
+
 export interface LandingFacts {
 	ablation: AblationProofFacts;
 	proof: ProofFacts;
@@ -234,6 +281,8 @@ export interface LandingFacts {
 	sigmaCurve: SigmaCurveFacts;
 	behavior: BehaviorFacts;
 	grandmaster: GrandmasterFacts;
+	roundRobin: RoundRobinFacts;
+	endgameCheck: EndgameCheckFacts;
 	cases: BrokenCaseFacts[];
 	ledger: LedgerCard[];
 }

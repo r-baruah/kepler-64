@@ -68,4 +68,19 @@ describe('pgn', () => {
 		expect(fileDate(base.date)).toBe('2026-10-05');
 		expect(pgnFileName(base.date)).toBe('kepler-64-2026-10-05.pgn');
 	});
+	it('records both universe names for Watch mode matches', () => {
+		const pgn = buildPgn({
+			...base,
+			event: 'Kepler-64 multiverse match',
+			whiteName: 'Kepler-64 (Hunger)',
+			blackName: 'Kepler-64 (Anti-Gravity)',
+			universe: 'Hunger vs Anti-Gravity',
+			level: 'Watch (60,000 nodes)'
+		});
+		expect(pgn).toContain('[Event "Kepler-64 multiverse match"]');
+		expect(pgn).toContain('[White "Kepler-64 (Hunger)"]');
+		expect(pgn).toContain('[Black "Kepler-64 (Anti-Gravity)"]');
+		expect(pgn).toContain('[Universe "Hunger vs Anti-Gravity"]');
+		expect(pgn).toContain('[Level "Watch (60,000 nodes)"]');
+	});
 });

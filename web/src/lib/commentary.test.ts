@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { commentary } from './commentary';
+import { commentary, physicsReaction } from './commentary';
 import fx from './fixtures/breakdowns.json';
 import type { Breakdown, PieceReport } from './types';
 
@@ -104,5 +104,107 @@ describe('commentary templates (synthetic)', () => {
 		expect(commentary(prev, after, { uci: 'd3e4', mover: 'kepler' })).toBe(
 			"Kepler's bishop now pulls on 1 square (0 before), including h7, where your pawn stands."
 		);
+	});
+});
+
+describe('physicsReaction (threshold-driven one-liners)', () => {
+	function mkBd(overrides: Partial<Breakdown> = {}): Breakdown {
+		return {
+			terms: { material: 0, bind: 0, space: 0, roche: 0, tide: 0, score_white: 0 },
+			field: { white: Array(64).fill(0), black: Array(64).fill(0) },
+			pieces: [],
+			kings: [
+				{ square: 'e1', body: [], stress: 0, binding: 5, eta: 0, gauge: 0, break_ratio: 0 },
+				{ square: 'e8', body: [], stress: 0, binding: 5, eta: 0, gauge: 0, break_ratio: 0 }
+			],
+			constants: {
+				alpha: 0.54,
+				beta: 2.75,
+				c: 2,
+				f_acc: 0,
+				k_roche: 3.34,
+				kappa: 2.63,
+				lambda_bind: 0.019,
+				lambda_space: 0.126,
+				lambda_tide: 0,
+				m_b: 3.1,
+				m_n: 2.7,
+				m_q: 7.4,
+				m_r: 4.2,
+				rho: 1.56,
+				sigma: 0.58
+			},
+			generation: 4,
+			...overrides
+		};
+	}
+
+	it('fires on castling in real engine fixtures', () => {
+		const r = physicsReaction(F.castleBefore, F.castleAfter, { uci: 'e1g1' });
+		expect(r?.tag).toBe('Emergent');
+		expect(r?.text).toContain('Castled');
+	});
+
+	it('fires on promotion in real engine fixtures', () => {
+		const r = physicsReaction(F.promoBefore, F.promoAfter, { uci: 'a7a8q' });
+		expect(r?.tag).toBe('New mass');
+		expect(r?.text).toContain('Promoted to queen');
+	});
+
+	it('fires on accretion mass absorption', () => {
+		const before = mkBd({
+			pieces: [{ square: 'd1', piece: 'R', color: 'white', rest_mass: 4.2, accreted: 0, carried_mass: 4.2, emission: 4.2, energy: 0, hops: [['d5'], [], []] }]
+		});
+		const after = mkBd({
+			pieces: [{ square: 'd5', piece: 'R', color: 'white', rest_mass: 4.2, accreted: 2.1, carried_mass: 6.3, emission: 6.3, energy: 0, hops: [['d1'], [], []] }]
+		});
+		const r = physicsReaction(before, after, { uci: 'd1d5' });
+		expect(r?.tag).toBe('Mass absorbed');
+		expect(r?.text).toContain('+2.1 ku');
+		expect(r?.text).toContain('6.3');
+	});
+
+	it('fires on Anti-Gravity shrinking reach', () => {
+		const before = mkBd({
+			pieces: [{ square: 'b2', piece: 'B', color: 'white', rest_mass: 3.1, accreted: 0, carried_mass: 3.1, emission: 3.1, energy: 0, hops: [['c3', 'd4', 'e5', 'f6', 'g7'], [], []] }]
+		});
+		const after = mkBd({
+			constants: { ...mkBd().constants, lambda_space: -0.126 },
+			pieces: [{ square: 'c1', piece: 'B', color: 'white', rest_mass: 3.1, accreted: 0, carried_mass: 3.1, emission: 3.1, energy: 0, hops: [['b2', 'd2'], [], []] }]
+		});
+		const r = physicsReaction(before, after, { uci: 'b2c1' });
+		expect(r?.tag).toBe('Anti-gravity');
+		expect(r?.text).toContain('5 to 2');
+	});
+
+	it('returns null on quiet routine pawn nudge', () => {
+		expect(physicsReaction(F.start, F.afterA4, { uci: 'a2a4' }, { ply: 1 })).toBeNull();
+	});
+
+	it('does not fire early-queen reaction on custom FENs where ply is omitted', () => {
+		const before = mkBd({
+			pieces: [{ square: 'b3', piece: 'Q', color: 'white', rest_mass: 7.4, accreted: 0, carried_mass: 7.4, emission: 7.4, energy: 0, hops: [['b4', 'b5'], [], []] }]
+		});
+		const after = mkBd({
+			pieces: [{ square: 'b4', piece: 'Q', color: 'white', rest_mass: 7.4, accreted: 0, carried_mass: 7.4, emission: 7.4, energy: 0, hops: [['b3', 'b5', 'b6'], [], []] }]
+		});
+		expect(physicsReaction(before, after, { uci: 'b3b4' })).toBeNull();
+		expect(physicsReaction(before, after, { uci: 'b3b4' }, { ply: 4 })?.tag).toBe('Early queen');
+	});
+
+	it('labels positive inverted-space gain as Anti-gravity rather than Space surge', () => {
+		const before = mkBd({
+			terms: { material: 0, bind: 0, space: -0.2, roche: 0, tide: 0, score_white: -0.2 },
+			constants: { ...mkBd().constants, lambda_space: -0.126 },
+			pieces: [{ square: 'g8', piece: 'N', color: 'black', rest_mass: 2.7, accreted: 0, carried_mass: 2.7, emission: 2.7, energy: 0, hops: [['f6', 'h6', 'e7'], [], []] }]
+		});
+		const after = mkBd({
+			terms: { material: 0, bind: 0, space: -0.81, roche: 0, tide: 0, score_white: -0.81 },
+			constants: { ...mkBd().constants, lambda_space: -0.126 },
+			pieces: [{ square: 'f6', piece: 'N', color: 'black', rest_mass: 2.7, accreted: 0, carried_mass: 2.7, emission: 2.7, energy: 0, hops: [['d5', 'e4', 'g4', 'h5', 'd7', 'e8', 'g8', 'h7'], [], []] }]
+		});
+		const r = physicsReaction(before, after, { uci: 'g8f6' });
+		expect(r?.tag).toBe('Anti-gravity');
+		expect(r?.text).toContain('Yielded board control');
 	});
 });

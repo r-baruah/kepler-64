@@ -10,7 +10,7 @@
 
 Richard Feynman once compared physics to watching a game of chess without knowing the rules: watch long enough and you slowly work out the laws underneath.
 
-Kepler-64 runs that the other way round. It knows the rules of chess but has never been told how to play: no strategy, no opening book, no human games, no neural network. What it has instead is a small physical world laid over the 64 squares. Pieces have mass. Their pull travels only along the lines they can legally move, stops at the first piece in the way, spreads thin over the squares it reaches, and never arrives if it needs more than two moves to get there.
+Kepler-64 runs that the other way round. It knows only the legal rules of chess and evaluates positions with a small physical world laid over the 64 squares. Pieces have mass. Their pull travels only along the lines they can legally move, stops at the first piece in the way, spreads thin over the squares it reaches, and never arrives if it needs more than two moves to get there.
 
 The experiment asks whether that physics, and nothing else, can tell a good position from a bad one well enough to play chess. So far the answer is yes: with the search held identical, the physics beats plain material counting by **+330 Elo over 4,000 games**. The evidence is [below](#does-it-work).
 
@@ -108,6 +108,27 @@ In the field equation, $\sigma$ controls how thinly a piece's pull spreads over 
 | `0.75` | Stronger spreading | 843 / 277 / 880 | **−6.4** [−20.4, +7.5] |
 | `0.90` | Near-conserved flux | 674 / 222 / 1,104 | **−75.9** [−91.2, −60.9] |
 | `1.00` | Exact flux conservation | 559 / 190 / 1,251 | **−125.4** [−141.0, −110.2] |
+
+### The Multiverse Round-Robin
+
+All 10 playable universes played every other universe in a full deterministic round-robin at depth 3 (`24` games per pairing, `216` games per universe, **1,080 games total**; [`multiverse-round-robin.md`](engine/results/multiverse-round-robin.md)):
+
+| Rank | Universe | Score | W / D / L | vs. Home |
+|---:|---|---:|---|---|
+| 1 | **Home** | **73.1%** | 151 / 14 / 51 | Baseline |
+| 2 | **Short Light** (`c = 1`) | **70.4%** | 144 / 16 / 56 | 11–2–11 (50%) |
+| 3 | **Undertow** (tidal load) | **70.4%** | 144 / 16 / 56 | 11–2–11 (50%) |
+| 4 | **Roche** (strong king limit) | **70.1%** | 143 / 17 / 56 | 9–4–11 (46%) |
+| 5 | **Genesis** (equal-mass start) | **69.7%** | 140 / 21 / 55 | 8–4–12 (42%) |
+| 6 | **First Light** (hand-set Gen 0) | **48.1%** | 98 / 12 / 106 | 4–1–19 (19%) |
+| 7 | **Vacuum** (`sigma = 0`) | **31.7%** | 64 / 9 / 143 | 1–0–23 (4%) |
+| 8 | **Equal Mass** (`4.43` all) | **31.5%** | 63 / 10 / 143 | 4–0–20 (17%) |
+| 9 | **Hunger** (accretion) | **30.1%** | 59 / 12 / 145 | 2–1–21 (10%) |
+| 10 | **Anti-Gravity** (`-lambda_space`) | **4.9%** | 8 / 5 / 203 | 1–0–23 (4%) |
+
+### The empty-board check
+
+To test the opposite extreme from the opening, we dropped Home into 5 classic endgames at browser strength (`400,000` nodes per move, playing both sides; [`endgame-check.md`](engine/results/endgame-check.md)). It converted **5 of 5** to checkmate — including **Bishop & Knight vs. King** (34 moves), **King & Pawn opposition** (finding the quiet tempo `1.e4!`), and the **Lucena position** (opening `1.Rg1+` and `2.Rg4` to build the 4th-rank bridge). On the **Outside Passed Pawn**, the white king wandered toward the center for five moves before promotion entered the search horizon — confirming that pure field gives a lone pawn no static rank bonus, even though search still converts it.
 
 ### How the rejected laws break on a real board
 
@@ -213,7 +234,7 @@ Self-play games do two jobs, and only the second is learning:
 
 ## The universes
 
-A **universe** here means one set of laws together with its constants. Change a law or a constant and you get a different universe, which plays differently. Rejected laws are not deleted, and every universe below is playable in the [browser](https://kepler.ripuranjan.com):
+A **universe** here means one set of laws together with its constants. Change a law or a constant and you get a different universe, which plays differently. Rejected laws are not deleted: in the [browser](https://kepler.ripuranjan.com), you can play any of the ten universes, **watch any two universes fight live** while the Mass / Space / Exposure bars swing, or switch on **Kepler Vision** to dim the pieces and see the raw weights and pull lines directly:
 
 | Universe | What's different there |
 |---|---|
@@ -365,7 +386,7 @@ engine/              v1, a Rust workspace
 docs/v1/             specs and plans: laws, architecture, training, findings
 web/                 the website (SvelteKit)
 kepler64/            v0 (Python + JAX), frozen baseline
-scripts/audit/       the v0 audit scripts
+scripts/audit/       v0 audit and v1 experiment scripts
 ```
 
 </details>
@@ -374,11 +395,11 @@ scripts/audit/       the v0 audit scripts
 
 Kepler-64 is a small universe with open questions, each with a test for when it's solved ([`docs/v1/11_OPEN_PROBLEMS.md`](docs/v1/11_OPEN_PROBLEMS.md)):
 
-1. **The king problem.** Two Roche-limit designs failed. Find a king-danger law, built only from the field, that the Ledger keeps.
+1. **The king problem.** Two Roche-limit designs failed, even though enemy pull on the king's body predicts mate well (AUC 0.93). Find a king-danger law, built only from the field, that the Ledger keeps.
 2. **Make accretion work.** Find a version of mass transfer on capture that passes the Ledger, or show why none can.
-3. **Any new law.** Borrowed from real physics or invented for this board, judged against the champion.
+3. **New "What If?" laws.** Translucent pieces (weak X-ray pull through blockers to see if pins/skewers emerge), Chess960 (randomized starting rows), friendly repulsion (Pauli exclusion against early queen crowding), or piece momentum — all judged by the Ledger against Home.
 4. **Explain a result, no code needed.** Why a fixed temperature beats a learned one, and why the self-found piece values land where they do.
-5. **Make the universe visible.** On the board, Kepler plays like a regular engine, so you can't easily feel what the physics is doing while playing. Find a way to make the universe legible in a single game without reading the docs.
+5. **Make the universe visible.** Find new ways to make the field legible in a single game without reading the docs.
 
 The one rule: a new law has to be physics from the field (pull, mass, exposure, held squares), never a chess heuristic ([`02_LAWS_SPEC.md`](docs/v1/02_LAWS_SPEC.md) §9). To take one on, open an issue naming the problem number.
 

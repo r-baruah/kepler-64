@@ -81,6 +81,12 @@ describe('site facts', () => {
 		expect(behavior.home.castlingPct).toBeGreaterThan(behavior.material.castlingPct);
 		expect(grandmaster.operaMatches).toBe(9);
 		expect(cases).toHaveLength(3);
+		expect(facts.landing.roundRobin.totalGames).toBe(1080);
+		expect(facts.landing.roundRobin.standings).toHaveLength(10);
+		expect(facts.landing.roundRobin.standings[0].slug).toBe('champion');
+		expect(facts.landing.endgameCheck.total).toBe(5);
+		expect(facts.landing.endgameCheck.passed).toBe(5);
+		expect(facts.landing.endgameCheck.cases).toHaveLength(5);
 		expect(proof).toEqual({
 			generation: 4,
 			opponent: 'Stockfish 19',

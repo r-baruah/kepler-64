@@ -4,8 +4,8 @@
 	import { oneDecimal } from '$lib/field';
 	import type { KingReport } from '$lib/types';
 
-	let { king, who }: { king: KingReport | null; who: 'Kepler' | 'You' } = $props();
-	const possessive = $derived(who === 'Kepler' ? "Kepler's" : 'your');
+	let { king, who }: { king: KingReport | null; who: string } = $props();
+	const possessive = $derived(who === 'You' ? 'your' : `${who}'s`);
 	const total = $derived(king ? king.stress + king.binding : 0);
 	const share = $derived(king && total > 0 ? (king.stress / total) * 100 : 0);
 </script>

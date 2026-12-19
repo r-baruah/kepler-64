@@ -1,29 +1,43 @@
 <script lang="ts">
 	import type { HistoryItem } from '$lib/game.svelte';
 
-	let { history, strip = false }: { history: HistoryItem[]; strip?: boolean } = $props();
+	interface Props {
+		history: HistoryItem[];
+		strip?: boolean;
+		startMoveNumber?: number;
+		startBlack?: boolean;
+	}
+	let { history, strip = false, startMoveNumber = 1, startBlack = false }: Props = $props();
 
 	function score(h: HistoryItem): string {
 		if (h.mover !== 'kepler') return '';
 		if (h.mateIn !== null) return `#${Math.abs(h.mateIn)}`;
 		if (h.scoreKu === null) return '';
 		const v = h.scoreKu;
-		return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2);
+		const s = Math.abs(v).toFixed(2);
+		return s === '0.00' ? s : (v > 0 ? '+' : '−') + s;
 	}
+
+	const offset = $derived(startBlack ? 1 : 0);
+	const moveNumFor = (i: number) => startMoveNumber + Math.floor((i + offset) / 2);
 </script>
 
 {#if strip}
 	<ol class="strip mono" aria-label="Moves">
 		{#each history as h, i (i)}
 			<li class:k={h.mover === 'kepler'}>
-				{#if i % 2 === 0}<span class="n">{i / 2 + 1}</span>{/if}{h.san}
+				{#if (i + offset) % 2 === 0}<span class="n">{moveNumFor(i)}</span>{:else if i === 0}<span class="n">{moveNumFor(i)}…</span>{/if}{h.san}
 			</li>
 		{/each}
 	</ol>
 {:else}
 	<ol class="list mono" aria-label="Moves">
+		{#if startBlack && history.length}
+			<li class="n">{startMoveNumber}</li>
+			<li class="dots">…</li>
+		{/if}
 		{#each history as h, i (i)}
-			{#if i % 2 === 0}<li class="n">{i / 2 + 1}</li>{/if}
+			{#if (i + offset) % 2 === 0}<li class="n">{moveNumFor(i)}</li>{/if}
 			<li class:k={h.mover === 'kepler'} title={h.mover === 'kepler' ? 'Kepler’s score, in ku (Kepler units)' : undefined}>
 				{h.san}{#if score(h)}<span class="sc">{score(h)}</span>{/if}
 			</li>
@@ -46,7 +60,8 @@
 		overflow: auto;
 		align-content: start;
 	}
-	.list .n {
+	.list .n,
+	.list .dots {
 		color: var(--faint);
 	}
 	.k {

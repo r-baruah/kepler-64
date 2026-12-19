@@ -17,10 +17,12 @@
 
 html {
 	-webkit-text-size-adjust: 100%;
+	overflow-x: clip;
 }
 
 body {
 	margin: 0;
+	overflow-x: clip;
 	background: var(--bg);
 	transition: background-color 0.25s var(--ease), color 0.25s var(--ease);
 	color: var(--ink);
@@ -28,6 +30,16 @@ body {
 	font-size: 16px;
 	line-height: 1.5;
 	-webkit-font-smoothing: antialiased;
+	caret-color: var(--accent);
+}
+
+::selection {
+	background: var(--accent-soft);
+	color: var(--ink);
+}
+
+a {
+	text-underline-offset: 3px;
 }
 
 button {

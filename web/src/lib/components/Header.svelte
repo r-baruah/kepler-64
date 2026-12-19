@@ -21,7 +21,8 @@
 	const NAV = [
 		['how', 'How it works'],
 		['inside', 'Findings'],
-		['ledger', 'Law Ledger'],
+		['multiverse', 'Multiverse'],
+		['ledger', 'Universes'],
 		['cases', 'Broken laws']
 	] as const;
 </script>
@@ -48,7 +49,6 @@
 		{#each NAV as [id, text] (id)}
 			<button class="link" onclick={() => onnav?.(id)}>{text}</button>
 		{/each}
-		<span class="link soon" title="Not built yet">Lab <small>Soon</small></span>
 	</nav>
 
 	<div class="actions">
@@ -187,16 +187,6 @@
 		}
 		.link[aria-current='page'] {
 			color: var(--ink);
-		}
-		.soon {
-			cursor: default;
-			color: var(--faint);
-		}
-		.soon small {
-			font-size: 11px;
-			padding: 1px 6px;
-			border-radius: var(--radius-pill);
-			background: var(--soft);
 		}
 		.long {
 			display: inline;

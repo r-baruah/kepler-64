@@ -41,6 +41,11 @@ export function fenTurn(fen: string): 'w' | 'b' {
 	return fen.split(' ')[1] === 'b' ? 'b' : 'w';
 }
 
+export function fenMoveNumber(fen: string): number {
+	const n = Number(fen.split(' ')[5]);
+	return Number.isFinite(n) && n >= 1 ? Math.floor(n) : 1;
+}
+
 /** Move number text for a ply index (0 = White's first move): "1." or "1...". */
 export function moveNumber(ply: number): string {
 	const n = Math.floor(ply / 2) + 1;

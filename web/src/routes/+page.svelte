@@ -29,10 +29,14 @@
 		return () => game.dispose();
 	});
 
-	const play = $derived(game.mode === 'play');
-	const field = $derived(game.fieldMode === 'pull' && game.snap ? game.snap.breakdown.field : null);
+	const active = $derived(game.active);
+	const watching = $derived(game.mode === 'watch');
+	const field = $derived((game.fieldMode === 'pull' || game.vision) && game.snap ? game.snap.breakdown.field : null);
 	const top = $derived<Side>(game.bottom === 'white' ? 'black' : 'white');
-	const whoIs = (s: Side) => (s === game.human ? 'You' : 'Kepler');
+	const whoIs = (s: Side) => {
+		if (watching) return s === 'white' ? game.watchWhite.name : game.watchBlack.name;
+		return s === game.human ? 'You' : 'Kepler';
+	};
 	const fmt = (n: number) => n.toLocaleString('en-US');
 	/** Variants are Home's constants with one law changed: never trained, so no game count. */
 	const gamesOf = (p: { variant: boolean; selfPlayGames: number }) =>
@@ -55,6 +59,26 @@
 		['cones', 'Light cones'],
 		['off', 'Off']
 	];
+	const WATCH_SPEEDS: [number, string][] = [
+		[1500, '0.6×'],
+		[900, '1×'],
+		[350, '2.5×']
+	];
+	const FEATURED_FIGHTS: { w: string; b: string; note: string }[] = [
+		{ w: 'champion', b: 'antigravity', note: 'Space-hungry vs. pacifist' },
+		{ w: 'accretion', b: 'vacuum', note: 'Weight-eating vs. unspread pull' },
+		{ w: 'champion', b: 'gen-0', note: 'Learned Gen 4 vs. hand-set Gen 0' },
+		{ w: 'strong-roche', b: 'tidal-load', note: 'Two rejected king laws head-to-head' }
+	];
+
+	let pickWhite = $state('champion');
+	let pickBlack = $state('antigravity');
+	$effect(() => {
+		if (game.sheet === 'matchup') {
+			pickWhite = game.watchWhiteSlug;
+			pickBlack = game.watchBlackSlug;
+		}
+	});
 
 	let now = $state(0);
 	$effect(() => {
@@ -63,17 +87,18 @@
 		const t = setInterval(() => (now = performance.now()), 100);
 		return () => clearInterval(t);
 	});
+
 	/** Header nav: landing sections live below the hero, so go back to it first if a game is open. */
 	async function nav(id: string) {
-		if (game.mode === 'play') {
+		if (game.active) {
 			await game.goHome();
-			if (game.mode === 'play') return;
+			if (game.active) return;
 			await tick();
 		}
 		document.getElementById(id)?.scrollIntoView({ behavior: motionOK() ? 'smooth' : 'auto', block: 'start' });
 	}
 	async function home() {
-		if (game.mode === 'play') await game.goHome();
+		if (game.active) await game.goHome();
 		else window.scrollTo({ top: 0, behavior: motionOK() ? 'smooth' : 'auto' });
 	}
 
@@ -84,6 +109,18 @@
 		await game.start('white');
 	}
 
+	/** From the landing: jump straight into watching two universes fight. */
+	async function watchUniverses(whiteSlug: string, blackSlug: string) {
+		window.scrollTo({ top: 0, behavior: 'auto' });
+		await game.startWatch(whiteSlug, blackSlug);
+	}
+
+	/** From the landing: load a specific endgame or broken-law position and play it. */
+	async function playPosition(fen: string, slug?: string) {
+		window.scrollTo({ top: 0, behavior: 'auto' });
+		await game.startPosition(fen, slug);
+	}
+
 	const elapsed = $derived(game.thinking ? Math.max(0, now - game.thinkStart) / 1000 : 0);
 
 	// Phone: the PGN export menu at the right end of the move strip (shown once a move has been played).
@@ -91,7 +128,7 @@
 	let pgnMenu = $state<HTMLElement | null>(null);
 	let pgnButton = $state<HTMLButtonElement | null>(null);
 	$effect(() => {
-		if (!game.history.length || game.sheet || !play) pgnOpen = false;
+		if (!game.history.length || game.sheet || !active) pgnOpen = false;
 	});
 	function pgnOutside(e: PointerEvent) {
 		if (pgnOpen && pgnMenu && !pgnMenu.contains(e.target as Node)) pgnOpen = false;
@@ -102,41 +139,75 @@
 			pgnButton?.focus();
 		}
 	}
+
+	const activePreset = $derived(watching ? game.watchWhite : game.preset);
+	const fbSide = $derived<Side>(watching ? 'white' : game.keplerSide);
+	const fbCaption = $derived(watching ? `${game.watchWhite.name} vs ${game.watchBlack.name}` : 'Board physics');
+	const activeMoverSide = $derived<Side | null>(game.thinking ? (watching ? game.turnSide : game.keplerSide) : null);
 </script>
 
 <svelte:window onpointerdown={pgnOutside} onkeydown={pgnKey} />
 
 <svelte:head>
 	<title>Kepler-64</title>
-	<meta name="description" content="An experiment in playing chess using four physics equations built for a 2D board and ten numbers. Play against it in your browser." />
+	<meta name="description" content="A chess engine whose evaluation is four physics equations on a 2D board and ten learned constants. Play against it or watch two universes fight in your browser." />
 </svelte:head>
 
-<Header onhome={home} onnav={nav} playing={play} />
+<Header onhome={home} onnav={nav} playing={active} />
 
-<main class="stage" data-mode={game.mode}>
-	<!-- Hero text: the landing's first screen. Hidden once a game starts. -->
-	<div class="hero-head">
-		<p class="eyebrow mono"><span class="dot"></span>Physics experiment</p>
+<main class="stage" data-mode={active ? 'play' : 'rest'} data-watch={watching ? 'true' : undefined}>
+	<!-- Hero text: the landing's first screen. Hidden once a game or fight starts. -->
+	<div class="hero-col">
 		<h1 class="h1">What happens when physics plays chess?</h1>
-	</div>
-	<p class="sub">No chess strategy, no opening book, no neural network — just mass, pull along legal moves, and ten numbers the universe measured from its own games.</p>
-	<div class="cta">
-		<button class="primary" onclick={() => game.start('white')} disabled={game.status === 'nowasm'}>Play White</button>
-		<button class="secondary" onclick={() => game.start('black')} disabled={game.status === 'nowasm'}>Play Black</button>
+		<p class="sub">
+			Pieces carry weight. Their pull travels along legal moves and stops at the first piece in the way. Four equations and ten learned constants — play it here or pit two universes against each other.
+		</p>
+		<div class="cta">
+			<button class="primary" onclick={() => game.start('white')} disabled={game.status === 'nowasm'}>Play White</button>
+			<button class="secondary" onclick={() => game.start('black')} disabled={game.status === 'nowasm'}>Play Black</button>
+		</div>
+		<button class="watch-cta" onclick={() => game.startWatch('champion', 'antigravity')} disabled={game.status === 'nowasm'}>
+			<span class="wdot" aria-hidden="true"></span>
+			Watch two universes fight <span aria-hidden="true">&rarr;</span>
+		</button>
+		<div class="hero-proof mono">
+			<span>+{data.facts.landing.ablation.elo} Elo over material</span>
+			<span aria-hidden="true">&middot;</span>
+			<span>{data.facts.landing.externalMatch.scorePercent}% vs Rustic 3.0</span>
+			<span aria-hidden="true">&middot;</span>
+			<span>{data.facts.presets.length} universes</span>
+		</div>
 	</div>
 
-	<!-- Left (desktop) / top (phone) while playing -->
-	<section class="view" aria-label="Kepler's evaluation">
-		<div class="viewnum">
-			<div class="cap">Kepler's view</div>
-			<div class="num" class:pos={view !== null && view > 0}>{viewText}</div>
-			<div class="cap" title="Kepler units: one pawn's weight is 1">ku, pawn = 1</div>
+	<!-- Left (desktop) / top (phone) while playing or watching -->
+	<section class="view" aria-label="Physics evaluation">
+		<div class="viewhead">
+			<div class="viewnum">
+				<div class="cap">{watching ? `${game.watchWhite.name}'s view` : "Kepler's view"}</div>
+				<div class="num" class:pos={view !== null && view > 0}>{viewText}</div>
+				<div class="cap" title="Kepler units: one pawn's weight is 1">ku, pawn = 1</div>
+			</div>
+			{#if watching}
+				<button class="meta" onclick={() => (game.sheet = 'matchup')}>{game.watchWhite.name} vs<br />{game.watchBlack.name}</button>
+			{:else}
+				<button class="meta" onclick={() => (game.sheet = 'universe')}>{game.preset.name}<br />{game.level.name} level</button>
+			{/if}
 		</div>
-		<ForceBreakdown terms={game.snap?.breakdown.terms ?? null} side={game.keplerSide} constants={game.preset.constants} slug={game.preset.slug} />
-		<button class="meta" onclick={() => (game.sheet = 'universe')}>{game.preset.name}<br />{game.level.name} level</button>
+		<ForceBreakdown
+			terms={game.snap?.breakdown.terms ?? null}
+			side={fbSide}
+			constants={activePreset.constants}
+			slug={activePreset.slug}
+			reaction={game.reaction}
+			caption={fbCaption}
+		/>
 		<div class="legendcol">
-			<div class="cap">Field</div>
-			<FieldLegend mode={game.fieldMode} c={game.preset.constants.c} />
+			<div class="cap">{game.vision ? 'Kepler Vision' : 'Field'}</div>
+			{#if game.vision}
+				<p class="vlegend">Circle area = piece weight. Dashed red ring = exposed. Lines = direct pull.</p>
+			{:else}
+				<FieldLegend mode={game.fieldMode} c={activePreset.constants.c} />
+			{/if}
 		</div>
 	</section>
 
@@ -148,12 +219,13 @@
 				<a href="https://github.com/r-baruah/kepler-64">Kepler-64 on GitHub</a>
 			</div>
 		{:else}
-			<div class="row top" class:hide={!play}>
-				<span class="who"
-					>{whoIs(top)}
-					{#if game.thinking && top === game.keplerSide}<span class="status" role="status"><span class="pip"></span>Thinking {elapsed.toFixed(1)} s</span>{/if}</span
-				>
-				<KingReadout king={game.king(top)} who={whoIs(top) === 'You' ? 'You' : 'Kepler'} />
+			<div class="row top" class:hide={!active}>
+				<span class="who">
+					<span class="swatch {top}" aria-hidden="true"></span>
+					{whoIs(top)}
+					{#if activeMoverSide === top}<span class="status" role="status"><span class="pip"></span>Thinking {elapsed.toFixed(1)} s</span>{/if}
+				</span>
+				<KingReadout king={game.king(top)} who={whoIs(top)} />
 			</div>
 
 			<div class="boardwrap">
@@ -161,6 +233,8 @@
 					placement={game.placement}
 					bottom={game.bottom}
 					{field}
+					piecesReport={game.snap?.breakdown.pieces ?? null}
+					vision={game.vision}
 					cones={game.cones}
 					pulse={game.pulse}
 					lastMove={game.lastMove}
@@ -184,40 +258,65 @@
 				{/if}
 			</div>
 
-			<div class="row bottom" class:hide={!play}>
-				<span class="who"
-					>{whoIs(game.bottom)}
-					{#if game.myTurn && game.bottom === game.human}<span class="status accent">Your move</span
-						>{:else if game.thinking && game.bottom === game.keplerSide}<span class="status" role="status"
-							><span class="pip"></span>Thinking {elapsed.toFixed(1)} s</span
-						>{/if}</span
-				>
-				<KingReadout king={game.king(game.bottom)} who={whoIs(game.bottom) === 'You' ? 'You' : 'Kepler'} />
+			<div class="row bottom" class:hide={!active}>
+				<span class="who">
+					<span class="swatch {game.bottom}" aria-hidden="true"></span>
+					{whoIs(game.bottom)}
+					{#if !watching && game.myTurn && game.bottom === game.human}
+						<span class="status accent">Your move</span>
+					{:else if activeMoverSide === game.bottom}
+						<span class="status" role="status"><span class="pip"></span>Thinking {elapsed.toFixed(1)} s</span>
+					{/if}
+				</span>
+				<KingReadout king={game.king(game.bottom)} who={whoIs(game.bottom)} />
 			</div>
 
-			{#if !play}
-				<div class="restlegend"><FieldLegend mode="pull" c={game.preset.constants.c} compact /></div>
+			{#if !active}
+				<div class="restbar">
+					{#if game.vision}
+						<span class="vkey">Circle area = weight &middot; Dashed = king &middot; Lines = direct pull</span>
+					{:else}
+						<FieldLegend mode="pull" c={game.preset.constants.c} compact />
+					{/if}
+					<button class="vision-chip" class:on={game.vision} aria-pressed={game.vision} onclick={() => game.toggleVision()}>
+						<svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6" /><circle cx="10" cy="10" r="2.5" fill="currentColor" /></svg>
+						Kepler Vision
+					</button>
+				</div>
 				<div class="figure">
 					<WeightsFigure constants={game.preset.constants} universe={game.preset.name} onchange={() => (game.sheet = 'universe')} />
 				</div>
 			{:else}
 				<div class="line" class:isover={over} aria-live="polite">
 					{#if game.status === 'loading'}
-						<span class="muted">Kepler is waking up.</span>
+						<span class="muted">{watching ? 'Loading both universes…' : 'Kepler is waking up.'}</span>
 					{:else if game.status === 'error'}
 						<span>The engine stopped. Reload the page to start again.</span>
 					{:else if over && game.snap}
 						<div class="over">
 							<div class="res">
-								<strong>{resultText(game.snap.state, game.human)}</strong>
-								<span class="muted num">{moves} {moves === 1 ? 'move' : 'moves'} &middot; {game.preset.name}</span>
+								<strong>{resultText(game.snap.state, game.human, watching ? { white: game.watchWhite.name, black: game.watchBlack.name } : undefined)}</strong>
+								<span class="muted num">
+									{moves} {moves === 1 ? 'move' : 'moves'} &middot; {watching ? `${game.watchWhite.name} vs ${game.watchBlack.name}` : game.preset.name}
+								</span>
 							</div>
 							<div class="overpgn"><PgnActions {game} /></div>
 							<div class="overbtns">
-								<button class="secondary sm" onclick={() => (game.sheet = 'universe')}>Universe</button>
-								<button class="primary sm" onclick={() => game.start(game.human)}>Play again</button>
+								{#if watching}
+									<button class="secondary sm" onclick={() => (game.sheet = 'matchup')}>New matchup</button>
+									<button class="primary sm" onclick={() => game.startWatch()}>Rematch</button>
+								{:else}
+									<button class="secondary sm" onclick={() => (game.sheet = 'universe')}>Universe</button>
+									<button class="primary sm" onclick={() => game.start(game.human)}>Play again</button>
+								{/if}
 							</div>
 						</div>
+					{:else if watching}
+						{#if game.line}
+							<span><span class="meta2 num">{game.lineMeta}</span> {game.line}</span>
+						{:else}
+							<span class="muted">{game.watchWhite.name} (White) vs {game.watchBlack.name} (Black) — live at ~1 move/sec.</span>
+						{/if}
 					{:else if game.thinking}
 						<span class="muted">Kepler is thinking.</span>
 						<button class="secondary sm" onclick={() => game.moveNow()}>Move now</button>
@@ -230,7 +329,7 @@
 					{/if}
 				</div>
 				<div class="strip">
-					<div class="stripmoves"><MoveList history={game.history} strip /></div>
+					<div class="stripmoves"><MoveList history={game.history} strip startMoveNumber={game.startMoveNumber} startBlack={game.startBlack} /></div>
 					{#if game.history.length}
 						<div class="pgnmenu" bind:this={pgnMenu}>
 							<button bind:this={pgnButton} class="pgnbtn" aria-label="Export PGN" aria-expanded={pgnOpen} aria-controls="pgn-menu" onclick={() => (pgnOpen = !pgnOpen)}>
@@ -254,31 +353,69 @@
 		<div class="block">
 			<div class="cap">Moves</div>
 			{#if game.history.length}
-				<MoveList history={game.history} />
+				<MoveList history={game.history} startMoveNumber={game.startMoveNumber} startBlack={game.startBlack} />
 				<PgnActions {game} />
 			{:else}
 				<p class="empty">No moves yet.</p>
 			{/if}
 		</div>
-		<div class="block">
-			<div class="cap">Universe</div>
-			<button class="pick upick" onclick={() => (game.sheet = 'universe')}>
-				<span class="sidesys"><UniverseSystem constants={game.preset.constants} slug={game.preset.slug} name={game.preset.name} size="mini" /></span>
-				<span><span class="val">{game.preset.name}</span><span class="sm2">{gamesText}</span></span>
-			</button>
-		</div>
-		<div class="block">
-			<div class="cap">Level</div>
-			<button class="pick" onclick={() => (game.sheet = 'level')}>
-				<span><span class="val">{game.level.name}</span><span class="sm2">{fmt(game.level.nodes)} positions per move</span></span>
-			</button>
-			<div class="strength">Strength at this level: not measured yet</div>
-		</div>
+
+		{#if watching}
+			<div class="block">
+				<div class="cap">Matchup</div>
+				<button class="pick" onclick={() => (game.sheet = 'matchup')}>
+					<span>
+						<span class="val">{game.watchWhite.name} vs {game.watchBlack.name}</span>
+						<span class="sm2">Click to change universes</span>
+					</span>
+				</button>
+			</div>
+			<div class="block">
+				<div class="cap">Pace</div>
+				<div class="seg smseg" role="group" aria-label="Playback pace">
+					{#each WATCH_SPEEDS as [ms, lbl] (ms)}
+						<button class:on={game.watchSpeedMs === ms} aria-pressed={game.watchSpeedMs === ms} onclick={() => game.setWatchSpeed(ms)}>{lbl}</button>
+					{/each}
+				</div>
+			</div>
+			<div class="block">
+				<div class="cap">Jump in</div>
+				<div class="jumpbtns">
+					<button class="secondary sm" onclick={() => game.takeOverFromWatch('white')} disabled={over || game.status !== 'ready'}>Play White</button>
+					<button class="secondary sm" onclick={() => game.takeOverFromWatch('black')} disabled={over || game.status !== 'ready'}>Play Black</button>
+				</div>
+			</div>
+		{:else}
+			<div class="block">
+				<div class="cap">Universe</div>
+				<button class="pick upick" onclick={() => (game.sheet = 'universe')}>
+					<span class="sidesys"><UniverseSystem constants={game.preset.constants} slug={game.preset.slug} name={game.preset.name} size="mini" /></span>
+					<span><span class="val">{game.preset.name}</span><span class="sm2">{gamesText}</span></span>
+				</button>
+			</div>
+			<div class="block">
+				<div class="cap">Level</div>
+				<button class="pick" onclick={() => (game.sheet = 'level')}>
+					<span><span class="val">{game.level.name}</span><span class="sm2">{fmt(game.level.nodes)} positions per move</span></span>
+				</button>
+				<div class="strength">Strength at this level: not measured yet</div>
+			</div>
+			<div class="block">
+				<button class="watch-side" onclick={() => (game.sheet = 'matchup')}>Watch two universes fight &rarr;</button>
+			</div>
+		{/if}
 	</aside>
 </main>
 
-{#if !play}
-	<Landing facts={data.facts} ready={game.status === 'ready'} generationUrl={data.facts.presets[0].file} onplay={playUniverse} />
+{#if !active}
+	<Landing
+		facts={data.facts}
+		ready={game.status === 'ready'}
+		generationUrl={data.facts.presets[0].file}
+		onplay={playUniverse}
+		onwatch={watchUniverses}
+		onposition={playPosition}
+	/>
 {/if}
 
 {#if game.sheet === 'new'}
@@ -287,7 +424,56 @@
 			<button class="primary big" onclick={() => game.start('white')}>Play White</button>
 			<button class="secondary big" onclick={() => game.start('black')}>Play Black</button>
 		</div>
-		<p class="fine">Starts from the beginning in the current universe: {game.preset.name}, {game.level.name} level.</p>
+		<p class="fine">Starts from the beginning in {game.preset.name} ({game.level.name} level).</p>
+		<button class="secondary big" onclick={() => (game.sheet = 'matchup')}>Watch two universes fight</button>
+	</Sheet>
+{:else if game.sheet === 'matchup'}
+	<Sheet title="Watch two universes fight" onclose={() => (game.sheet = null)}>
+		{#if watching}
+			<div class="cap">Current fight: {game.watchWhite.name} vs {game.watchBlack.name}</div>
+			<div class="seg smseg" role="group" aria-label="Playback pace">
+				{#each WATCH_SPEEDS as [ms, lbl] (ms)}
+					<button class:on={game.watchSpeedMs === ms} aria-pressed={game.watchSpeedMs === ms} onclick={() => game.setWatchSpeed(ms)}>{lbl}</button>
+				{/each}
+			</div>
+			<div class="two">
+				<button class="secondary sm" onclick={() => game.takeOverFromWatch('white')} disabled={over || game.status !== 'ready'}>Jump in: White</button>
+				<button class="secondary sm" onclick={() => game.takeOverFromWatch('black')} disabled={over || game.status !== 'ready'}>Jump in: Black</button>
+			</div>
+			<div class="two">
+				<button class="secondary sm" onclick={() => game.swapWatchSides()}>Swap colours</button>
+				<button class="secondary sm" onclick={() => game.startWatch()}>Restart fight</button>
+			</div>
+		{:else}
+			<p class="fine">Each side runs in its own browser engine under its own physical laws. Watch the field and Mass / Space / Exposure bars swing live.</p>
+		{/if}
+		<div class="cap">Featured fights</div>
+		<div class="fight-list">
+			{#each FEATURED_FIGHTS as f (f.w + f.b)}
+				{@const pw = game.presetBySlug(f.w)}
+				{@const pb = game.presetBySlug(f.b)}
+				<button class="opt" onclick={() => game.startWatch(f.w, f.b)}>
+					<span class="opthead"><span class="optname">{pw.name} vs {pb.name}</span><span class="games">Watch &rarr;</span></span>
+					<span class="optlabel">{f.note}</span>
+				</button>
+			{/each}
+		</div>
+		<div class="cap">Custom pairing</div>
+		<div class="pair-pick">
+			<label class="selcol">
+				<span>White</span>
+				<select bind:value={pickWhite}>
+					{#each data.facts.presets as p (p.slug)}<option value={p.slug}>{p.name}</option>{/each}
+				</select>
+			</label>
+			<label class="selcol">
+				<span>Black</span>
+				<select bind:value={pickBlack}>
+					{#each data.facts.presets as p (p.slug)}<option value={p.slug}>{p.name}</option>{/each}
+				</select>
+			</label>
+		</div>
+		<button class="primary big" onclick={() => game.startWatch(pickWhite, pickBlack)}>Start live fight</button>
 	</Sheet>
 {:else if game.sheet === 'universe'}
 	<Sheet title="Universe" onclose={() => (game.sheet = null)}>
@@ -337,7 +523,11 @@
 		<FieldLegend mode={game.fieldMode} c={game.preset.constants.c} />
 		<div class="two">
 			<button class="secondary big" onclick={() => game.flip()}>Flip board</button>
+			<button class="secondary big" onclick={() => (game.sheet = 'universe')}>Universe</button>
+		</div>
+		<div class="two">
 			<button class="secondary big" onclick={() => (game.sheet = 'level')}>Level: {game.level.name}</button>
+			<button class="secondary big" onclick={() => (game.sheet = 'matchup')}>Watch fight</button>
 		</div>
 		{#if game.history.length}
 			<div class="cap">Save this game</div>
@@ -350,68 +540,76 @@
 	.stage {
 		display: flex;
 		flex-direction: column;
-		gap: 18px;
-		padding: 22px var(--gutter) 40px;
+		gap: 20px;
+		padding: 24px var(--gutter) 44px;
 		max-width: 1280px;
 		margin: 0 auto;
 	}
 
-	/* ---- hero text (phone first) ---- */
-	.hero-head {
+	/* ---- hero column (phone first) ---- */
+	.hero-col {
 		order: 1;
 		display: flex;
 		flex-direction: column;
-		gap: 12px;
-	}
-	.eyebrow {
-		margin: 0;
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		font-size: var(--t-xs);
-		font-weight: 500;
-		color: var(--accent);
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-	}
-	.dot {
-		width: 9px;
-		height: 9px;
-		flex: none;
-		border-radius: 50%;
-		border: 1.5px solid currentColor;
-		position: relative;
-	}
-	.dot::after {
-		content: '';
-		position: absolute;
-		inset: 1.5px;
-		border-radius: 50%;
-		background: currentColor;
+		gap: 16px;
+		min-width: 0;
 	}
 	.h1 {
 		margin: 0;
-		font-size: clamp(34px, 10vw, 42px);
+		font-size: clamp(34px, 9.2vw, 46px);
 		font-weight: 300;
-		letter-spacing: -0.045em;
-		line-height: 1.03;
+		letter-spacing: -0.035em;
+		line-height: 1.04;
 		text-wrap: balance;
+		overflow-wrap: anywhere;
 	}
 	.sub {
-		order: 2;
 		margin: 0;
 		font-size: 16px;
-		line-height: 1.5;
+		line-height: 1.55;
 		color: var(--ink-2);
-		max-width: 34em;
+		max-width: 36em;
 	}
 	.cta {
-		order: 3;
 		display: flex;
 		gap: 10px;
+		margin-top: 4px;
+	}
+	.watch-cta {
+		align-self: flex-start;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 44px;
+		padding: 0 4px;
+		border: none;
+		background: none;
+		color: var(--accent);
+		font-size: 15px;
+		font-weight: 500;
+		white-space: nowrap;
+	}
+	.watch-cta:hover:not(:disabled) {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+	.wdot {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: var(--accent);
+	}
+	.hero-proof {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 10px;
+		padding-top: 12px;
+		border-top: 1px solid var(--line);
+		font-size: 12px;
+		color: var(--muted);
 	}
 	.center {
-		order: 4;
+		order: 2;
 	}
 	.view,
 	.side {
@@ -421,12 +619,13 @@
 	/* ---- buttons ---- */
 	.primary,
 	.secondary {
-		min-height: 52px;
-		padding: 0 26px;
-		font-size: 16px;
+		min-height: 50px;
+		padding: 0 24px;
+		font-size: 15.5px;
 		font-weight: 500;
 		border-radius: var(--radius-pill);
 		border: 1px solid var(--ink);
+		white-space: nowrap;
 		transition:
 			background-color 0.15s,
 			border-color 0.15s;
@@ -458,9 +657,9 @@
 		cursor: default;
 	}
 	.sm {
-		min-height: var(--tap);
-		padding: 0 18px;
-		font-size: 15px;
+		min-height: 40px;
+		padding: 0 16px;
+		font-size: 14px;
 	}
 	.big {
 		width: 100%;
@@ -504,17 +703,33 @@
 		display: none;
 	}
 	.who {
-		display: flex;
-		align-items: baseline;
+		display: inline-flex;
+		align-items: center;
+		gap: 7px;
 		font-weight: 500;
 		font-size: var(--t-md);
 		white-space: nowrap;
+	}
+	.swatch {
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		border: 1.5px solid var(--line-strong);
+		flex: none;
+	}
+	.swatch.white {
+		background: var(--piece-w-fill);
+		border-color: var(--piece-w-ink);
+	}
+	.swatch.black {
+		background: var(--piece-b-fill);
+		border-color: var(--piece-b-edge);
 	}
 	.status {
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
-		margin-left: 10px;
+		margin-left: 6px;
 		font-size: var(--t-xs);
 		font-weight: 500;
 		color: var(--muted);
@@ -540,22 +755,59 @@
 			animation: none;
 		}
 	}
-	.restlegend {
+	.restbar {
 		width: var(--board);
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 8px 12px;
 		margin-top: 4px;
+	}
+	.vkey {
+		font-size: var(--t-xs);
+		color: var(--muted);
+		line-height: 1.4;
+	}
+	.vision-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		min-height: 34px;
+		padding: 0 12px;
+		border-radius: var(--radius-pill);
+		border: 1px solid var(--line-strong);
+		background: var(--card);
+		color: var(--ink-2);
+		font-size: 12.5px;
+		font-weight: 500;
+		white-space: nowrap;
+		transition:
+			background-color 0.15s,
+			border-color 0.15s,
+			color 0.15s;
+	}
+	.vision-chip:hover {
+		border-color: var(--ink);
+		color: var(--ink);
+	}
+	.vision-chip.on {
+		background: var(--accent);
+		border-color: var(--accent);
+		color: var(--on-accent);
 	}
 	.figure {
 		width: var(--board);
-		margin-top: 8px;
+		margin-top: 6px;
 		padding-top: 8px;
 		border-top: 1px solid var(--line);
 	}
 	.line {
 		width: var(--board);
-		min-height: 54px;
+		min-height: 48px;
 		padding-top: 8px;
 		border-top: 1px solid var(--line);
-		font-size: 15px;
+		font-size: 14.5px;
 		line-height: 1.45;
 		color: var(--ink-2);
 		display: flex;
@@ -660,6 +912,34 @@
 		font-size: 13px;
 		line-height: 1.5;
 		color: var(--muted);
+	}
+	.fight-list {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.pair-pick {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 10px;
+	}
+	.selcol {
+		display: flex;
+		flex-direction: column;
+		gap: 5px;
+		font-size: var(--t-xs);
+		font-weight: 500;
+		color: var(--muted);
+	}
+	.selcol select {
+		min-height: 44px;
+		padding: 0 10px;
+		border-radius: var(--radius-card-sm);
+		border: 1px solid var(--line-strong);
+		background: var(--card);
+		color: var(--ink);
+		font: inherit;
+		font-size: 14px;
 	}
 	.opt {
 		display: flex;
@@ -785,7 +1065,11 @@
 		border: none;
 		border-radius: var(--radius-pill);
 		background: none;
-		font-size: 15px;
+		font-size: 14px;
+	}
+	.smseg button {
+		min-height: 34px;
+		font-size: 12.5px;
 	}
 	.seg button.on {
 		background: var(--card);
@@ -798,11 +1082,15 @@
 		font-weight: 500;
 		color: var(--muted);
 	}
+	.vlegend {
+		margin: 0;
+		font-size: var(--t-xs);
+		line-height: 1.5;
+		color: var(--muted);
+	}
 
-	/* ---- play layout, phone ---- */
-	.stage[data-mode='play'] .hero-head,
-	.stage[data-mode='play'] .sub,
-	.stage[data-mode='play'] .cta {
+	/* ---- play / watch layout, phone ---- */
+	.stage[data-mode='play'] .hero-col {
 		display: none;
 	}
 	.stage[data-mode='play'] {
@@ -813,17 +1101,18 @@
 	.stage[data-mode='play'] .view {
 		order: 0;
 		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+	.viewhead {
+		display: flex;
 		justify-content: space-between;
 		align-items: center;
+		width: 100%;
 	}
-	/* On phones the board takes the full width between the gutters. It used to shrink with the
-	   viewport height (so a phone with browser bars showed a small centred board); the page
-	   scrolls instead, and the fixed dock has its own bottom padding. Wider, shorter screens
-	   (tablet portrait, phone landscape) still fit the board to the height. */
 	.stage[data-mode='play'] .center {
 		--board: 100%;
 	}
-	/* Phones in play: the board runs edge to edge, like a chess app; the rows above and below keep the gutters. */
 	@media (max-width: 559px) {
 		.stage[data-mode='play'] .boardwrap {
 			width: calc(100% + 2 * var(--gutter));
@@ -839,7 +1128,6 @@
 			--board: min(100%, max(260px, calc(100dvh - 380px)));
 		}
 	}
-	/* Tall phones: centre the block between the header and the dock instead of leaving a gap. */
 	@media (max-width: 899px) {
 		.stage[data-mode='play'] {
 			min-height: calc(100dvh - 57px);
@@ -851,12 +1139,11 @@
 		flex-direction: column;
 		gap: 2px;
 	}
-
 	.view .num {
 		font-size: 30px;
 		font-weight: 300;
 		transition: color 0.3s var(--ease);
-		letter-spacing: -0.04em;
+		letter-spacing: -0.035em;
 		line-height: 1;
 		font-variant-numeric: tabular-nums;
 	}
@@ -864,7 +1151,7 @@
 		text-align: right;
 		font-size: var(--t-xs);
 		color: var(--muted);
-		line-height: 1.6;
+		line-height: 1.5;
 		background: none;
 		border: none;
 		padding: 4px 0;
@@ -876,7 +1163,6 @@
 	.view .legendcol {
 		display: none;
 	}
-	/* The move strip scrolls sideways on its own; the PGN button stays pinned at the row's right end. */
 	.stripmoves {
 		flex: 1 1 auto;
 		min-width: 0;
@@ -898,9 +1184,6 @@
 		font-size: var(--t-xs);
 		font-weight: 500;
 		color: var(--muted);
-		transition:
-			border-color 0.15s,
-			color 0.15s;
 	}
 	.pgnbtn svg {
 		width: 15px;
@@ -915,7 +1198,6 @@
 	.pgnbtn[aria-expanded='true'] {
 		color: var(--ink);
 	}
-	/* Opens upward: the dock sits just below the strip. */
 	.pgnpop {
 		position: absolute;
 		bottom: calc(100% + 6px);
@@ -927,7 +1209,6 @@
 		border-radius: var(--radius-card-sm);
 		box-shadow: var(--shadow-card);
 	}
-	/* Phone: the dock is a slim bar along the bottom edge. */
 	.dockwrap {
 		position: fixed;
 		left: 0;
@@ -939,64 +1220,50 @@
 	/* ---- desktop ---- */
 	@media (min-width: 900px) {
 		.stage {
-			padding: 40px 48px;
+			padding: 36px 48px 56px;
 		}
 		.stage[data-mode='rest'] {
 			display: grid;
 			grid-template-columns: minmax(0, 1fr) auto;
-			grid-template-areas: 'h1 center' 'sub center' 'cta center';
-			grid-template-rows: 1fr auto 1fr;
-			column-gap: 72px;
-			row-gap: 24px;
+			column-gap: 64px;
 			align-items: center;
 			min-height: calc(100dvh - 57px);
 		}
-		.stage[data-mode='rest'] .hero-head {
-			grid-area: h1;
-			align-self: end;
-			gap: 16px;
+		.stage[data-mode='rest'] .hero-col {
+			gap: 20px;
+			max-width: 520px;
 		}
 		.stage[data-mode='rest'] .h1 {
-			font-size: clamp(56px, 5.6vw, 76px);
-			letter-spacing: -0.05em;
-			line-height: 1;
+			font-size: clamp(48px, 5vw, 68px);
+			letter-spacing: -0.04em;
+			line-height: 1.02;
 		}
 		.stage[data-mode='rest'] .sub {
-			grid-area: sub;
-			font-size: 19px;
+			font-size: 18px;
 			line-height: 1.55;
-			max-width: 470px;
-		}
-		.stage[data-mode='rest'] .cta {
-			grid-area: cta;
-			align-self: start;
 		}
 		.stage[data-mode='rest'] .cta button {
 			flex: none;
-			min-width: 160px;
+			min-width: 154px;
 		}
 		.stage[data-mode='rest'] .center {
-			grid-area: center;
-			--board: min(480px, calc(100dvh - 340px));
+			--board: min(468px, calc(100dvh - 300px));
 		}
 
 		.stage[data-mode='play'] {
-			/* The side columns and the gap give way first on narrow desktops (900 to 1100px), then the
-			   board, so the page never scrolls sideways; at 1100px and up this is the full layout. */
-			--bw: min(600px, max(320px, calc(100dvh - 300px)), calc(100vw - 460px));
+			--bw: min(580px, max(320px, calc(100dvh - 300px)), calc(100vw - 480px));
 			display: grid;
-			grid-template-columns: minmax(150px, 236px) var(--bw) minmax(150px, 236px);
+			grid-template-columns: minmax(170px, 244px) var(--bw) minmax(170px, 244px);
 			justify-content: center;
-			column-gap: clamp(20px, 4vw, 48px);
+			column-gap: clamp(20px, 3.6vw, 44px);
 			align-items: start;
 			padding: 18px 32px 24px;
 		}
 		.stage[data-mode='play'] .view {
 			order: 0;
-			flex-direction: column;
 			align-items: flex-start;
-			gap: 6px;
-			padding-top: 40px;
+			gap: 10px;
+			padding-top: 38px;
 		}
 		.stage[data-mode='play'] .center {
 			order: 1;
@@ -1007,27 +1274,27 @@
 			order: 2;
 			display: flex;
 			flex-direction: column;
-			gap: 26px;
-			padding-top: 40px;
+			gap: 22px;
+			padding-top: 38px;
 			font-size: 13px;
 		}
 		.view .meta {
 			display: none;
 		}
 		.view .num {
-			font-size: 60px;
+			font-size: 56px;
 		}
 		.view .viewnum {
-			gap: 8px;
-			padding-bottom: 22px;
+			gap: 6px;
+			padding-bottom: 18px;
 			border-bottom: 1px solid var(--line);
 			width: 100%;
 		}
 		.view .legendcol {
 			display: flex;
 			flex-direction: column;
-			gap: 10px;
-			margin-top: 16px;
+			gap: 8px;
+			margin-top: 12px;
 		}
 		.side .block {
 			display: flex;
@@ -1079,13 +1346,35 @@
 			font-size: 12px;
 			color: var(--muted);
 		}
+		.jumpbtns {
+			display: flex;
+			gap: 8px;
+		}
+		.jumpbtns button {
+			flex: 1 1 0;
+			padding: 0 10px;
+			font-size: 13px;
+		}
+		.watch-side {
+			align-self: flex-start;
+			padding: 4px 0;
+			border: none;
+			background: none;
+			color: var(--accent);
+			font-size: 13px;
+			font-weight: 500;
+			text-align: left;
+		}
+		.watch-side:hover {
+			text-decoration: underline;
+		}
 		.strip {
 			display: none;
 		}
 		.line {
 			justify-content: center;
 			text-align: center;
-			font-size: 15px;
+			font-size: 14.5px;
 		}
 		.over {
 			text-align: left;

@@ -5,7 +5,7 @@
 	import Sheet from '$lib/components/Sheet.svelte';
 	import StarIcon from '$lib/components/StarIcon.svelte';
 	import UniverseSystem from '$lib/components/UniverseSystem.svelte';
-	import { parsePlacement, sqIndex } from '$lib/chess';
+	import { parsePlacement, sanFor, sqIndex } from '$lib/chess';
 	import { EngineClient } from '$lib/engine/client';
 	import { pinScroll } from '$lib/pinscroll';
 	import { reveal } from '$lib/reveal';
@@ -19,19 +19,20 @@
 		generationUrl: string;
 		/** Start a game in this universe. */
 		onplay: (slug: string) => void;
+		/** Watch two universes fight live on the board. */
+		onwatch: (whiteSlug: string, blackSlug: string) => void;
+		/** Load a specific board position (FEN) and play it. */
+		onposition: (fen: string, slug?: string) => void;
 	}
-	let { facts, ready, generationUrl, onplay }: Props = $props();
+	let { facts, ready, generationUrl, onplay, onwatch, onposition }: Props = $props();
 
 	const landing = $derived(facts.landing);
 	const home = $derived(facts.presets[0]);
 	const fmt = (n: number) => n.toLocaleString('en-US');
 
-	// ---- 1. the worked example: a rook stops at its own pawn ------------------------------
-	// The board shows only the rook and the pawn. The engine needs both kings to accept a position, so
-	// they stand far from the rook's lines (a8, h8) and do not change its squares.
+	// ---- 1. worked example: a rook stops at its own pawn ------------------------------
 	const SHOWN_FEN = '8/8/8/8/3P4/8/3R4/8 w - - 0 1';
 	const DEMO_FEN = 'K6k/8/8/8/3P4/8/3R4/8 w - - 0 1';
-	// The field example in the plate: a white knight on c3 and a black bishop on f5 (kings in far corners).
 	const FIELD_FEN = 'k7/8/8/8/5b2/2N5/8/7K w - - 0 1';
 	const ROOK_SQ = sqIndex('d2');
 	const demoPlacement = parsePlacement(SHOWN_FEN);
@@ -63,45 +64,70 @@
 	});
 	onDestroy(() => demoClient?.stop());
 
-	// ---- 2. what nobody wrote down -------------------------------------------------------
+	// ---- 2. findings & curves ---------------------------------------------------------
 	const ablation = $derived(landing.ablation);
 	const proof = $derived(landing.proof);
 	const extMatch = $derived(landing.externalMatch);
 	const sigmaCurve = $derived(landing.sigmaCurve);
 	const behavior = $derived(landing.behavior);
 	const grandmaster = $derived(landing.grandmaster);
-	// SVG coordinates for the 12,000-game Gauss's law phase curve (sigma 0..1 -> x, Elo -380..+30 -> y).
+	const roundRobin = $derived(landing.roundRobin);
+	const endgameCheck = $derived(landing.endgameCheck);
+
+	// SVG coordinates for the 12,000-game Gauss's law phase curve with generous top padding so "Home" never clips.
 	const curvePts = $derived(
 		sigmaCurve.points.map((p) => ({
 			...p,
-			x: 42 + p.sigma * 440,
-			y: 20 + ((20 - p.elo) / 390) * 116
+			x: 46 + p.sigma * 432,
+			y: 36 + ((10 - p.elo) / 380) * 114
 		}))
 	);
 	const curvePath = $derived(curvePts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' '));
-	// Piece values from the equal-start control run (the Genesis universe), as multiples of the knight.
+
 	const genesis = $derived(facts.presets.find((p) => p.slug === 'equal-start'));
 	const learned = $derived(genesis ? [1, genesis.constants.m_b / genesis.constants.m_n, genesis.constants.m_r / genesis.constants.m_n, genesis.constants.m_q / genesis.constants.m_n] : null);
 	const TRADITIONAL = [1, 1, 5 / 3, 3];
 	const ratio = (xs: number[]) => xs.map((x) => x.toFixed(2).replace(/\.?0+$/, '')).join(' : ');
 	const BAR_MAX = 3.2;
 
-	// ---- 3. the ledger & broken universes --------------------------------------------
+	// ---- 3. ledger & universes --------------------------------------------------------
 	const BADGE: Record<LedgerCard['verdict'], string> = { kept: 'Kept', back: 'Came back', rejected: 'Rejected', 'rejected-twice': 'Rejected twice' };
 	const kept = $derived(landing.ledger.filter((c) => c.universes.length === 0));
-	const cut = $derived(landing.ledger.filter((c) => c.universes.length > 0));
 	const presetBy = $derived(Object.fromEntries(facts.presets.map((p) => [p.slug, p])));
+	const REJECTED_SLUGS = ['accretion', 'strong-roche', 'tidal-load'] as const;
 	const BROKEN_SLUGS = ['antigravity', 'equal-mass', 'vacuum', 'short-light'] as const;
+	const rejectedUniverses = $derived(REJECTED_SLUGS.map((s) => presetBy[s]).filter(Boolean));
 	const brokenUniverses = $derived(BROKEN_SLUGS.map((s) => presetBy[s]).filter(Boolean));
+
+	const SHORT_TAG: Record<string, string> = {
+		accretion: 'Captures absorb victim weight',
+		'strong-roche': 'King breaking-point turned up',
+		'tidal-load': 'Enemy pull drags on the king',
+		antigravity: 'Held space flipped negative',
+		'equal-mass': 'N = B = R = Q = 4.43 pawns',
+		vacuum: 'Flux spreading turned off (σ = 0)',
+		'short-light': 'Light speed cut to 1 move (c = 1)'
+	};
+
 	const cases = $derived(
 		landing.cases.map((c) => ({
 			...c,
 			placement: parsePlacement(c.fen),
+			homeSan: sanFor(c.fen, c.homeMove, [c.homeMove]),
+			otherSan: sanFor(c.fen, c.otherMove, [c.otherMove]),
 			lastMove: { from: sqIndex(c.otherMove.slice(0, 2)), to: sqIndex(c.otherMove.slice(2, 4)) }
 		}))
 	);
 
-	// ---- 4. cite ---------------------------------------------------------------------
+	const RABBIT_HOLES = [
+		{ title: 'King safety', note: 'Enemy pull predicts mate (AUC 0.93), yet both king laws lost games. Why?' },
+		{ title: 'Translucent pieces', note: 'Let a fraction of pull pass through blockers — do pins and skewers emerge?' },
+		{ title: 'Chess960', note: 'Randomize the starting row. Does pure move-space widen its edge?' },
+		{ title: 'Friendly repulsion', note: 'Make same-colour pieces push apart slightly to stop crowded early queens.' },
+		{ title: 'Piece momentum', note: 'Give moving pieces inertia so quiet endgames stop shuffling.' }
+	] as const;
+
+	// ---- 4. cite ----------------------------------------------------------------------
 	let citeOpen = $state(false);
 	let copied = $state(false);
 	async function copyCite() {
@@ -116,15 +142,15 @@
 </script>
 
 <div class="landing">
+	<!-- 1. How it works -->
 	<section class="sec" id="how" use:reveal>
-		<!-- Phones: the heading and the cards stick under the header while the cards scroll sideways
-		     (src/lib/pinscroll.ts). Elsewhere .pin and .pinbox are display: contents. -->
 		<div class="pin" use:pinScroll>
 			<div class="pinbox" data-pin-box>
 				<header class="head">
-					<div class="eyebrow mono"><span class="dot"></span>01 &middot; How it works</div>
-					<h2>Real astrophysics failed. So we rebuilt physics for a chessboard.</h2>
-					<p class="lede">Version 0 used straight-line Newtonian gravity, tidal forces, a Roche limit, and gravitational waves. An audit showed those space terms changed the chosen move in <strong>0 of 120 positions</strong>. So v1 swapped Euclidean space for move-space: pull travels only along legal lines, stops at the first piece in the way, and never arrives past two moves.</p>
+					<h2>Real astrophysics failed. Move-space worked.</h2>
+					<p class="lede">
+						Version 0 tried straight-line gravity and changed <strong>0 of 120 moves</strong>. Version 1 measures distance in legal moves instead: pull runs along move lines, stops at the first blocker, and fades out past two moves.
+					</p>
 				</header>
 				<PhysicsPlate constants={home.constants} field={plateField} />
 			</div>
@@ -147,143 +173,231 @@
 			</div>
 			<figcaption><span class="mono k">Worked example</span> The rook pulls up to its own pawn, and no further.</figcaption>
 		</figure>
-		<p class="namenote">Named after Johannes Kepler, who found the planets' laws in observations. Kepler-64 measures its ten constants in its own games.</p>
+		<p class="namenote">Named after Johannes Kepler, who derived planetary laws from observations. Kepler-64 measures its ten constants from its own games.</p>
 	</section>
 
+	<!-- 2. Findings -->
 	<section class="sec" id="inside" use:reveal>
 		<header class="head">
-			<div class="eyebrow mono"><span class="dot"></span>02 &middot; What it found</div>
-			<h2>What the universe discovered on its own.</h2>
-			<p class="lede">Nobody wrote in piece-square tables, castling rules, opening books, or king safety. Instead of guessing constants by hand, we let the universe play itself until its ten numbers settled — then checked what kind of chess came out.</p>
+			<h2>What emerged from ten numbers.</h2>
+			<p class="lede">We let the universe play itself until its ten constants settled — then looked at the chess that came out.</p>
 		</header>
-		<div class="inside">
-			<ul class="map">
-				<li>
-					<span class="idea">Mobility</span>
-					<svg class="fig" width="40" height="40" viewBox="0 0 28 28" aria-hidden="true"
-						><rect x="2" y="2" width="24" height="24" rx="2" class="g" /><path d="M2 10h24M2 18h24M10 2v24M18 2v24" class="g" /><rect x="10" y="10" width="8" height="8" class="o" /><path d="M14 14h12M14 14V2M14 14H2M14 14v12" class="r" /></svg
-					>
-					<span class="phys">A piece with open lines reaches more squares, so it pulls on more of the board.</span>
-				</li>
-				<li>
-					<span class="idea">Control of space and the centre</span>
-					<svg class="fig" width="40" height="40" viewBox="0 0 28 28" aria-hidden="true"
-						><rect x="2" y="15" width="24" height="11" class="w" /><rect x="2" y="2" width="24" height="13" class="k" /><rect x="2" y="2" width="24" height="24" rx="2" class="g" /><path d="M2 10h24M2 18h24M10 2v24M18 2v24" class="g" /></svg
-					>
-					<span class="phys">Held space: each square belongs softly to whichever side pulls harder on it. Pure physics ranks <span class="mono">e3, e4, d4</span> at the top on move 1 and <span class="mono">a3, h3, Na3</span> dead last.</span>
-				</li>
-				<li>
-					<span class="idea">Defended and hanging pieces</span>
-					<svg class="fig" width="40" height="40" viewBox="0 0 28 28" aria-hidden="true"
-						><circle cx="14" cy="14" r="4" class="b" /><path d="M2 14h6M5 11l3 3-3 3" class="r" /><path d="M26 6l-7 5M22 12l-3-1 1-3M26 22l-7-5M22 16l-3 1 1 3" class="e" /></svg
-					>
-					<span class="phys">Binding energy: a piece with more enemy pull on it than friendly support is exposed.</span>
-				</li>
-				<li>
-					<span class="idea">Bad bishops, closed positions</span>
-					<svg class="fig" width="40" height="40" viewBox="0 0 28 28" aria-hidden="true"
-						><rect x="2" y="2" width="24" height="24" rx="2" class="g" /><path d="M6 22l6-6" class="r" /><path d="M12 16l10-10" class="r dim" /><circle cx="6" cy="22" r="2.6" class="b" /><rect x="11" y="12" width="5" height="5" rx="1" class="blk" /></svg
-					>
-					<span class="phys">Pull stops at the first piece in its way, so a piece boxed in by its own pawns pulls on very little.</span>
-				</li>
-				<li>
-					<span class="idea">Piece values</span>
-					{#if learned}
-						<svg class="fig bars" width="64" height="40" viewBox="0 0 64 40" role="img" aria-label="Learned ratios {ratio(learned)} beside the traditional {ratio(TRADITIONAL)}">
-							{#each learned as r, i (i)}<rect x={i * 7} y={38 - (r / BAR_MAX) * 36} width="5" height={(r / BAR_MAX) * 36} class="lb" />{/each}
-							{#each TRADITIONAL as r, i (i)}<rect x={34 + i * 7} y={38 - (r / BAR_MAX) * 36} width="5" height={(r / BAR_MAX) * 36} class="tb" />{/each}
-						</svg>
-						<span class="phys"
-							>Masses were measured by self-play. Started all equal, they sorted themselves to <span class="mono">{ratio(learned)}</span> (knight = 1); the traditional values are
-							<span class="mono">{ratio(TRADITIONAL)}</span>. A second run with another seed landed in the same place.</span
-						>
-					{/if}
-				</li>
-				<li class="open">
-					<span class="idea">King safety</span>
-					<svg class="fig" width="40" height="40" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="9" class="g" stroke-dasharray="2 2" /><text x="14" y="18" text-anchor="middle" class="qm">?</text></svg>
-					<span class="phys"
-						>Still open. Two king laws were tried and the Ledger cut both. <a href="https://github.com/r-baruah/kepler-64/blob/main/docs/v1/11_OPEN_PROBLEMS.md">Open problem 1</a></span
-					>
-				</li>
-			</ul>
 
-			<div class="obs">
-				<div class="obshead mono">Observed across {behavior.gamesPerUniverse} self-play games per universe from move 1 (depth {behavior.depth}, no opening book)</div>
-				<div class="obsgrid">
-					<div class="ocard">
-						<div class="onum">{behavior.home.castlingPct}% <span>vs {behavior.material.castlingPct}%</span></div>
-						<div class="otitle">It castles without a king-safety rule</div>
-						<p>Home castles 55&times; more often than material alone — and prefers queenside castling (63 vs 46) because it swings the rook onto the central d-file.</p>
-					</div>
-					<div class="ocard">
-						<div class="onum">{behavior.home.earlyQueenPct}% <span>vs {behavior.material.earlyQueenPct}%</span></div>
-						<div class="otitle">An alien habit: early queen sorties</div>
-						<p>Nearly three in four sides move the queen within five moves. A heavy queen floods the board with pull, and nobody told Kepler not to bring it out early.</p>
-					</div>
-					<div class="ocard">
-						<div class="onum">{behavior.antigravity.drawPct}% <span>draws</span></div>
-						<div class="otitle">Flip held space, and it turns pacifist</div>
-						<p>Anti-Gravity avoids the center ({behavior.antigravity.centerPieces} pieces at move 10), hides its queen ({behavior.antigravity.earlyQueenPct}% early), and draws over half its games.</p>
-					</div>
-					<div class="ocard">
-						<div class="onum">{grandmaster.operaMatches}/{grandmaster.operaPlies} <span>({grandmaster.operaMatchPct}%)</span></div>
-						<div class="otitle">Matching Paul Morphy's Opera Game</div>
-						<p>At depth 4, physics matched every move of Morphy's closing attack from <span class="mono">11.Bxb5+</span> through <span class="mono">13.Rxd7</span> and <span class="mono">16.Qb8+</span> to checkmate.</p>
-					</div>
+		<ul class="map">
+			<li>
+				<span class="idea">Mobility</span>
+				<svg class="fig" width="36" height="36" viewBox="0 0 28 28" aria-hidden="true"
+					><rect x="2" y="2" width="24" height="24" rx="2" class="g" /><path d="M2 10h24M2 18h24M10 2v24M18 2v24" class="g" /><rect x="10" y="10" width="8" height="8" class="o" /><path d="M14 14h12M14 14V2M14 14H2M14 14v12" class="r" /></svg
+				>
+				<span class="phys">Open lines reach more squares, so active pieces pull on more of the board.</span>
+			</li>
+			<li>
+				<span class="idea">Space &amp; the centre</span>
+				<svg class="fig" width="36" height="36" viewBox="0 0 28 28" aria-hidden="true"
+					><rect x="2" y="15" width="24" height="11" class="w" /><rect x="2" y="2" width="24" height="13" class="k" /><rect x="2" y="2" width="24" height="24" rx="2" class="g" /><path d="M2 10h24M2 18h24M10 2v24M18 2v24" class="g" /></svg
+				>
+				<span class="phys">Each square leans toward the stronger pull. On move 1, physics ranks <span class="mono">e3, e4, d4</span> first and <span class="mono">a3, h3, Na3</span> last.</span>
+			</li>
+			<li>
+				<span class="idea">Defended &amp; hanging pieces</span>
+				<svg class="fig" width="36" height="36" viewBox="0 0 28 28" aria-hidden="true"
+					><circle cx="14" cy="14" r="4" class="b" /><path d="M2 14h6M5 11l3 3-3 3" class="r" /><path d="M26 6l-7 5M22 12l-3-1 1-3M26 22l-7-5M22 16l-3 1 1 3" class="e" /></svg
+				>
+				<span class="phys">A piece with more enemy pull on it than friendly support carries positive exposure energy.</span>
+			</li>
+			<li>
+				<span class="idea">Bad bishops</span>
+				<svg class="fig" width="36" height="36" viewBox="0 0 28 28" aria-hidden="true"
+					><rect x="2" y="2" width="24" height="24" rx="2" class="g" /><path d="M6 22l6-6" class="r" /><path d="M12 16l10-10" class="r dim" /><circle cx="6" cy="22" r="2.6" class="b" /><rect x="11" y="12" width="5" height="5" rx="1" class="blk" /></svg
+				>
+				<span class="phys">Pull stops at the first blocker, so a bishop walled in by its own pawns shrinks to almost nothing.</span>
+			</li>
+			<li>
+				<span class="idea">Piece values</span>
+				{#if learned}
+					<svg class="fig bars" width="60" height="36" viewBox="0 0 64 40" role="img" aria-label="Learned ratios {ratio(learned)} beside traditional {ratio(TRADITIONAL)}">
+						{#each learned as r, i (i)}<rect x={i * 7} y={38 - (r / BAR_MAX) * 36} width="5" height={(r / BAR_MAX) * 36} class="lb" />{/each}
+						{#each TRADITIONAL as r, i (i)}<rect x={34 + i * 7} y={38 - (r / BAR_MAX) * 36} width="5" height={(r / BAR_MAX) * 36} class="tb" />{/each}
+					</svg>
+					<span class="phys">Started all equal, self-play sorted them to <span class="mono">{ratio(learned)}</span> (traditional: <span class="mono">{ratio(TRADITIONAL)}</span>). Two independent seeds matched.</span>
+				{/if}
+			</li>
+			<li class="open-row">
+				<span class="idea">King safety</span>
+				<svg class="fig" width="36" height="36" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="9" class="g" stroke-dasharray="2 2" /><text x="14" y="18" text-anchor="middle" class="qm">?</text></svg>
+				<span class="phys">Still unsolved. Both king laws failed the Ledger. <a href="https://github.com/r-baruah/kepler-64/blob/main/docs/v1/11_OPEN_PROBLEMS.md">Open problem 1</a></span>
+			</li>
+		</ul>
+
+		<div class="obs">
+			<div class="subhead mono">Field notes &middot; {behavior.gamesPerUniverse} self-play games per universe from move 1 (depth {behavior.depth})</div>
+			<div class="obsgrid">
+				<div class="ocard">
+					<div class="onum">{behavior.home.castlingPct}% <span>vs {behavior.material.castlingPct}%</span></div>
+					<div class="otitle">Castles on its own</div>
+					<p>Prefers queenside (63 vs 46) because it swings the rook straight onto the central d-file.</p>
+				</div>
+				<div class="ocard">
+					<div class="onum">{behavior.home.earlyQueenPct}% <span>vs {behavior.material.earlyQueenPct}%</span></div>
+					<div class="otitle">Alien early queens</div>
+					<p>Three in four sides move the queen by move 5 — at 7.4 ku, it floods the board with pull.</p>
+				</div>
+				<div class="ocard">
+					<div class="onum">{behavior.antigravity.drawPct}% <span>draws</span></div>
+					<div class="otitle">Pacifist Anti-Gravity</div>
+					<p>Flip held space negative and it avoids the centre ({behavior.antigravity.centerPieces} pieces at move 10) and hides its queen.</p>
+				</div>
+				<div class="ocard">
+					<div class="onum">{grandmaster.operaMatches}/{grandmaster.operaPlies} <span>({grandmaster.operaMatchPct}%)</span></div>
+					<div class="otitle">Morphy's Opera Game</div>
+					<p>Matched every move of Morphy's closing attack from <span class="mono">11.Bxb5+</span> and <span class="mono">13.Rxd7</span> to mate.</p>
 				</div>
 			</div>
+		</div>
 
-			<div class="curve">
-				<div class="curvetext">
-					<div class="obshead mono">Gauss's law on a chessboard &middot; {fmt(sigmaCurve.totalGames)} deterministic games (depth {sigmaCurve.depth})</div>
-					<div class="ct">Too little spreading breaks the board. Exact conservation dilutes it too much.</div>
-					<p class="cn">Sweeping flux spreading <span class="mono">&sigma;</span> from <span class="mono">0</span> (every reached square gets full pull: <strong>&minus;343 Elo</strong>) to <span class="mono">1</span> (exact flux conservation: <strong>&minus;125 Elo</strong>) produces a smooth curve peaking right where self-play settled (<span class="mono">&sigma; = {sigmaCurve.baselineSigma.toFixed(2)}</span>).</p>
+		<div class="evidence-pair">
+			<div class="evcard proof-card">
+				<div class="subhead mono">Physics vs. material &middot; identical depth-{ablation.depth} search</div>
+				<div class="proof-top">
+					<div class="big">+{ablation.elo}<span>Elo</span></div>
+					<p class="proofline">
+						Scores <strong>{ablation.scorePercent}%</strong> over {fmt(ablation.games)} games [{ablation.lo95}, +{ablation.hi95}].
+					</p>
 				</div>
-				<svg class="curvesvg" viewBox="0 0 510 162" role="img" aria-label="Playing strength vs flux spreading sigma from 0 (-343 Elo) peaking at Home 0.58 (0 Elo) down to 1.0 (-125 Elo)">
-					<line class="caxis" x1="42" y1="26" x2="482" y2="26" stroke-dasharray="3 3" />
-					<line class="caxis" x1="42" y1="136" x2="482" y2="136" />
-					<text class="clbl" x="36" y="30" text-anchor="end">0</text>
-					<text class="clbl" x="36" y="85" text-anchor="end">&minus;200</text>
-					<text class="clbl" x="36" y="138" text-anchor="end">&minus;360</text>
+				<div class="wdl" role="img" aria-label="{ablation.w} wins, {ablation.d} draws, {ablation.l} losses">
+					<span class="w" style:flex-grow={ablation.w}></span><span class="d" style:flex-grow={ablation.d}></span><span class="l" style:flex-grow={ablation.l}></span>
+				</div>
+				<div class="wdlkeys mono" aria-hidden="true"><span>{fmt(ablation.w)} W</span><span>{fmt(ablation.d)} D</span><span>{fmt(ablation.l)} L</span></div>
+				<p class="fine">
+					Against full-strength {extMatch.shortName}: <strong>{extMatch.scorePercent}%</strong> (+{extMatch.eloDiff} Elo, {extMatch.games} games). On {proof.opponent} <span class="mono">UCI_Elo {proof.setting}</span>: {proof.scorePercent}% ({proof.w}W/{proof.d}D/{proof.l}L).
+				</p>
+				<button class="try" onclick={() => onplay(home.slug)}>Try beating it <span aria-hidden="true">&rarr;</span></button>
+			</div>
+
+			<div class="evcard curve-card">
+				<div class="subhead mono">Gauss's law curve &middot; {fmt(sigmaCurve.totalGames)} games (depth {sigmaCurve.depth})</div>
+				<div class="ct">Too little spreading breaks play. Exact conservation dilutes it.</div>
+				<p class="cn">Sweeping spreading <span class="mono">&sigma;</span> from <span class="mono">0</span> (−343 Elo) to <span class="mono">1</span> (−125 Elo) peaks right where self-play landed (<span class="mono">&sigma; = {sigmaCurve.baselineSigma.toFixed(2)}</span>).</p>
+				<svg class="curvesvg" viewBox="0 0 510 184" role="img" aria-label="Playing strength vs flux spreading sigma from 0 (-343 Elo) peaking at Home 0.58 (0 Elo) down to 1.0 (-125 Elo)">
+					<line class="caxis" x1="46" y1="39" x2="478" y2="39" stroke-dasharray="3 3" />
+					<line class="caxis" x1="46" y1="154" x2="478" y2="154" />
+					<text class="clbl" x="38" y="43" text-anchor="end">0</text>
+					<text class="clbl" x="38" y="99" text-anchor="end">&minus;200</text>
+					<text class="clbl" x="38" y="156" text-anchor="end">&minus;360</text>
 					<path class="cline" d={curvePath} />
 					{#each curvePts as pt (pt.sigma)}
 						<circle class="cpt" class:home={pt.baseline} cx={pt.x} cy={pt.y} r={pt.baseline ? 5 : 3.5} />
-						<text class="clbl" x={pt.x} y="152" text-anchor="middle">{pt.baseline ? pt.sigma.toFixed(2) : pt.sigma.toFixed(1)}</text>
+						<text class="clbl" x={pt.x} y="172" text-anchor="middle">{pt.baseline || Math.round(pt.sigma * 10) !== pt.sigma * 10 ? pt.sigma.toFixed(2) : pt.sigma.toFixed(1)}</text>
 						{#if pt.baseline}
-							<text class="cval home" x={pt.x} y={pt.y - 10} text-anchor="middle">Home</text>
-						{:else if pt.sigma === 0 || pt.sigma === 1}
-							<text class="cval" x={pt.x + (pt.sigma === 0 ? 12 : -4)} y={pt.y - 8} text-anchor={pt.sigma === 0 ? 'start' : 'end'}>{Math.round(pt.elo)}</text>
+							<text class="cval home" x={pt.x} y={pt.y - 12} text-anchor="middle">Home ({pt.sigma.toFixed(2)})</text>
+						{:else if pt.sigma === 0}
+							<text class="cval" x={pt.x + 12} y={pt.y + 4} text-anchor="start">{Math.round(pt.elo)} Elo</text>
+						{:else if pt.sigma === 1}
+							<text class="cval" x={pt.x} y={pt.y + 18} text-anchor="end">{Math.round(pt.elo)} Elo</text>
 						{/if}
 					{/each}
 				</svg>
 			</div>
-
-			<div class="proof">
-				<div class="big">+{ablation.elo}<span>Elo</span></div>
-				<div class="prooftext">
-					<p class="proofline">
-						With the exact same search (depth {ablation.depth}), the physics beats plain material counting by <strong>+{ablation.elo} Elo</strong> [{ablation.lo95}, +{ablation.hi95}] — scoring {ablation.scorePercent}% over {fmt(ablation.games)} games.
-					</p>
-					<div class="wdl" role="img" aria-label="{ablation.w} wins, {ablation.d} draws, {ablation.l} losses">
-						<span class="w" style:flex-grow={ablation.w}></span><span class="d" style:flex-grow={ablation.d}></span><span class="l" style:flex-grow={ablation.l}></span>
-					</div>
-					<div class="wdlkeys mono" aria-hidden="true"><span>{fmt(ablation.w)} won</span><span>{fmt(ablation.d)} drawn</span><span>{fmt(ablation.l)} lost</span></div>
-				</div>
-				<p class="fine">
-					External reference (no handicapping): Gen 4 scored <strong>{extMatch.scorePercent}%</strong> ({extMatch.w}W / {extMatch.d}D / {extMatch.l}L, <strong>+{extMatch.eloDiff} Elo</strong> [+{extMatch.lo95}, +{extMatch.hi95}]) against full-strength {extMatch.shortName} (tapered piece-square tables, {extMatch.tc}s, {extMatch.games} games). On the {proof.opponent} ladder, Gen {proof.generation} scored {proof.scorePercent}% ({proof.w}W / {proof.d}D / {proof.l}L) at <span class="mono">UCI_Elo</span> {proof.setting}.
-				</p>
-			</div>
-			<button class="try" onclick={() => onplay(home.slug)}>Try beating it <span aria-hidden="true">&rarr;</span></button>
 		</div>
 	</section>
 
+	<!-- 3. The Multiverse Round-Robin + The Empty-Board Check -->
+	<section class="sec" id="multiverse" use:reveal>
+		<header class="head">
+			<h2>The Multiverse Round-Robin.</h2>
+			<p class="lede">
+				All ten universes played each other ({roundRobin.gamesPerMatchup} games per pair, {fmt(roundRobin.totalGames)} deterministic games at depth {roundRobin.depth}). Pick any row to play it — or watch it fight Home live.
+			</p>
+		</header>
+
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+		<div class="table-wrap" tabindex="0" role="region" aria-label="Multiverse Round-Robin standings">
+			<table class="rr">
+				<thead>
+					<tr>
+						<th scope="col">#</th>
+						<th scope="col">Universe</th>
+						<th scope="col">Score</th>
+						<th scope="col">W / D / L</th>
+						<th scope="col">vs. Home</th>
+						<th scope="col" class="act-col">Try it</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each roundRobin.standings as row (row.slug)}
+						<tr class:is-home={row.slug === 'champion'}>
+							<td class="mono rk" data-label="Rank">{row.rank}</td>
+							<th scope="row" class="uname-cell">
+								<span>{row.name}</span>
+							</th>
+							<td class="score-cell" data-label="Score">
+								<span class="mono sc-num">{row.scorePercent.toFixed(1)}%</span>
+								<span class="sc-bar" aria-hidden="true"><span style:width="{row.scorePercent}%"></span></span>
+							</td>
+							<td class="mono wdl-cell" data-label="W / D / L">{row.w} / {row.d} / {row.l}</td>
+							<td class="mono vh-cell" data-label="vs. Home">
+								{#if row.vsHome}
+									{row.vsHome.w}–{row.vsHome.d}–{row.vsHome.l} <span class="muted">({row.vsHome.scorePercent}%)</span>
+								{:else}
+									<span class="muted">Baseline</span>
+								{/if}
+							</td>
+							<td class="act-cell" data-label="Actions">
+								<button class="tbtn" onclick={() => onplay(row.slug)}>Play</button>
+								{#if row.slug !== 'champion'}
+									<button class="tbtn watch" onclick={() => onwatch('champion', row.slug)}>Watch vs Home</button>
+								{:else}
+									<button class="tbtn watch" onclick={() => onwatch('champion', 'antigravity')}>Watch live</button>
+								{/if}
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+
+		<div class="endgame-block">
+			<div class="endgame-head">
+				<h3>The empty-board check</h3>
+				<p class="cn">
+					When almost every piece is gone, does pull alone still convert classic endgames? Home solved <strong>{endgameCheck.passed} of {endgameCheck.total}</strong> at browser strength ({fmt(endgameCheck.nodesPerMove)} nodes/move) — including Bishop &amp; Knight mate and the Lucena bridge.
+				</p>
+			</div>
+			<div class="eggrid">
+				{#each endgameCheck.cases as c (c.id)}
+					<article class="egcard">
+						<div class="egtop">
+							<span class="badge" class:back={c.passed} class:rejected={!c.passed}>{c.passed ? 'Solved' : 'Draw'}</span>
+							<span class="mono egmoves">{c.movesCount} moves</span>
+						</div>
+						<div class="egname">{c.short}</div>
+						<p class="egnote">
+							{#if c.id === 'passed-pawn'}
+								Promoted on move {c.promotedAtMove} (after wandering with the king until promotion entered search).
+							{:else if c.id === 'lucena'}
+								Opened <span class="mono">1.Rg1+</span> and <span class="mono">2.Rg4</span> (the 4th-rank bridge), won the rook for the pawn, and mated in {c.movesCount}.
+							{:else if c.id === 'kp-opposition'}
+								Found the quiet tempo <span class="mono">1.e4!</span> and converted to mate.
+							{:else if c.id === 'bn-vs-k'}
+								Herded the lone king into the corner and mated in {c.movesCount}.
+							{:else}
+								Cut off the 6th rank with <span class="mono">1.Ra6</span> and boxed the king in.
+							{/if}
+						</p>
+						<button class="play smplay" onclick={() => onposition(c.fen, 'champion')}>Try position <span aria-hidden="true">&rarr;</span></button>
+					</article>
+				{/each}
+			</div>
+		</div>
+	</section>
+
+	<!-- 4. The Law Ledger & Alternate Universes -->
 	<section class="sec" id="ledger" use:reveal>
 		<header class="head">
-			<div class="eyebrow mono"><span class="dot"></span>03 &middot; The Law Ledger</div>
-			<h2>Every law has to earn its place.</h2>
-			<p class="lede">Each law played thousands of games against a copy of the engine without it. Laws that helped stayed. The rest are kept as alternate universes: Home with one law switched back on, playable below.</p>
+			<h2>Every law had to earn its place.</h2>
+			<p class="lede">Each candidate law played thousands of games against a copy without it. Rejected and broken laws stay playable below.</p>
 		</header>
+
 		<div class="keptrow">
 			{#each kept as c (c.id)}
 				<div class="kcard">
@@ -293,57 +407,57 @@
 				</div>
 			{/each}
 		</div>
-		<div class="cutrow">
-			{#each cut as c (c.id)}
-				<div class="ucard" class:wide={c.universes.length > 1}>
-					<div class="uhead">
-						<span class="badge {c.verdict}">{BADGE[c.verdict]}</span>
-						<div class="ct">{c.title}</div>
-						<div class="cn">{c.note}</div>
+
+		<div class="uni-group">
+			<div class="ughead">
+				<span class="badge rejected">Rejected by the Ledger</span>
+				<span class="cn">Home's constants with a cut astrophysical law switched back on.</span>
+			</div>
+			<div class="unigrid cols-3">
+				{#each rejectedUniverses as p (p.slug)}
+					<div class="uni">
+						<UniverseSystem constants={p.constants} slug={p.slug} name={p.name} />
+						<div class="unibody">
+							<div class="uname">{p.name}</div>
+							<div class="utag">{SHORT_TAG[p.slug] ?? p.label}</div>
+						</div>
+						<div class="unifoot">
+							<button class="play" onclick={() => onplay(p.slug)}>Play <span aria-hidden="true">&rarr;</span></button>
+							<button class="watch-mini" title="Watch {p.name} fight Home live" aria-label="Watch {p.name} fight Home live" onclick={() => onwatch('champion', p.slug)}>Watch</button>
+						</div>
 					</div>
-					<div class="unis">
-						{#each c.universes as slug (slug)}
-							{@const p = presetBy[slug]}
-							<div class="uni">
-								<UniverseSystem constants={p.constants} slug={p.slug} name={p.name} />
-								<div class="unifoot">
-									<span class="uname">{p.name}</span>
-									<button class="play" onclick={() => onplay(p.slug)}>Play {p.name} <span aria-hidden="true">&rarr;</span></button>
-								</div>
-							</div>
-						{/each}
-					</div>
-				</div>
-			{/each}
+				{/each}
+			</div>
 		</div>
 
-		{#if brokenUniverses.length}
-			<div class="ucard brokenblock">
-				<div class="uhead">
-					<span class="badge rejected">Broken laws</span>
-					<div class="ct">What if you break one of the surviving laws?</div>
-					<div class="cn">Home's constants with one physical rule flipped, equalised, or cut off. Untrained variants — play them to feel what each law was doing.</div>
-				</div>
-				<div class="unis brokengrid">
-					{#each brokenUniverses as p (p.slug)}
-						<div class="uni">
-							<UniverseSystem constants={p.constants} slug={p.slug} name={p.name} />
-							<div class="unifoot">
-								<span class="uname">{p.name}</span>
-								<button class="play" onclick={() => onplay(p.slug)}>Play {p.name} <span aria-hidden="true">&rarr;</span></button>
-							</div>
-						</div>
-					{/each}
-				</div>
+		<div class="uni-group">
+			<div class="ughead">
+				<span class="badge rejected">Broken surviving laws</span>
+				<span class="cn">One core rule flipped, equalised, or cut off — play them to feel what it was doing.</span>
 			</div>
-		{/if}
+			<div class="unigrid cols-4">
+				{#each brokenUniverses as p (p.slug)}
+					<div class="uni">
+						<UniverseSystem constants={p.constants} slug={p.slug} name={p.name} />
+						<div class="unibody">
+							<div class="uname">{p.name}</div>
+							<div class="utag">{SHORT_TAG[p.slug] ?? p.label}</div>
+						</div>
+						<div class="unifoot">
+							<button class="play" onclick={() => onplay(p.slug)}>Play <span aria-hidden="true">&rarr;</span></button>
+							<button class="watch-mini" title="Watch {p.name} fight Home live" aria-label="Watch {p.name} fight Home live" onclick={() => onwatch('champion', p.slug)}>Watch</button>
+						</div>
+					</div>
+				{/each}
+			</div>
+		</div>
 	</section>
 
+	<!-- 5. Broken laws on a real board -->
 	<section class="sec" id="cases" use:reveal>
 		<header class="head">
-			<div class="eyebrow mono"><span class="dot"></span>04 &middot; Broken laws in play</div>
-			<h2>How the rejected laws break on a real board.</h2>
-			<p class="lede">Numbers like −103 Elo don't tell you what a bad physical law actually looks like at the board. Here are three real positions where Home and a broken universe disagree.</p>
+			<h2>How a bad law looks on a real board.</h2>
+			<p class="lede">Three real positions where Home and a broken universe disagree — jump into any of them.</p>
 		</header>
 		<div class="casesgrid">
 			{#each cases as c (c.id)}
@@ -366,13 +480,32 @@
 					<div class="casebody">
 						<div class="casetop">
 							<span class="badge rejected">{c.universeName}</span>
-							<span class="mono casemoves">Home <strong>{c.homeMove}</strong> &middot; {c.universeName} <strong>{c.otherMove}</strong></span>
+							<span class="mono casemoves">Home <strong>{c.homeSan}</strong> &middot; {c.universeName} <strong>{c.otherSan}</strong></span>
 						</div>
 						<div class="ct">{c.title}</div>
 						<p class="cn">{c.note}</p>
-						<button class="play" onclick={() => onplay(c.universeSlug)}>Play {c.universeName} <span aria-hidden="true">&rarr;</span></button>
+						<div class="caseactions">
+							<button class="play" onclick={() => onposition(c.fen, c.universeSlug)}>Try position <span aria-hidden="true">&rarr;</span></button>
+							<button class="watch-mini" onclick={() => onplay(c.universeSlug)}>New game</button>
+						</div>
 					</div>
 				</article>
+			{/each}
+		</div>
+	</section>
+
+	<!-- 6. "What if?" rabbit holes + Open source plate -->
+	<section class="sec holes-sec" id="holes" use:reveal>
+		<header class="head">
+			<h2>Open questions &amp; weird laws to test next.</h2>
+			<p class="lede">Any new law has to be written from field quantities alone and beat Home in the Ledger.</p>
+		</header>
+		<div class="holesgrid">
+			{#each RABBIT_HOLES as h (h.title)}
+				<div class="hole">
+					<div class="htitle">{h.title}</div>
+					<p class="hnote">{h.note}</p>
+				</div>
 			{/each}
 		</div>
 	</section>
@@ -384,16 +517,14 @@
 					><circle cx="10" cy="10" r="4" fill="currentColor" /><ellipse cx="10" cy="10" rx="9" ry="3.4" fill="none" stroke="currentColor" stroke-width="1.2" transform="rotate(-20 10 10)" /></svg
 				>
 				<h2 id="open-h">Open source, all of it.</h2>
-				<p>The equations, every test run, and every number on this page are on GitHub.</p>
-				<a class="problems" href="https://github.com/r-baruah/kepler-64/blob/main/docs/v1/11_OPEN_PROBLEMS.md">Open problems <span aria-hidden="true">&rarr;</span></a>
+				<p>The equations, every match result, and every number on this page live on GitHub.</p>
+				<a class="problems" href="https://github.com/r-baruah/kepler-64/blob/main/docs/v1/11_OPEN_PROBLEMS.md">Read the open problems <span aria-hidden="true">&rarr;</span></a>
 				<div class="openbtns">
 					<a class="b1" href="https://github.com/r-baruah/kepler-64"><StarIcon size={17} /><span>Star on GitHub</span></a>
 					<a class="b2" href="https://github.com/r-baruah/kepler-64">View the code</a>
 					<button class="b2" onclick={() => (citeOpen = true)}>Cite</button>
 				</div>
 			</div>
-			<!-- The photograph, in the plate's two tones (see .duo). Its sky is the plate's own colour, so the
-			     photo has no visible edge on the sky side; the text never sits over the Moon or the Earth. -->
 			<div class="photo">
 				<div class="duo">
 					<picture>
@@ -434,57 +565,47 @@
 	}
 	.sec {
 		scroll-margin-top: 64px;
-		padding: 40px 0;
+		padding: 44px 0;
 		display: flex;
 		flex-direction: column;
-		gap: 20px;
+		gap: 24px;
 		border-top: 1px solid var(--line);
 	}
 	.head {
 		display: flex;
 		flex-direction: column;
-		gap: 12px;
-	}
-	.eyebrow {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		font-size: var(--t-xs);
-		font-weight: 500;
-		color: var(--accent);
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-	}
-	.dot {
-		width: 9px;
-		height: 9px;
-		border-radius: 50%;
-		border: 1.5px solid currentColor;
-		position: relative;
-	}
-	.dot::after {
-		content: '';
-		position: absolute;
-		inset: 1.5px;
-		border-radius: 50%;
-		background: currentColor;
+		gap: 10px;
 	}
 	h2 {
 		margin: 0;
-		font-size: 32px;
+		font-size: clamp(28px, 6.5vw, 34px);
 		font-weight: 300;
-		letter-spacing: -0.035em;
+		letter-spacing: -0.03em;
 		line-height: 1.08;
 		text-wrap: balance;
+		overflow-wrap: anywhere;
+	}
+	h3 {
+		margin: 0;
+		font-size: 20px;
+		font-weight: 400;
+		letter-spacing: -0.02em;
+		color: var(--ink);
 	}
 	p {
 		margin: 0;
-		font-size: 16px;
-		line-height: 1.5;
+		font-size: 15.5px;
+		line-height: 1.55;
 		color: var(--ink-2);
 	}
 	.lede {
-		max-width: 34em;
+		max-width: 38em;
+	}
+	.subhead {
+		font-size: 11px;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: var(--muted);
 	}
 
 	/* 1. how it works */
@@ -492,13 +613,10 @@
 	.pinbox {
 		display: contents;
 	}
-	/* Phones with motion allowed: once pinscroll.ts has measured the cards it adds .pinned. The box
-	   sticks under the header for --pin-dist of scrolling, the cards' own sideways overflow. */
 	@media (max-width: 599px) and (prefers-reduced-motion: no-preference) {
 		.pin:global(.pinned) {
 			display: block;
 		}
-		/* the scroll room for the pin (a sticky box can't travel into its parent's padding) */
 		.pin:global(.pinned)::after {
 			content: '';
 			display: block;
@@ -517,10 +635,10 @@
 		display: flex;
 		flex-direction: column;
 		gap: 10px;
-		padding: 14px;
+		padding: 16px;
 		background: var(--card);
 		border-radius: var(--radius-card);
-		box-shadow: var(--shadow-soft);
+		border: 1px solid var(--line);
 	}
 	.exboard {
 		width: min(100%, 260px);
@@ -543,25 +661,20 @@
 	.namenote {
 		font-size: var(--t-sm);
 		color: var(--muted);
-		max-width: 40em;
+		max-width: 44em;
 	}
 
-	/* 2. inside */
-	.inside {
-		display: flex;
-		flex-direction: column;
-		gap: 20px;
-		padding: 20px;
-		background: var(--card);
-		border-radius: var(--radius-card);
-		box-shadow: var(--shadow-card);
-	}
+	/* 2. findings: clean unboxed hairline list, separate field notes, 2-col evidence */
 	.map {
-		gap: 0;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		border-top: 1px solid var(--line);
+		border-bottom: 1px solid var(--line);
 	}
 	.map li {
 		display: grid;
-		grid-template-columns: 64px minmax(0, 1fr);
+		grid-template-columns: 56px minmax(0, 1fr);
 		grid-template-areas: 'fig idea' 'fig phys';
 		column-gap: 14px;
 		row-gap: 2px;
@@ -571,11 +684,11 @@
 	}
 	.map li:first-child {
 		border-top: none;
-		padding-top: 0;
 	}
 	.idea {
 		grid-area: idea;
-		font-size: var(--t-lg);
+		font-size: var(--t-md);
+		font-weight: 500;
 		color: var(--ink);
 	}
 	.phys {
@@ -594,8 +707,8 @@
 		grid-area: fig;
 		justify-self: start;
 	}
-	.map .open .idea,
-	.map .open .phys {
+	.map .open-row .idea,
+	.map .open-row .phys {
 		color: var(--faint);
 	}
 	.fig .g {
@@ -647,27 +760,11 @@
 	.bars .tb {
 		fill: var(--orn);
 	}
-	.proof {
-		display: grid;
-		grid-template-columns: auto 1fr;
-		column-gap: 18px;
-		row-gap: 12px;
-		align-items: center;
-		padding-top: 18px;
-		border-top: 1px solid var(--line);
-	}
+
 	.obs {
 		display: flex;
 		flex-direction: column;
 		gap: 12px;
-		padding-top: 18px;
-		border-top: 1px solid var(--line);
-	}
-	.obshead {
-		font-size: 11px;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-		color: var(--muted);
 	}
 	.obsgrid {
 		display: grid;
@@ -675,16 +772,16 @@
 		gap: 12px;
 	}
 	.ocard {
-		background: var(--bg);
+		background: var(--card);
 		border: 1px solid var(--line);
 		border-radius: var(--radius-card-sm);
-		padding: 14px 16px;
+		padding: 16px;
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
 	}
 	.onum {
-		font-size: 24px;
+		font-size: 26px;
 		font-weight: 400;
 		letter-spacing: -0.03em;
 		color: var(--ink);
@@ -703,28 +800,101 @@
 	}
 	.ocard p {
 		font-size: var(--t-sm);
-		line-height: 1.48;
+		line-height: 1.5;
 		color: var(--muted);
 	}
-	.curve {
+
+	.evidence-pair {
 		display: grid;
 		grid-template-columns: 1fr;
-		gap: 14px;
-		align-items: center;
-		padding-top: 18px;
-		border-top: 1px solid var(--line);
+		gap: 16px;
 	}
-	.curvetext {
+	.evcard {
+		background: var(--card);
+		border: 1px solid var(--line);
+		border-radius: var(--radius-card);
+		padding: 20px;
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
+		gap: 12px;
+		min-width: 0;
 	}
+	.proof-top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 6px 16px;
+	}
+	.big {
+		font-size: 52px;
+		font-weight: 300;
+		letter-spacing: -0.04em;
+		line-height: 1;
+		color: var(--ink);
+		font-variant-numeric: tabular-nums;
+	}
+	.big span {
+		font-size: 0.48em;
+		margin-left: 2px;
+		color: var(--ink-2);
+	}
+	.proofline {
+		font-size: var(--t-md);
+		color: var(--ink);
+	}
+	.wdl {
+		display: flex;
+		gap: 2px;
+		height: 6px;
+	}
+	.wdl span {
+		flex-basis: 0;
+		border-radius: 2px;
+		min-width: 3px;
+	}
+	.wdl .w {
+		background: var(--accent);
+	}
+	.wdl .d {
+		background: var(--orn);
+	}
+	.wdl .l {
+		background: var(--ink);
+		opacity: 0.8;
+	}
+	.wdlkeys {
+		display: flex;
+		justify-content: space-between;
+		font-size: 11px;
+		color: var(--muted);
+	}
+	.fine {
+		font-size: var(--t-sm);
+		line-height: 1.5;
+		color: var(--muted);
+	}
+	.try {
+		align-self: flex-start;
+		margin-top: auto;
+		min-height: 44px;
+		padding: 0 20px;
+		border-radius: var(--radius-pill);
+		border: 1px solid var(--ink);
+		background: var(--ink);
+		color: var(--on-ink);
+		font-size: 14.5px;
+		font-weight: 500;
+		white-space: nowrap;
+	}
+	.try:hover {
+		background: var(--ink-2);
+	}
+
 	.curvesvg {
 		width: 100%;
-		max-width: 510px;
 		height: auto;
 		display: block;
-		justify-self: center;
+		margin-top: auto;
 	}
 	.caxis {
 		stroke: var(--line-strong);
@@ -758,9 +928,365 @@
 		fill: var(--accent);
 		font-weight: 600;
 	}
-	.brokengrid {
-		grid-template-columns: 1fr;
+
+	/* 3. Multiverse Round-Robin responsive table (Modern Web Guidance container-responsive pattern) */
+	.table-wrap {
+		background: var(--card);
+		border: 1px solid var(--line);
+		border-radius: var(--radius-card);
+		overflow-x: auto;
+		container-type: inline-size;
 	}
+	.rr {
+		width: 100%;
+		border-collapse: separate;
+		border-spacing: 0;
+		font-size: 14px;
+	}
+	.rr thead th {
+		position: sticky;
+		top: 0;
+		z-index: 1;
+		background: var(--bg-2);
+		text-align: left;
+		padding: 11px 14px;
+		font-family: var(--font-mono);
+		font-size: 11px;
+		font-weight: 500;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: var(--muted);
+		border-bottom: 1px solid var(--line);
+		white-space: nowrap;
+	}
+	.rr tbody th,
+	.rr tbody td {
+		padding: 11px 14px;
+		border-bottom: 1px solid var(--line);
+		vertical-align: middle;
+	}
+	.rr tbody tr:last-child th,
+	.rr tbody tr:last-child td {
+		border-bottom: none;
+	}
+	.rr tbody tr.is-home {
+		background: color-mix(in srgb, var(--accent) 6%, var(--card));
+	}
+	.rk {
+		width: 38px;
+		color: var(--muted);
+	}
+	.uname-cell {
+		text-align: left;
+		font-weight: 500;
+		color: var(--ink);
+		white-space: nowrap;
+	}
+	.score-cell {
+		min-width: 140px;
+	}
+	.sc-num {
+		display: inline-block;
+		width: 48px;
+		font-weight: 500;
+		color: var(--ink);
+	}
+	.sc-bar {
+		display: inline-block;
+		vertical-align: middle;
+		width: 78px;
+		height: 5px;
+		border-radius: 3px;
+		background: var(--soft);
+		overflow: hidden;
+	}
+	.sc-bar span {
+		display: block;
+		height: 100%;
+		background: var(--accent);
+	}
+	.wdl-cell,
+	.vh-cell {
+		white-space: nowrap;
+		font-size: 13px;
+		color: var(--ink-2);
+	}
+	.muted {
+		color: var(--muted);
+	}
+	.rr thead th.act-col {
+		text-align: right;
+	}
+	.act-cell {
+		text-align: right;
+		white-space: nowrap;
+	}
+	.tbtn {
+		min-height: 32px;
+		padding: 0 11px;
+		border-radius: var(--radius-pill);
+		border: 1px solid var(--line-strong);
+		background: var(--bg);
+		color: var(--ink);
+		font-size: 12.5px;
+		font-weight: 500;
+		margin-left: 6px;
+		white-space: nowrap;
+	}
+	.tbtn:hover {
+		border-color: var(--ink);
+	}
+	.tbtn.watch {
+		min-width: 120px;
+		text-align: center;
+		background: none;
+		border-color: transparent;
+		color: var(--accent);
+	}
+	.tbtn.watch:hover {
+		background: var(--accent-soft);
+		border-color: transparent;
+	}
+	@container (width < 640px) {
+		.rr thead {
+			display: none;
+		}
+		.rr,
+		.rr tbody,
+		.rr tr,
+		.rr th,
+		.rr td {
+			display: block;
+		}
+		.rr tbody tr {
+			padding: 12px 14px;
+			border-bottom: 1px solid var(--line);
+			display: grid;
+			grid-template-columns: auto 1fr;
+			gap: 4px 10px;
+			align-items: center;
+		}
+		.rr tbody tr:last-child {
+			border-bottom: none;
+		}
+		.rr tbody th,
+		.rr tbody td {
+			padding: 2px 0;
+			border-bottom: none;
+		}
+		.rk {
+			width: auto;
+			font-size: 12px;
+		}
+		.uname-cell {
+			font-size: 15px;
+		}
+		.score-cell,
+		.wdl-cell,
+		.vh-cell,
+		.act-cell {
+			grid-column: 1 / -1;
+			text-align: left;
+		}
+		.wdl-cell::before,
+		.vh-cell::before {
+			content: attr(data-label) ': ';
+			color: var(--muted);
+			font-family: var(--font-sans);
+		}
+		.act-cell {
+			margin-top: 6px;
+			display: flex;
+			gap: 8px;
+		}
+		.tbtn {
+			margin-left: 0;
+		}
+	}
+
+	/* Empty-board check */
+	.endgame-block {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		padding-top: 16px;
+	}
+	.endgame-head {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		max-width: 48em;
+	}
+	.eggrid {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 12px;
+	}
+	.egcard {
+		background: var(--card);
+		border: 1px solid var(--line);
+		border-radius: var(--radius-card-sm);
+		padding: 16px;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.egtop {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+	}
+	.egmoves {
+		font-size: 12px;
+		color: var(--muted);
+	}
+	.egname {
+		font-size: var(--t-md);
+		font-weight: 500;
+		color: var(--ink);
+	}
+	.egnote {
+		font-size: var(--t-sm);
+		line-height: 1.48;
+		color: var(--muted);
+	}
+	.smplay {
+		margin-top: auto;
+		align-self: flex-start;
+		min-height: 36px;
+		font-size: 13.5px;
+	}
+
+	/* 4. Ledger & Alternate Universes (FIXED grids!) */
+	.keptrow {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 12px;
+	}
+	.kcard {
+		background: var(--card);
+		border: 1px solid var(--line);
+		border-radius: var(--radius-card-sm);
+		padding: 16px 18px;
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+	.ct {
+		font-size: var(--t-lg);
+		font-weight: 500;
+		color: var(--ink);
+		line-height: 1.3;
+	}
+	.cn {
+		font-size: var(--t-sm);
+		line-height: 1.5;
+		color: var(--muted);
+	}
+	.badge {
+		align-self: flex-start;
+		font-family: var(--font-mono);
+		font-size: 10.5px;
+		font-weight: 500;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		border-radius: var(--radius-pill);
+		padding: 3px 9px;
+		color: var(--on-ink);
+		background: var(--ink);
+	}
+	.badge.back {
+		background: var(--accent);
+		color: var(--on-accent);
+	}
+	.badge.rejected,
+	.badge.rejected-twice {
+		background: none;
+		color: var(--muted);
+		border: 1px dashed var(--faint);
+		padding: 2px 8px;
+	}
+	.uni-group {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+	.ughead {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px 12px;
+	}
+	.unigrid {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 14px;
+	}
+	.uni {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		padding: 14px 14px 10px;
+		border-radius: var(--radius-card-sm);
+		background: var(--card);
+		border: 1px solid var(--line);
+		min-width: 0;
+	}
+	.unibody {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+	.uname {
+		font-size: var(--t-md);
+		font-weight: 500;
+		color: var(--ink);
+	}
+	.utag {
+		font-size: 12.5px;
+		line-height: 1.4;
+		color: var(--muted);
+	}
+	.unifoot {
+		margin-top: auto;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		padding-top: 6px;
+		border-top: 1px solid var(--line);
+	}
+	.play {
+		min-height: 36px;
+		padding: 0 2px;
+		border: none;
+		background: none;
+		color: var(--accent);
+		font-size: 14px;
+		font-weight: 500;
+		white-space: nowrap;
+	}
+	.play:hover {
+		text-decoration: underline;
+	}
+	.watch-mini {
+		min-height: 32px;
+		padding: 0 10px;
+		border-radius: var(--radius-pill);
+		border: 1px solid var(--line-strong);
+		background: none;
+		color: var(--ink-2);
+		font-size: 12.5px;
+		font-weight: 500;
+		white-space: nowrap;
+	}
+	.watch-mini:hover {
+		border-color: var(--ink);
+		color: var(--ink);
+	}
+
+	/* 5. Broken laws on a real board */
 	.casesgrid {
 		display: grid;
 		grid-template-columns: 1fr;
@@ -768,15 +1294,15 @@
 	}
 	.casecard {
 		background: var(--card);
+		border: 1px solid var(--line);
 		border-radius: var(--radius-card);
-		box-shadow: var(--shadow-soft);
-		padding: 16px;
+		padding: 18px;
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
 	}
 	.caseboard {
-		width: min(100%, 240px);
+		width: min(100%, 248px);
 		align-self: center;
 	}
 	.casebody {
@@ -784,6 +1310,7 @@
 		flex-direction: column;
 		gap: 8px;
 		align-items: flex-start;
+		flex: 1;
 	}
 	.casetop {
 		display: flex;
@@ -799,183 +1326,41 @@
 		color: var(--ink);
 		font-weight: 500;
 	}
-	.big {
-		font-size: 56px;
-		font-weight: 300;
-		letter-spacing: -0.04em;
-		line-height: 1;
-		color: var(--ink);
-		font-variant-numeric: tabular-nums;
+	.caseactions {
+		margin-top: auto;
+		padding-top: 6px;
+		display: flex;
+		align-items: center;
+		gap: 12px;
 	}
-	.big span {
-		font-size: 0.5em;
-		margin-left: 2px;
-		color: var(--ink-2);
+
+	/* 6. "What if?" rabbit holes */
+	.holesgrid {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 12px;
 	}
-	.prooftext {
+	.hole {
+		padding: 16px;
+		border-radius: var(--radius-card-sm);
+		background: var(--card);
+		border: 1px solid var(--line);
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
-		min-width: 0;
+		gap: 4px;
 	}
-	.proofline {
+	.htitle {
 		font-size: var(--t-md);
-		line-height: 1.45;
+		font-weight: 500;
 		color: var(--ink);
 	}
-	.wdl {
-		display: flex;
-		gap: 2px;
-		height: 6px;
-	}
-	.wdl span {
-		flex-basis: 0;
-		border-radius: 2px;
-		min-width: 3px;
-	}
-	.wdl .w {
-		background: var(--accent);
-	}
-	.wdl .d {
-		background: var(--orn);
-	}
-	.wdl .l {
-		background: var(--ink);
-		opacity: 0.8;
-	}
-	.wdlkeys {
-		display: flex;
-		justify-content: space-between;
-		font-size: 11px;
-		color: var(--muted);
-	}
-	.fine {
-		grid-column: 1 / -1;
+	.hnote {
 		font-size: var(--t-sm);
 		line-height: 1.5;
 		color: var(--muted);
 	}
-	.try {
-		align-self: flex-start;
-		min-height: 48px;
-		padding: 0 22px;
-		border-radius: var(--radius-pill);
-		border: 1px solid var(--ink);
-		background: var(--ink);
-		color: var(--on-ink);
-		font-size: 15px;
-		font-weight: 500;
-	}
-	.try:hover {
-		background: var(--ink-2);
-	}
 
-	/* 3. ledger */
-	.keptrow {
-		display: grid;
-		grid-template-columns: 1fr;
-		gap: 10px;
-	}
-	.kcard {
-		background: var(--card);
-		border-radius: var(--radius-card-sm);
-		padding: 12px 16px;
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-		box-shadow: var(--shadow-soft);
-	}
-	.ct {
-		font-size: var(--t-lg);
-		color: var(--ink);
-		line-height: 1.3;
-	}
-	.cn {
-		font-size: var(--t-sm);
-		color: var(--muted);
-	}
-	.badge {
-		align-self: flex-start;
-		font-family: var(--font-mono);
-		font-size: 11px;
-		font-weight: 500;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-		border-radius: var(--radius-pill);
-		padding: 3px 9px;
-		color: var(--on-ink);
-		background: var(--ink);
-	}
-	.badge.back {
-		background: var(--accent);
-	}
-	.badge.rejected,
-	.badge.rejected-twice {
-		background: none;
-		color: var(--muted);
-		border: 1px dashed var(--faint);
-		padding: 2px 8px;
-	}
-	.cutrow {
-		display: grid;
-		grid-template-columns: 1fr;
-		gap: 10px;
-	}
-	.ucard {
-		border: 1px dashed var(--line-strong);
-		border-radius: var(--radius-card);
-		padding: 16px 18px 14px;
-		display: flex;
-		flex-direction: column;
-		gap: 14px;
-	}
-	.uhead {
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-	}
-	.unis {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-		gap: 10px;
-	}
-	.uni {
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
-		padding: 8px 10px 2px;
-		border-radius: var(--radius-card-sm);
-		background: var(--card);
-	}
-	.unifoot {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0 8px;
-		border-top: 1px solid var(--line);
-	}
-	.uname {
-		font-size: var(--t-md);
-		font-weight: 500;
-	}
-	.play {
-		min-height: var(--tap);
-		padding: 0 2px;
-		border: none;
-		background: none;
-		color: var(--accent);
-		font-size: var(--t-md);
-		font-weight: 500;
-	}
-	.play:hover {
-		text-decoration: underline;
-	}
-
-	/* 4. open source: a photo plate. The NASA photograph (Earthrise, AS17-152-23272) is set in two
-	   tones from the tokens: black maps to --plate-lo, white to --plate-hi. The sky is pure black in the
-	   original, so it comes out exactly the plate's background and the text sits on it, never on the
-	   Moon or the Earth. Phone: text above the photo. From 700px: text left, photo right. */
+	/* 7. Open source photo plate */
 	.open {
 		margin: 16px 0;
 		display: flex;
@@ -988,13 +1373,11 @@
 		border-radius: 24px;
 		background: var(--plate-lo);
 		color: var(--band-ink);
-		/* the plate mount: a thin rule just outside the plate */
 		outline: 1px solid var(--line-strong);
 		outline-offset: 5px;
 		display: flex;
 		flex-direction: column;
 	}
-	/* the plate's edge rule, drawn over the photo too */
 	.plate::after {
 		content: '';
 		position: absolute;
@@ -1028,6 +1411,7 @@
 		min-height: var(--tap);
 		display: inline-flex;
 		align-items: center;
+		gap: 6px;
 	}
 	.problems:hover {
 		color: var(--band-ink);
@@ -1050,9 +1434,9 @@
 		min-height: 48px;
 		padding: 0 22px;
 		background: none;
+		white-space: nowrap;
 	}
 	.b1 {
-		/* a light chip in both themes, so the star uses its light-ground colours */
 		--star: var(--star-lt);
 		--star-edge: var(--star-lt-edge);
 		gap: 8px;
@@ -1072,7 +1456,6 @@
 		color: var(--band-ink);
 		border-color: var(--band-ink);
 	}
-	/* The photo window. --ex/--ey place the Earth's centre in the window; --s is the photo's width. */
 	.photo {
 		position: relative;
 		overflow: hidden;
@@ -1087,10 +1470,7 @@
 		top: var(--ey);
 		width: var(--s);
 		aspect-ratio: 1;
-		/* the Earth's centre in the photograph, as a fraction of its width and height */
 		transform: translate(-47.5%, -58%);
-		/* Duotone: a grey photo multiplied onto the light tone, then the dark tone screened on top.
-		   Black becomes --plate-lo, white about --plate-hi. */
 		background: var(--plate-hi);
 		isolation: isolate;
 	}
@@ -1106,8 +1486,6 @@
 		display: block;
 		width: 100%;
 		height: 100%;
-		/* contrast() also takes the film's near-black sky (at most 11/255) to pure black, so the sky
-		   meets the plate with no seam */
 		filter: grayscale(1) contrast(1.14);
 		mix-blend-mode: multiply;
 	}
@@ -1118,7 +1496,6 @@
 		line-height: 1.5;
 		color: var(--muted);
 	}
-
 	.foot {
 		padding: 16px 0 32px;
 		font-size: 13px;
@@ -1134,7 +1511,6 @@
 	.foot a:hover {
 		color: var(--accent);
 	}
-
 	.bib {
 		margin: 0;
 		padding: 14px;
@@ -1157,9 +1533,6 @@
 		font-weight: 500;
 	}
 
-	/* Phone: a tighter text block (balanced lines, one comfortable measure, even spacing), the three
-	   buttons as one full-width Star plus two side by side, and a shorter photo window lifted towards
-	   the text so the empty sky above the Earth stays small. The text never enters the window. */
 	@media (max-width: 699px) {
 		.opentext {
 			gap: 0;
@@ -1193,12 +1566,22 @@
 			padding: 0 12px;
 		}
 		.photo {
-			/* The Earth sits right of centre so the horizon climbs less across the window and meets the
-			   right edge just below the window's top; the window is shorter than before. */
 			aspect-ratio: 5 / 3;
 			--s: 132%;
 			--ex: 60%;
 			--ey: 56%;
+		}
+	}
+
+	@media (min-width: 640px) {
+		.obsgrid,
+		.unigrid,
+		.eggrid,
+		.holesgrid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.keptrow {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
 		}
 	}
 
@@ -1212,56 +1595,39 @@
 		}
 		.photo {
 			aspect-ratio: auto;
-			/* sized by the text beside it; cqw/cqh below are this window's own width and height */
 			container-type: size;
 			--s: max(110cqw, 130cqh);
 			--ex: 45%;
 			--ey: 60%;
 		}
-		.keptrow {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-		}
-		.unis {
-			grid-template-columns: 1fr 1fr;
-		}
 	}
 
-	@media (min-width: 900px) {
+	@media (min-width: 960px) {
 		.landing {
 			padding: 0 48px;
 		}
 		.sec {
-			padding: 88px 0;
-			gap: 36px;
+			padding: 76px 0;
+			gap: 32px;
 		}
 		.head {
 			display: grid;
-			grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
-			grid-template-areas: 'eyebrow eyebrow' 'h2 lede';
-			column-gap: 64px;
-			row-gap: 16px;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+			column-gap: 56px;
 			align-items: end;
 		}
-		.eyebrow {
-			grid-area: eyebrow;
-		}
-		.head h2 {
-			grid-area: h2;
+		h2 {
+			font-size: 44px;
+			letter-spacing: -0.035em;
+			line-height: 1.06;
 		}
 		.lede {
-			grid-area: lede;
-			font-size: 18px;
+			font-size: 17px;
 			line-height: 1.55;
 		}
-		h2 {
-			font-size: 48px;
-			letter-spacing: -0.04em;
-			line-height: 1.05;
-		}
-		/* the cards and the worked example side by side under the heading */
 		#how {
 			display: grid;
-			grid-template-columns: minmax(0, 1fr) 360px;
+			grid-template-columns: minmax(0, 1fr) 340px;
 			column-gap: 20px;
 			align-items: stretch;
 		}
@@ -1270,73 +1636,47 @@
 			grid-column: 1 / -1;
 		}
 		.exboard {
-			width: min(100%, 300px);
+			width: min(100%, 280px);
 		}
 		.example {
 			padding: 22px;
 			justify-content: center;
 		}
-		.inside {
-			display: grid;
-			grid-template-columns: minmax(0, 1fr) auto;
-			grid-template-areas: 'map map' 'obs obs' 'curve curve' 'proof try';
-			column-gap: 48px;
-			row-gap: 20px;
-			padding: 32px;
-		}
-		.obs {
-			grid-area: obs;
-		}
-		.curve {
-			grid-area: curve;
-			grid-template-columns: minmax(0, 1fr) minmax(0, 510px);
-			gap: 32px;
+		.map li {
+			grid-template-columns: minmax(0, 0.72fr) 68px minmax(0, 1.5fr);
+			grid-template-areas: 'idea fig phys';
+			column-gap: 24px;
 		}
 		.obsgrid {
 			grid-template-columns: repeat(4, minmax(0, 1fr));
 			gap: 14px;
 		}
-		.brokengrid {
+		.evidence-pair {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+			gap: 18px;
+		}
+		.big {
+			font-size: 64px;
+		}
+		.eggrid {
+			grid-template-columns: repeat(5, minmax(0, 1fr));
+			gap: 12px;
+		}
+		.unigrid.cols-3 {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 16px;
+		}
+		.unigrid.cols-4 {
 			grid-template-columns: repeat(4, minmax(0, 1fr));
+			gap: 16px;
 		}
 		.casesgrid {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
-			gap: 20px;
+			gap: 18px;
 		}
-		.map {
-			grid-area: map;
-		}
-		.map li {
-			grid-template-columns: minmax(0, 0.8fr) 72px minmax(0, 1.4fr);
-			grid-template-areas: 'idea fig phys';
-			column-gap: 24px;
-		}
-		.proof {
-			grid-area: proof;
-		}
-		.big {
-			font-size: 76px;
-		}
-		.try {
-			grid-area: try;
-			align-self: end;
-			justify-self: start;
-		}
-		.keptrow {
-			gap: 16px;
-		}
-		.kcard {
-			padding: 22px;
-		}
-		.cutrow {
-			grid-template-columns: 1fr 2fr;
-			gap: 16px;
-		}
-		.ucard {
-			padding: 22px;
-		}
-		.ucard:not(.wide) .unis {
-			grid-template-columns: 1fr;
+		.holesgrid {
+			grid-template-columns: repeat(5, minmax(0, 1fr));
+			gap: 12px;
 		}
 		.plate {
 			border-radius: 28px;
@@ -1369,7 +1709,7 @@
 			flex-direction: row;
 			justify-content: space-between;
 			align-items: center;
-			height: 120px;
+			height: 112px;
 			padding: 0;
 		}
 	}

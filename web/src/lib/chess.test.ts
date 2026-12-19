@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parsePlacement, sanFor, sqIndex, sqName, START_FEN, withSuffix } from './chess';
+import { fenMoveNumber, parsePlacement, sanFor, sqIndex, sqName, START_FEN, withSuffix } from './chess';
 
 describe('squares', () => {
 	it('maps names and indices both ways', () => {
@@ -12,6 +12,11 @@ describe('squares', () => {
 		expect(b[sqIndex('e1')]).toEqual({ piece: 'K', color: 'white' });
 		expect(b[sqIndex('d8')]).toEqual({ piece: 'Q', color: 'black' });
 		expect(b[sqIndex('e4')]).toBeNull();
+	});
+	it('reads fullmove numbers from FENs', () => {
+		expect(fenMoveNumber(START_FEN)).toBe(1);
+		expect(fenMoveNumber('4kb1r/p2r1ppp/4qn2/1B2p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 2 15')).toBe(15);
+		expect(fenMoveNumber('8/8/8/8/8/8/8/4K2k w - -')).toBe(1);
 	});
 });
 

@@ -6,45 +6,87 @@
 	const fieldShort = $derived({ off: 'Off', pull: 'Pull', cones: 'Cones' }[game.fieldMode]);
 </script>
 
-<!-- Phone: a slim bar of five icons with short labels (Field shows its mode inline).
-     Desktop (900px and up): the text pill, with Flip and Level and without More. -->
+<!-- Phone: a slim bar of five icons with short labels.
+     Desktop (900px and up): the text pill with Flip, Field, Kepler Vision, and Universe/Matchup. -->
 <nav class="dock" aria-label="Game controls">
-	<button aria-label="New game" onclick={() => (game.sheet = 'new')}>
-		<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
-		<span class="lab">New</span><span class="desk">New game</span>
-	</button>
-	<button aria-label="Undo" onclick={() => game.undo()} disabled={!game.canUndo}>
-		<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 4 8l3.5 3.5" /><path d="M4 8h7.5a4.25 4.25 0 0 1 0 8.5H9" /></svg>
-		<span class="lab">Undo</span><span class="desk">Undo</span>
-	</button>
-	<button class="wide" aria-label="Flip board" onclick={() => game.flip()}>Flip</button>
-	<button class="field" class:off={game.fieldMode === 'off'} onclick={() => game.cycleField()} aria-label="Field layer: {fieldLabel}. Press to change.">
-		<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"
-			><rect x="3.5" y="3.5" width="13" height="13" rx="1.5" /><path d="M10 3.5v13M3.5 10h13" /><rect class="fill" x="3.5" y="10" width="6.5" height="6.5" /></svg
-		>
-		<span class="lab">Field<span class="mode">&nbsp;&middot; {fieldShort}</span></span>
-		<span class="desk">Field: {fieldLabel}</span>
-	</button>
-	<button aria-label="Universe" onclick={() => (game.sheet = 'universe')}>
-		<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"
-			><ellipse cx="10" cy="10" rx="7.5" ry="3.6" transform="rotate(-20 10 10)" /><circle class="dot" cx="10" cy="10" r="2.2" /></svg
-		>
-		<span class="lab">Universe</span><span class="desk">Universe</span>
-	</button>
-	<button class="wide" aria-label="Level" onclick={() => (game.sheet = 'level')}>Level</button>
-	<button class="narrow" aria-label="More" onclick={() => (game.sheet = 'more')}>
-		<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"
-			><circle class="dot" cx="4.5" cy="10" r="1.3" /><circle class="dot" cx="10" cy="10" r="1.3" /><circle class="dot" cx="15.5" cy="10" r="1.3" /></svg
-		>
-		<span class="lab">More</span>
-	</button>
+	{#if game.mode === 'watch'}
+		<button aria-label={game.watchPaused ? 'Resume' : 'Pause'} onclick={() => game.toggleWatchPause()} disabled={game.over}>
+			<svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
+				{#if game.watchPaused}
+					<polygon class="dot" points="6,4 16,10 6,16" />
+				{:else}
+					<path d="M7 4.5v11M13 4.5v11" />
+				{/if}
+			</svg>
+			<span class="lab">{game.watchPaused ? 'Play' : 'Pause'}</span>
+			<span class="desk">{game.watchPaused ? 'Resume' : 'Pause'}</span>
+		</button>
+		<button aria-label="Step one move" onclick={() => game.stepWatch()} disabled={game.over || game.thinking}>
+			<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><polygon class="dot" points="5,5 12,10 5,15" /><path d="M14.5 5v10" /></svg>
+			<span class="lab">Step</span><span class="desk">Step</span>
+		</button>
+		<button class="wide" aria-label="Swap colours" onclick={() => game.swapWatchSides()}>Swap</button>
+		<button class="vision" class:on={game.vision} aria-pressed={game.vision} onclick={() => game.toggleVision()} aria-label="Kepler Vision: {game.vision ? 'On' : 'Off'}">
+			<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"
+				><circle cx="10" cy="10" r="6.5" /><circle class="dot" cx="10" cy="10" r="2.4" /></svg
+			>
+			<span class="lab">Vision</span>
+			<span class="desk">Kepler Vision{game.vision ? ': On' : ''}</span>
+		</button>
+		<button class="field" class:off={game.fieldMode === 'off'} onclick={() => game.cycleField()} aria-label="Field layer: {fieldLabel}. Press to change.">
+			<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"
+				><rect x="3.5" y="3.5" width="13" height="13" rx="1.5" /><path d="M10 3.5v13M3.5 10h13" /><rect class="fill" x="3.5" y="10" width="6.5" height="6.5" /></svg
+			>
+			<span class="lab">Field<span class="mode">&nbsp;&middot; {fieldShort}</span></span>
+			<span class="desk">Field: {fieldLabel}</span>
+		</button>
+		<button aria-label="Change matchup" onclick={() => (game.sheet = 'matchup')}>
+			<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"
+				><ellipse cx="10" cy="10" rx="7.5" ry="3.6" transform="rotate(-20 10 10)" /><circle class="dot" cx="10" cy="10" r="2.2" /></svg
+			>
+			<span class="lab">Matchup</span><span class="desk">Matchup</span>
+		</button>
+		<button class="wide" aria-label="Restart fight" onclick={() => game.startWatch()}>Restart</button>
+	{:else}
+		<button aria-label="New game" onclick={() => (game.sheet = 'new')}>
+			<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
+			<span class="lab">New</span><span class="desk">New game</span>
+		</button>
+		<button aria-label="Undo" onclick={() => game.undo()} disabled={!game.canUndo}>
+			<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 4 8l3.5 3.5" /><path d="M4 8h7.5a4.25 4.25 0 0 1 0 8.5H9" /></svg>
+			<span class="lab">Undo</span><span class="desk">Undo</span>
+		</button>
+		<button class="wide" aria-label="Flip board" onclick={() => game.flip()}>Flip</button>
+		<button class="vision" class:on={game.vision} aria-pressed={game.vision} onclick={() => game.toggleVision()} aria-label="Kepler Vision: {game.vision ? 'On' : 'Off'}">
+			<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"
+				><circle cx="10" cy="10" r="6.5" /><circle class="dot" cx="10" cy="10" r="2.4" /></svg
+			>
+			<span class="lab">Vision</span>
+			<span class="desk">Kepler Vision{game.vision ? ': On' : ''}</span>
+		</button>
+		<button class="field" class:off={game.fieldMode === 'off'} onclick={() => game.cycleField()} aria-label="Field layer: {fieldLabel}. Press to change.">
+			<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"
+				><rect x="3.5" y="3.5" width="13" height="13" rx="1.5" /><path d="M10 3.5v13M3.5 10h13" /><rect class="fill" x="3.5" y="10" width="6.5" height="6.5" /></svg
+			>
+			<span class="lab">Field<span class="mode">&nbsp;&middot; {fieldShort}</span></span>
+			<span class="desk">Field: {fieldLabel}</span>
+		</button>
+		<button class="wide" aria-label="Universe" onclick={() => (game.sheet = 'universe')}>Universe</button>
+		<button class="wide" aria-label="Level" onclick={() => (game.sheet = 'level')}>Level</button>
+		<button class="narrow" aria-label="More" onclick={() => (game.sheet = 'more')}>
+			<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"
+				><circle class="dot" cx="4.5" cy="10" r="1.3" /><circle class="dot" cx="10" cy="10" r="1.3" /><circle class="dot" cx="15.5" cy="10" r="1.3" /></svg
+			>
+			<span class="lab">More</span>
+		</button>
+	{/if}
 </nav>
 
 <style>
 	/* ---- phone: the slim bar ---- */
 	.dock {
 		display: grid;
-		grid-template-columns: 1fr 1fr 1.3fr 1fr 1fr;
+		grid-template-columns: 1fr 1fr 1fr 1.35fr 1fr;
 		width: 100%;
 		max-width: 100%;
 		height: calc(58px + env(safe-area-inset-bottom));
@@ -113,10 +155,12 @@
 	button:disabled .lab {
 		color: inherit;
 	}
-	.field .mode {
+	.field .mode,
+	.vision.on .lab {
 		color: var(--accent);
 	}
-	.field .ic {
+	.field .ic,
+	.vision.on .ic {
 		color: var(--accent);
 	}
 	.field.off .ic {
@@ -152,6 +196,14 @@
 			padding: 0 16px;
 			border-radius: var(--radius-pill);
 			font-size: 13px;
+		}
+		button.vision.on {
+			background: var(--accent);
+			color: var(--on-accent);
+		}
+		button.vision.on:hover {
+			opacity: 0.92;
+			background: var(--accent) !important;
 		}
 		button.field {
 			background: var(--ink);

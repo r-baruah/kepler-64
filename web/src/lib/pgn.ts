@@ -15,6 +15,10 @@ export interface PgnInput {
 	date: Date;
 	/** Engine commit stamp; omitted from the tags when empty. */
 	engineCommit?: string | null;
+	/** Optional overrides for AI-vs-AI Watch mode matches. */
+	event?: string;
+	whiteName?: string;
+	blackName?: string;
 }
 
 const pad = (n: number, w = 2) => String(n).padStart(w, '0');
@@ -52,12 +56,12 @@ export function buildPgn(g: PgnInput): string {
 	const custom = !!g.startFen && g.startFen !== START_FEN;
 	const result = g.result ?? '*';
 	const tags = [
-		tag('Event', 'Kepler-64 casual game'),
+		tag('Event', g.event ?? 'Kepler-64 casual game'),
 		tag('Site', 'https://kepler.ripuranjan.com'),
 		tag('Date', pgnDate(g.date)),
 		tag('Round', '-'),
-		tag('White', g.human === 'white' ? 'You' : 'Kepler-64'),
-		tag('Black', g.human === 'black' ? 'You' : 'Kepler-64'),
+		tag('White', g.whiteName ?? (g.human === 'white' ? 'You' : 'Kepler-64')),
+		tag('Black', g.blackName ?? (g.human === 'black' ? 'You' : 'Kepler-64')),
 		tag('Result', result),
 		tag('Universe', g.universe),
 		tag('Level', g.level)

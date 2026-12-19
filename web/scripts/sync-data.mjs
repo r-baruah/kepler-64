@@ -49,6 +49,8 @@ const SIGMA_FILE = 'results/sigma-sweep-gen004.json';
 const BEHAVIOR_FILE = 'results/behavior-audit.json';
 const GM_FILE = 'results/grandmaster-audit.json';
 const CASES_FILE = 'results/broken-cases.json';
+const ROUND_ROBIN_FILE = 'results/multiverse-round-robin.json';
+const ENDGAME_FILE = 'results/endgame-check.json';
 
 function computeAblation(engineRoot) {
 	const doc = readJson(join(engineRoot, ABLATION_FILE));
@@ -227,6 +229,63 @@ function computeSigmaCurve(engineRoot) {
 	};
 }
 
+function computeRoundRobin(engineRoot) {
+	const doc = readJson(join(engineRoot, ROUND_ROBIN_FILE));
+	if (!Array.isArray(doc.standings) || doc.standings.length !== Object.keys(PRESET_FILES).length) {
+		throw new Error(`sync-data: ${ROUND_ROBIN_FILE} standings mismatch`);
+	}
+	return {
+		totalGames: doc.setup.total_games,
+		gamesPerUniverse: doc.setup.games_per_universe,
+		gamesPerMatchup: doc.setup.games_per_matchup,
+		depth: doc.setup.depth,
+		standings: doc.standings.map((r) => ({
+			rank: r.rank,
+			slug: r.slug,
+			name: r.name,
+			w: r.w,
+			d: r.d,
+			l: r.l,
+			games: r.games,
+			points: r.points,
+			scorePercent: r.score_pct,
+			vsHome: r.vs_home
+				? { w: r.vs_home.w, d: r.vs_home.d, l: r.vs_home.l, scorePercent: Math.round(r.vs_home.score * 100) }
+				: null
+		})),
+		source: ROUND_ROBIN_FILE
+	};
+}
+
+function computeEndgameCheck(engineRoot) {
+	const doc = readJson(join(engineRoot, ENDGAME_FILE));
+	if (!Array.isArray(doc.cases) || doc.cases.length < 5) {
+		throw new Error(`sync-data: ${ENDGAME_FILE} missing cases`);
+	}
+	return {
+		nodesPerMove: doc.setup.nodes_per_move,
+		passed: doc.passed,
+		total: doc.total,
+		cases: doc.cases.map((c) => ({
+			id: c.id,
+			name: c.name,
+			short: c.short,
+			question: c.question,
+			fen: c.fen,
+			passed: Boolean(c.passed),
+			outcome: c.outcome,
+			reason: c.reason,
+			movesCount: c.moves_count,
+			promotedAtMove: c.promoted_at_move ?? null,
+			firstMove: c.first_move,
+			firstDepth: c.first_depth,
+			firstScoreKu: c.first_score_ku ?? null,
+			sampleLine: c.sample_line ?? []
+		})),
+		source: ENDGAME_FILE
+	};
+}
+
 function computeLanding(engineRoot) {
 	const cards = LEDGER_CARDS.map((c) => {
 		for (const e of c.evidence) need(join(engineRoot, e));
@@ -240,6 +299,8 @@ function computeLanding(engineRoot) {
 		sigmaCurve: computeSigmaCurve(engineRoot),
 		behavior: computeBehavior(engineRoot),
 		grandmaster: computeGrandmaster(engineRoot),
+		roundRobin: computeRoundRobin(engineRoot),
+		endgameCheck: computeEndgameCheck(engineRoot),
 		cases: computeCases(engineRoot),
 		ledger: cards
 	};
