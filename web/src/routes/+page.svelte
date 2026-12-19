@@ -344,6 +344,12 @@
 						</div>
 					{/if}
 				</div>
+				{#if game.reaction}
+					<p class="mob-react" aria-live="polite">
+						<span class="rtag mono">{game.reaction.tag}</span>{#if game.reaction.move}<span class="rmove mono">{game.reaction.move}</span>{/if}
+						{game.reaction.text}
+					</p>
+				{/if}
 				<div class="dockwrap"><Dock {game} /></div>
 			{/if}
 		{/if}
@@ -695,9 +701,10 @@
 		width: var(--board);
 		display: flex;
 		justify-content: space-between;
-		align-items: flex-end;
+		align-items: center;
 		gap: 8px;
-		min-height: 30px;
+		height: 34px;
+		overflow: hidden;
 	}
 	.row.hide {
 		display: none;
@@ -804,7 +811,7 @@
 	}
 	.line {
 		width: var(--board);
-		min-height: 48px;
+		min-height: 60px;
 		padding-top: 8px;
 		border-top: 1px solid var(--line);
 		font-size: 14.5px;
@@ -813,6 +820,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
+		align-content: center;
 		gap: 4px 12px;
 	}
 	.meta2 {
@@ -863,6 +871,31 @@
 		display: flex;
 		align-items: center;
 		gap: 12px;
+	}
+	.mob-react {
+		width: var(--board);
+		margin: 0;
+		padding: 7px 10px;
+		border-radius: 8px;
+		background: var(--soft);
+		font-size: 12px;
+		line-height: 1.4;
+		color: var(--ink-2);
+	}
+	.mob-react .rtag {
+		display: inline-block;
+		margin-right: 5px;
+		font-size: 10.5px;
+		font-weight: 500;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: var(--accent);
+	}
+	.mob-react .rmove {
+		display: inline-block;
+		margin-right: 5px;
+		font-size: 11px;
+		color: var(--muted);
 	}
 
 	.promo {
@@ -1097,6 +1130,7 @@
 		gap: 8px;
 		padding-top: 10px;
 		padding-bottom: calc(74px + env(safe-area-inset-bottom));
+		overflow-anchor: none;
 	}
 	.stage[data-mode='play'] .view {
 		order: 0;
@@ -1131,7 +1165,7 @@
 	@media (max-width: 899px) {
 		.stage[data-mode='play'] {
 			min-height: calc(100dvh - 57px);
-			justify-content: center;
+			justify-content: flex-start;
 		}
 	}
 	.view .viewnum {
@@ -1251,9 +1285,10 @@
 		}
 
 		.stage[data-mode='play'] {
-			--bw: min(580px, max(320px, calc(100dvh - 300px)), calc(100vw - 480px));
+			--side-w: clamp(180px, 18vw, 244px);
+			--bw: min(580px, max(320px, calc(100dvh - 316px)), calc(100vw - 2 * var(--side-w) - 128px));
 			display: grid;
-			grid-template-columns: minmax(170px, 244px) var(--bw) minmax(170px, 244px);
+			grid-template-columns: var(--side-w) var(--bw) var(--side-w);
 			justify-content: center;
 			column-gap: clamp(20px, 3.6vw, 44px);
 			align-items: start;
@@ -1368,7 +1403,8 @@
 		.watch-side:hover {
 			text-decoration: underline;
 		}
-		.strip {
+		.strip,
+		.mob-react {
 			display: none;
 		}
 		.line {

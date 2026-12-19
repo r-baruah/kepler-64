@@ -197,10 +197,7 @@
 			font-size: 11.5px;
 		}
 		.react {
-			margin-top: 4px;
-			padding: 6px 8px;
-			font-size: 12px;
-			line-height: 1.4;
+			display: none;
 		}
 	}
 </style>
