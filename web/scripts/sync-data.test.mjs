@@ -19,17 +19,36 @@ describe('site facts', () => {
 		]);
 	});
 
-	it('reads the six presets with their fixed labels from web/content/universes.md', () => {
+	it('reads the ten presets with their fixed labels from web/content/universes.md', () => {
 		expect(facts.presets.map((p) => p.slug)).toEqual(Object.keys(PRESET_FILES));
 		const by = Object.fromEntries(facts.presets.map((p) => [p.slug, p]));
-		expect(facts.presets.map((p) => p.name)).toEqual(['Home', 'Genesis', 'First Light', 'Hunger', 'Roche', 'Undertow']);
+		expect(facts.presets.map((p) => p.name)).toEqual([
+			'Home',
+			'Genesis',
+			'First Light',
+			'Hunger',
+			'Roche',
+			'Undertow',
+			'Anti-Gravity',
+			'Equal Mass',
+			'Vacuum',
+			'Short Light'
+		]);
 		expect(by.champion.label).toBe('Our universe. The strongest so far (Gen 4).');
 		expect(by['tidal-load'].label).toBe(
 			"Enemy pull drags on the king's whole body. Rejected, it made the engine weaker. Home's constants with this law switched on."
 		);
 		expect(by['equal-start'].selfPlayGames).toBe(60000);
 		expect(by['gen-0'].selfPlayGames).toBe(0);
-		expect(facts.presets.filter((p) => p.variant).map((p) => p.slug)).toEqual(['accretion', 'strong-roche', 'tidal-load']);
+		expect(facts.presets.filter((p) => p.variant).map((p) => p.slug)).toEqual([
+			'accretion',
+			'strong-roche',
+			'tidal-load',
+			'antigravity',
+			'equal-mass',
+			'vacuum',
+			'short-light'
+		]);
 	});
 
 	it('lists only the constants that differ from the champion', () => {
@@ -49,20 +68,31 @@ describe('site facts', () => {
 		]);
 	});
 
-	it('reads the proof line (Gen 3 vs Stockfish 19 at 2100) and the ledger cards', () => {
-		const { proof, ledger } = facts.landing;
+	it('reads the primary ablation proof, Gen 4 ladder, Rustic match, sigma curve, behavioral findings, cases, and ledger cards', () => {
+		const { ablation, proof, externalMatch, sigmaCurve, behavior, grandmaster, cases, ledger } = facts.landing;
+		expect(ablation.elo).toBe(330);
+		expect(ablation.games).toBe(4000);
+		expect(ablation.scorePercent).toBe(87);
+		expect(externalMatch.games).toBe(200);
+		expect(externalMatch.eloDiff).toBe(98);
+		expect(sigmaCurve.totalGames).toBe(12000);
+		expect(sigmaCurve.points).toHaveLength(7);
+		expect(behavior.gamesPerUniverse).toBe(200);
+		expect(behavior.home.castlingPct).toBeGreaterThan(behavior.material.castlingPct);
+		expect(grandmaster.operaMatches).toBe(9);
+		expect(cases).toHaveLength(3);
 		expect(proof).toEqual({
-			generation: 3,
+			generation: 4,
 			opponent: 'Stockfish 19',
 			setting: 2100,
 			baseSeconds: 30,
 			incrementSeconds: 0.3,
 			games: 200,
-			w: 103,
-			d: 5,
-			l: 92,
-			scorePercent: 53,
-			source: 'results/ladder-gen003.json'
+			w: 95,
+			d: 3,
+			l: 102,
+			scorePercent: 48,
+			source: 'results/ladder-gen004.json'
 		});
 		expect(ledger.map((c) => [c.id, c.verdict])).toEqual([
 			['field', 'kept'],
@@ -120,7 +150,7 @@ describe('missing sources fail the build', () => {
 			rmSync(join(dir, 'results/ledger-gen003-bind0.json'));
 			expect(() => computeFacts(dir, plan)).toThrow(/missing source file/);
 			cpSync(join(engine, 'results/ledger-gen003-bind0.json'), join(dir, 'results/ledger-gen003-bind0.json'));
-			rmSync(join(dir, 'results/ladder-gen003.json'));
+			rmSync(join(dir, 'results/ladder-gen004.json'));
 			expect(() => computeFacts(dir, plan)).toThrow(/missing source file/);
 		} finally {
 			rmSync(dir, { recursive: true, force: true });

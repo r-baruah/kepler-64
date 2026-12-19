@@ -137,8 +137,104 @@ export interface ProofFacts {
 	source: string;
 }
 
+/** The primary physics-vs-material proof, read from engine/results by scripts/sync-data.mjs. */
+export interface AblationProofFacts {
+	elo: number;
+	lo95: number;
+	hi95: number;
+	games: number;
+	depth: number;
+	w: number;
+	d: number;
+	l: number;
+	scorePercent: number;
+	source: string;
+}
+
+/** One universe's summary from engine/results/behavior-audit.json. */
+export interface BehaviorRowFacts {
+	slug: string;
+	name: string;
+	castlingPct: number;
+	minorsDev: number;
+	earlyQueenPct: number;
+	centerPieces: number;
+	drawPct: number;
+}
+
+export interface BehaviorFacts {
+	gamesPerUniverse: number;
+	depth: number;
+	source: string;
+	home: BehaviorRowFacts;
+	material: BehaviorRowFacts;
+	antigravity: BehaviorRowFacts;
+	equalMass: BehaviorRowFacts;
+}
+
+export interface GrandmasterFacts {
+	totalPlies: number;
+	overallMatchPct: number;
+	operaMatches: number;
+	operaPlies: number;
+	operaMatchPct: number;
+	source: string;
+}
+
+/** One concrete board position where a broken/rejected law diverges from Home. */
+export interface BrokenCaseFacts {
+	id: string;
+	universeSlug: string;
+	universeName: string;
+	title: string;
+	note: string;
+	fen: string;
+	turn: 'w' | 'b';
+	homeMove: string;
+	otherMove: string;
+	lossKu: number;
+	source: string;
+}
+
+export interface ExternalMatchFacts {
+	opponent: string;
+	shortName: string;
+	tc: string;
+	games: number;
+	w: number;
+	d: number;
+	l: number;
+	scorePercent: number;
+	eloDiff: number;
+	lo95: number;
+	hi95: number;
+	source: string;
+}
+
+export interface SigmaPointFacts {
+	sigma: number;
+	elo: number;
+	lo95: number;
+	hi95: number;
+	baseline: boolean;
+}
+
+export interface SigmaCurveFacts {
+	totalGames: number;
+	depth: number;
+	baselineSigma: number;
+	points: SigmaPointFacts[];
+	source: string;
+}
+
 export interface LandingFacts {
+	ablation: AblationProofFacts;
 	proof: ProofFacts;
+	externalMatch: ExternalMatchFacts;
+	sigmaCurve: SigmaCurveFacts;
+	behavior: BehaviorFacts;
+	grandmaster: GrandmasterFacts;
+	cases: BrokenCaseFacts[];
 	ledger: LedgerCard[];
 }
 

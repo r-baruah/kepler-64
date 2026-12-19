@@ -59,7 +59,9 @@ const WEIGHT_NAMES: [Key, string, string][] = [
 const LAW_WORDS: Partial<Record<Key, (from: number, to: number) => string>> = {
 	f_acc: (a, b) => `Captures absorb weight: ${b > 0 ? 'on' : 'off'}` + (a > 0 && b > 0 ? ` (${fmtConstant('f_acc', a)} → ${fmtConstant('f_acc', b)})` : ''),
 	lambda_tide: (a, b) => `Enemy pull drags on the king: ${b > 0 ? 'on' : 'off'}` + (a > 0 && b > 0 ? ` (${fmtConstant('lambda_tide', a)} → ${fmtConstant('lambda_tide', b)})` : ''),
-	c: (a, b) => `Light speed ${a} → ${b} moves`
+	lambda_space: (a, b) => `Held space ${b < 0 ? 'flipped' : 'changed'}: ${fmtConstant('lambda_space', a)} → ${fmtConstant('lambda_space', b)}`,
+	sigma: (a, b) => (b === 0 ? `Flux spreading: off (${fmtConstant('sigma', a)} → 0)` : `Flux spreading ${fmtConstant('sigma', a)} → ${fmtConstant('sigma', b)}`),
+	c: (a, b) => `Light speed ${a} → ${b} ${b === 1 ? 'move' : 'moves'}`
 };
 
 /**
@@ -86,7 +88,7 @@ export function diffLines(p: Pick<PresetFacts, 'slug' | 'diff'> & { label?: stri
 		for (const [k, name] of changed) lines.push(`${name} ${p.diff[k].champion.toFixed(1)} → ${p.diff[k].preset.toFixed(1)}`);
 	}
 	used += changed.length;
-	for (const k of ['c', 'f_acc', 'lambda_tide'] as Key[]) {
+	for (const k of ['c', 'f_acc', 'lambda_tide', 'lambda_space', 'sigma'] as Key[]) {
 		if (!(k in p.diff)) continue;
 		used++;
 		if (SAID_BY_LABEL[k]?.some((s) => label.includes(s))) continue;

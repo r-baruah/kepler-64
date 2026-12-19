@@ -16,7 +16,11 @@ export const PRESET_FILES = {
 	'gen-0': 'generations/gen-000.json',
 	accretion: 'ablations/gen004-accretion.json',
 	'strong-roche': 'ablations/gen004-strong-roche.json',
-	'tidal-load': 'ablations/gen004-tidal.json'
+	'tidal-load': 'ablations/gen004-tidal.json',
+	antigravity: 'ablations/gen004-antigravity.json',
+	'equal-mass': 'ablations/gen004-equal-mass.json',
+	vacuum: 'ablations/gen004-vacuum.json',
+	'short-light': 'ablations/gen004-c1.json'
 };
 
 /** Results files that record the self-play of one generation (champion lineage). */
@@ -35,13 +39,133 @@ export const LEDGER_CARDS = [
 	{ id: 'king', verdict: 'rejected-twice', title: 'A king torn apart by pull', note: 'Two designs, neither helped', universes: ['strong-roche', 'tidal-load'], evidence: ['results/ledger-gen003-roche0.json', 'results/ledger-gen004tide-tide0.json'] }
 ];
 
-/** The proof line on the landing: Gen 3 against Stockfish 19 at its 2100 setting, 30+0.3. */
-const PROOF_FILE = 'results/ladder-gen003.json';
+/** The primary proof on the landing: physics vs material-only at identical search (depth 4, 4,000 games). */
+const ABLATION_FILE = 'results/ledger-gen001/ledger-gen001-material-only.json';
+/** Secondary external proofs: Gen 4 Stockfish ladder and full-strength Rustic Alpha 3.0.0 match. */
+const PROOF_FILE = 'results/ladder-gen004.json';
 const PROOF_RUNG = 2100;
+const EXT_MATCH_FILE = 'results/match-gen004-vs-rustic3.json';
+const SIGMA_FILE = 'results/sigma-sweep-gen004.json';
+const BEHAVIOR_FILE = 'results/behavior-audit.json';
+const GM_FILE = 'results/grandmaster-audit.json';
+const CASES_FILE = 'results/broken-cases.json';
+
+function computeAblation(engineRoot) {
+	const doc = readJson(join(engineRoot, ABLATION_FILE));
+	const { w, d, l } = doc.wdl;
+	if (w + d + l !== doc.games) throw new Error(`sync-data: ${ABLATION_FILE} WDL does not add up`);
+	const score = (w + d / 2) / doc.games;
+	return {
+		elo: Math.round(doc.elo.estimate),
+		lo95: Math.round(doc.elo.lo95),
+		hi95: Math.round(doc.elo.hi95),
+		games: doc.games,
+		depth: doc.config.shard_config.depth,
+		w,
+		d,
+		l,
+		scorePercent: Math.round(score * 100),
+		source: ABLATION_FILE
+	};
+}
+
+function computeBehavior(engineRoot) {
+	const doc = readJson(join(engineRoot, BEHAVIOR_FILE));
+	const by = Object.fromEntries((doc.universes ?? []).map((u) => [u.slug, u]));
+	const pick = (slug) => {
+		const u = by[slug];
+		if (!u) throw new Error(`sync-data: ${BEHAVIOR_FILE} missing universe ${slug}`);
+		return {
+			slug: u.slug,
+			name: u.name,
+			castlingPct: Math.round(u.castling_rate_per_side * 1000) / 10,
+			minorsDev: u.minors_developed_by_move10,
+			earlyQueenPct: Math.round(u.early_queen_rate_per_side * 1000) / 10,
+			centerPieces: u.center_pieces_ply20,
+			drawPct: Math.round(u.draw_rate * 1000) / 10
+		};
+	};
+	return {
+		gamesPerUniverse: doc.setup.games_per_universe,
+		depth: doc.setup.depth,
+		source: BEHAVIOR_FILE,
+		home: pick('home'),
+		material: pick('material'),
+		antigravity: pick('antigravity'),
+		equalMass: pick('equal-mass')
+	};
+}
+
+function computeGrandmaster(engineRoot) {
+	const doc = readJson(join(engineRoot, GM_FILE));
+	const opera = (doc.by_game ?? []).find((g) => g.slug === 'opera');
+	if (!opera) throw new Error(`sync-data: ${GM_FILE} missing opera game`);
+	return {
+		totalPlies: doc.total_plies,
+		overallMatchPct: Math.round(doc.overall_match_rate * 100),
+		operaMatches: opera.winner_matches,
+		operaPlies: opera.winner_plies,
+		operaMatchPct: Math.round(opera.winner_match_rate * 100),
+		source: GM_FILE
+	};
+}
+
+function computeCases(engineRoot) {
+	const doc = readJson(join(engineRoot, CASES_FILE));
+	const find = (bucket, sourcePart) => {
+		const row = (doc[bucket] ?? []).find((r) => r.source.includes(sourcePart));
+		if (!row) throw new Error(`sync-data: ${CASES_FILE} missing ${bucket} entry matching ${sourcePart}`);
+		return row;
+	};
+	const hunger = find('hunger_vs_home', 'human-opera-game-1858-gen003-d4.json:ply28');
+	const roche = find('roche_vs_home', 'ladder-loss-sf2300-gen003-d4.json:ply44');
+	const anti = find('antigravity_vs_home', 'selfplay-gen003-d4-s9.json:ply40');
+	return [
+		{
+			id: 'hunger-opera',
+			universeSlug: 'accretion',
+			universeName: 'Hunger',
+			title: 'Chasing weight instead of checkmate',
+			note: `In Morphy's Opera Game (move 15), Home plays Bxd7+ to keep the attack going. Hunger takes the knight on f6 instead to absorb its weight, dropping ${hunger.home_loss_ku.toFixed(2)} ku.`,
+			fen: hunger.fen,
+			turn: hunger.turn,
+			homeMove: hunger.home_move,
+			otherMove: hunger.other_move,
+			lossKu: hunger.home_loss_ku,
+			source: CASES_FILE
+		},
+		{
+			id: 'roche-panic',
+			universeSlug: 'strong-roche',
+			universeName: 'Roche',
+			title: 'A king running from its own shadow',
+			note: `Home pushes g4 to gain space. With the Roche limit turned up, the engine panics about pull near the f4 king and walks it into g5, giving up ${roche.home_loss_ku.toFixed(2)} ku.`,
+			fen: roche.fen,
+			turn: roche.turn,
+			homeMove: roche.home_move,
+			otherMove: roche.other_move,
+			lossKu: roche.home_loss_ku,
+			source: CASES_FILE
+		},
+		{
+			id: 'antigravity-retreat',
+			universeSlug: 'antigravity',
+			universeName: 'Anti-Gravity',
+			title: 'Retreating a bishop to hold less board',
+			note: `Home plays d3 to open its lines. With held space flipped negative, Anti-Gravity pulls its active b2 bishop back to c1 just to shrink its own light cone (−${anti.home_loss_ku.toFixed(2)} ku).`,
+			fen: anti.fen,
+			turn: anti.turn,
+			homeMove: anti.home_move,
+			otherMove: anti.other_move,
+			lossKu: anti.home_loss_ku,
+			source: CASES_FILE
+		}
+	];
+}
 
 function computeProof(engineRoot) {
 	const doc = readJson(join(engineRoot, PROOF_FILE));
-	if (!/gen-003\.json$/.test(doc.gen ?? '')) throw new Error(`sync-data: ${PROOF_FILE} is not a Gen 3 ladder`);
+	if (!/gen-004\.json$/.test(doc.gen ?? '')) throw new Error(`sync-data: ${PROOF_FILE} is not a Gen 4 ladder`);
 	if (!/^sf_19\b/.test(doc.stockfish ?? '')) throw new Error(`sync-data: ${PROOF_FILE} is not against Stockfish 19`);
 	const m = /^(\d+)\+([\d.]+)$/.exec(doc.tc ?? '');
 	if (!m) throw new Error(`sync-data: ${PROOF_FILE} has no time control`);
@@ -51,7 +175,7 @@ function computeProof(engineRoot) {
 	const score = (rung.w + rung.d / 2) / rung.games;
 	if (Math.abs(score - rung.score) > 1e-9) throw new Error(`sync-data: ${PROOF_FILE} score mismatch`);
 	return {
-		generation: 3,
+		generation: 4,
 		opponent: 'Stockfish 19',
 		setting: PROOF_RUNG,
 		baseSeconds: Number(m[1]),
@@ -65,13 +189,60 @@ function computeProof(engineRoot) {
 	};
 }
 
+function computeExternalMatch(engineRoot) {
+	const doc = readJson(join(engineRoot, EXT_MATCH_FILE));
+	if (doc.w + doc.d + doc.l !== doc.games) throw new Error(`sync-data: ${EXT_MATCH_FILE} WDL does not add up`);
+	const score = (doc.w + doc.d / 2) / doc.games;
+	return {
+		opponent: doc.opponent,
+		shortName: 'Rustic Alpha 3.0.0',
+		tc: doc.tc,
+		games: doc.games,
+		w: doc.w,
+		d: doc.d,
+		l: doc.l,
+		scorePercent: Math.round(score * 100),
+		eloDiff: Math.round(doc.elo_diff),
+		lo95: Math.round(doc.elo_diff_lo95),
+		hi95: Math.round(doc.elo_diff_hi95),
+		source: EXT_MATCH_FILE
+	};
+}
+
+function computeSigmaCurve(engineRoot) {
+	const doc = readJson(join(engineRoot, SIGMA_FILE));
+	if (!Array.isArray(doc.points) || doc.points.length < 5) throw new Error(`sync-data: ${SIGMA_FILE} missing points`);
+	return {
+		totalGames: doc.total_games,
+		depth: doc.depth,
+		baselineSigma: doc.baseline_sigma,
+		points: doc.points.map((p) => ({
+			sigma: p.sigma,
+			elo: p.elo,
+			lo95: p.lo95,
+			hi95: p.hi95,
+			baseline: p.result === 'baseline'
+		})),
+		source: SIGMA_FILE
+	};
+}
+
 function computeLanding(engineRoot) {
 	const cards = LEDGER_CARDS.map((c) => {
 		for (const e of c.evidence) need(join(engineRoot, e));
 		for (const u of c.universes) if (!(u in PRESET_FILES)) throw new Error(`sync-data: ledger card ${c.id} names unknown universe ${u}`);
 		return { ...c };
 	});
-	return { proof: computeProof(engineRoot), ledger: cards };
+	return {
+		ablation: computeAblation(engineRoot),
+		proof: computeProof(engineRoot),
+		externalMatch: computeExternalMatch(engineRoot),
+		sigmaCurve: computeSigmaCurve(engineRoot),
+		behavior: computeBehavior(engineRoot),
+		grandmaster: computeGrandmaster(engineRoot),
+		cases: computeCases(engineRoot),
+		ledger: cards
+	};
 }
 
 /**

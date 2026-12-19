@@ -4,6 +4,7 @@
 	import ConstantsPlate from '$lib/components/ConstantsPlate.svelte';
 	import Dock from '$lib/components/Dock.svelte';
 	import FieldLegend from '$lib/components/FieldLegend.svelte';
+	import ForceBreakdown from '$lib/components/ForceBreakdown.svelte';
 	import Header from '$lib/components/Header.svelte';
 	import Landing from '$lib/components/Landing.svelte';
 	import KingReadout from '$lib/components/KingReadout.svelte';
@@ -116,9 +117,9 @@
 	<!-- Hero text: the landing's first screen. Hidden once a game starts. -->
 	<div class="hero-head">
 		<p class="eyebrow mono"><span class="dot"></span>Physics experiment</p>
-		<h1 class="h1">Chess played by four physics equations.</h1>
+		<h1 class="h1">What happens when physics plays chess?</h1>
 	</div>
-	<p class="sub">Pieces have mass, and their pull travels only along the lines they can legally move. Every position is judged by that field and ten tuned numbers.</p>
+	<p class="sub">No chess strategy, no opening book, no neural network — just mass, pull along legal moves, and ten numbers the universe measured from its own games.</p>
 	<div class="cta">
 		<button class="primary" onclick={() => game.start('white')} disabled={game.status === 'nowasm'}>Play White</button>
 		<button class="secondary" onclick={() => game.start('black')} disabled={game.status === 'nowasm'}>Play Black</button>
@@ -131,6 +132,7 @@
 			<div class="num" class:pos={view !== null && view > 0}>{viewText}</div>
 			<div class="cap" title="Kepler units: one pawn's weight is 1">ku, pawn = 1</div>
 		</div>
+		<ForceBreakdown terms={game.snap?.breakdown.terms ?? null} side={game.keplerSide} constants={game.preset.constants} slug={game.preset.slug} />
 		<button class="meta" onclick={() => (game.sheet = 'universe')}>{game.preset.name}<br />{game.level.name} level</button>
 		<div class="legendcol">
 			<div class="cap">Field</div>

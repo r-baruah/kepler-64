@@ -12,6 +12,10 @@
 | `accretion` | Hunger | gen-004 with `f_acc = 0.8` | "Captures absorb weight: a piece grows by eating. Rejected, it played better without. Home's constants with this law switched on." |
 | `strong-roche` | Roche | gen-004 with `beta = 10` | "A king can be torn apart by enemy pull, like a moon too close to its planet. Two versions were tried; neither made the engine stronger. Home's constants with this law turned up." |
 | `tidal-load` | Undertow | gen-004 with `lambda_tide = 0.1` | "Enemy pull drags on the king's whole body. Rejected, it made the engine weaker. Home's constants with this law switched on." |
+| `antigravity` | Anti-Gravity | gen-004 with `lambda_space = -0.126` | "Held space flipped negative: the universe tries to avoid controlling squares. Untrained variant of Home." |
+| `equal-mass` | Equal Mass | gen-004 with N=B=R=Q=`4.43` | "Knight, bishop, rook and queen all weigh 4.43 pawns — the equal start Genesis began from, before self-play sorted them. Untrained variant of Home." |
+| `vacuum` | Vacuum | gen-004 with `sigma = 0` | "Pull does not spread thin over the squares a piece reaches. Switching spreading off cost 129 Elo in the Ledger. Untrained variant of Home." |
+| `short-light` | Short Light | gen-004 with `c = 1` | "Light speed cut to 1 move: pull arrives only on direct attacks. Tied 2 moves in the Ledger. Untrained variant of Home." |
 
 ## Levels
 

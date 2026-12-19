@@ -85,6 +85,38 @@ Two control runs started the knight, bishop, rook and queen at the same mass, 4.
 
 The order queen > rook > bishop > knight came out of self-play alone, and the rook and queen land close to the traditional ratios. These are the weights these laws need, so they make no claim about "true" piece values. Evidence: [run A](engine/results/control-equal-masses-a/), [run B](engine/results/control-equal-masses-b/) (findings F20, F24 in [`09_FINDINGS.md`](docs/v1/09_FINDINGS.md)).
 
+### What kind of chess came out
+
+Nobody wrote in opening principles, castling rules, or king safety. To see what kind of player the physics actually produces — and how it behaves when you break a law — we ran **200 startpos games per universe** (1,800 games total) with no opening book (`depth 4`, first 6 plies randomised within `0.15 ku`; [`behavior-audit.md`](engine/results/behavior-audit.md)) and checked pure static rankings of all 20 first moves ([`opening-probe.md`](engine/results/opening-probe.md)):
+
+- **It opens in the center on its own.** With zero search, pure physics ranks `1.e3` (+1.65 ku), `1.e4` (+1.40), and `1.d4` (+1.04) at the top, and rim moves `1.a3` (+0.07), `1.h3` (+0.05), `1.Na3` (+0.01) dead last. Plain material counting has no preference and deterministically opens `1.a3` / `1...a5` from move-generation order.
+- **It castles without a king-safety law.** Home castles **27.3%** of the time (vs. **0.5%** for material alone — 55× more often) and prefers queenside castling (`63` vs. `46`) because it puts the rook straight onto the central d-file.
+- **One unmistakably alien habit: early queen sorties.** **71.5%** of sides in Home move the queen in the first five moves (vs. **8.8%** for material alone). A heavy queen (`7.4 ku`) floods the board with pull, and nobody told Kepler not to bring it out early.
+- **Flip held space negative (`Anti-Gravity`), and chess turns pacifist.** It avoids the center (`0.89` pieces on `d4/d5/e4/e5` at move 10), hides its queen (**2.5%** early), opens `1.f3` / `1.h3`, and draws **57.5%** of its games (vs. **16.5%** for Home).
+- **Against famous human games.** Judged at depth 4 across four classic attacking games ([`grandmaster-audit.md`](engine/results/grandmaster-audit.md)), physics matched **9 of Paul Morphy's 17 moves (53%)** in the Opera Game — including `12.O-O-O`, the rook sacrifice `13.Rxd7`, `14.Rd1` (down 2.3 ku in mass, up +1.14 ku in held space), and `16.Qb8+`. On Anderssen's deeper king-hunt sacrifices in the Immortal and Evergreen games, it disagreed — right where Kepler's missing king-safety law shows up.
+
+### The Gauss's law curve
+
+In the field equation, $\sigma$ controls how thinly a piece's pull spreads over the squares it reaches (`0` = no spreading, `1` = exact flux conservation). Sweeping $\sigma$ across six values against Home (`gen-004`, $\sigma = 0.58$) over **12,000 deterministic games** at depth 4 ([`sigma-sweep-gen004.md`](engine/results/sigma-sweep-gen004.md)) traces a smooth curve peaking right where self-play settled:
+
+| `sigma` | Meaning | W / D / L | Elo vs. Home [95% CI] |
+|---:|---|---|---:|
+| `0.00` | No spreading | 194 / 99 / 1,707 | **−343.3** [−366.7, −322.0] |
+| `0.20` | Weak spreading | 483 / 120 / 1,397 | **−171.5** [−188.6, −155.1] |
+| `0.40` | Partial spreading | 715 / 253 / 1,032 | **−55.5** [−70.0, −41.2] |
+| **`0.58`** | **Home (measured by self-play)** | — | **`0.0`** |
+| `0.75` | Stronger spreading | 843 / 277 / 880 | **−6.4** [−20.4, +7.5] |
+| `0.90` | Near-conserved flux | 674 / 222 / 1,104 | **−75.9** [−91.2, −60.9] |
+| `1.00` | Exact flux conservation | 559 / 190 / 1,251 | **−125.4** [−141.0, −110.2] |
+
+### How the rejected laws break on a real board
+
+Abstract Elo losses hide what a bad physical law looks like at the board. Scanning real positions at depth 4 ([`broken-cases.md`](engine/results/broken-cases.md)) turns up concrete failures:
+
+- **Hunger (accretion):** On move 15 of the Opera Game, Home plays `15.Bxd7+` to keep the attack going; Hunger plays `15.Bxf6` instead to absorb the knight's weight (−1.48 ku).
+- **Roche (strong king limit):** When enemy pull rises near an active king (`f4`), Roche panics and walks the king to `g5` instead of pushing `g4` (−1.62 ku).
+- **Anti-Gravity:** With held space inverted, it retreats an active bishop from `b2` back to `c1` just to shrink its own light cone (−1.78 ku).
+
 ### Which laws survived
 
 Every law has to earn its place in the [Law Ledger](#the-law-ledger). Each one is switched off (or on) in a copy of the engine, and the two copies play 4,000 games.
@@ -98,7 +130,8 @@ Every law has to earn its place in the [Law Ledger](#the-law-ledger). Each one i
 
 - **Same search, physics against material.** Against the *identical* search counting material alone, the physics scores **87%** (`3,313 W / 334 D / 353 L`, **+330 Elo** [+316, +345] at depth 4 over 4,000 games; [`ledger-gen001.md`](engine/results/ledger-gen001.md)).
 - **It holds at equal time.** Material-only skips the field, so it searches deeper in the same time. Untrained Gen 0 with the equations still scores **68.8%** at 100 ms per move (**+137 Elo** over 200 games; [`m1-gate.md`](engine/results/m1-gate.md)).
-- **Against Stockfish.** Gen 3, the previous champion, scored **53%** over 200 games against Stockfish 19 limited to its `UCI_Elo` 2100 setting, at 30 seconds plus 0.3 per move. `UCI_Elo` is Stockfish's own strength scale, separate from human ratings ([full ladder](#against-stockfish)).
+- **Against a full-strength open-source engine (no handicapping).** Against **Rustic Alpha 3.0.0** (a full-strength CCRL-rated Rust engine using tapered piece-square tables), Home (Gen 4) scored **63.8%** (`114 W / 27 D / 59 L`, **+98 Elo** [+53, +146] over 200 games at 30 s + 0.3 s, zero forfeits; [`match-gen004-vs-rustic3.json`](engine/results/match-gen004-vs-rustic3.json)).
+- **Against Stockfish.** On the Stockfish 19 `UCI_LimitStrength` ladder (1,000 games at 30 s + 0.3 s), Home (Gen 4) scored **90.3%** vs. 1500, **62.3%** vs. 1900, **48.3%** vs. 2100, and **41.3%** vs. 2300 (`UCI_Elo` is Stockfish's own strength scale, separate from human ratings; [full ladder](#against-stockfish)).
 - **Against its own first version.** At equal depth, v1's untrained Gen 0 beat v0 **100 games to 0** ([why there is a v1](#why-there-is-a-v1)).
 
 ## The equations
@@ -190,8 +223,12 @@ A **universe** here means one set of laws together with its constants. Change a 
 | **Hunger** | Captures absorb weight: a piece grows by eating. Home played better without it. |
 | **Roche** | A king can be torn apart by enemy pull, like a moon too close to its planet. Neither version made it stronger. |
 | **Undertow** | Enemy pull drags on the king's whole body. It made the engine weaker. |
+| **Anti-Gravity** | Held space flipped negative: the universe tries to avoid controlling squares. |
+| **Equal Mass** | Knight, bishop, rook and queen all weigh 4.43 pawns — the equal start Genesis began from, before self-play sorted them. |
+| **Vacuum** | Gauss flux spreading turned off (`sigma = 0`): pull does not thin out over reached squares. |
+| **Short Light** | Light speed cut to 1 move (`c = 1`): pull arrives only on direct attacks. |
 
-Hunger, Roche, and Undertow are Home with one law switched back on. They were never re-trained that way, so they show what the law does, not how strong a universe built around it could be.
+Hunger, Roche, Undertow, and the four broken-law presets are Home with one rule switched on, off, or flipped. They were never re-trained that way, so they show what the law does, not how strong a universe built around it could be.
 
 ## Why there is a v1
 
@@ -210,21 +247,25 @@ That is also why everything here is checkable rather than taken on trust. Every 
 Everything below is for engine developers and the curious. Every number links to the file it comes from.
 
 <details>
-<summary><b>Against Stockfish</b></summary>
+<summary><b>External benchmarks (Rustic &amp; Stockfish)</b></summary>
 
 <a id="against-stockfish"></a>
 
-Gen 3 against Stockfish 19 with `UCI_LimitStrength` at each `UCI_Elo` setting, 30 s + 0.3 s per move, 200 games per rung (100 openings, both colours). Source: [`engine/results/ladder-gen003.json`](engine/results/ladder-gen003.json).
+**Full-strength external match (no handicapping):** Home (Gen 4) vs. **Rustic Alpha 3.0.0** (CCRL-rated full-strength Rust UCI engine with tapered piece-square tables), 30 s + 0.3 s, 200 games (100 openings, both colours). Source: [`engine/results/match-gen004-vs-rustic3.json`](engine/results/match-gen004-vs-rustic3.json).
 
-| Stockfish 19 `UCI_Elo` | Kepler W / D / L | Kepler score |
-|---|---|---|
-| 1500 | 174 / 1 / 25 | 87.3% |
-| 1700 | 154 / 6 / 40 | 78.5% |
-| 1900 | 123 / 3 / 74 | 62.3% |
-| 2100 | 103 / 5 / 92 | 52.8% |
-| 2300 | 75 / 10 / 115 | 40.0% |
+- **Result:** `114 W / 27 D / 59 L` (**63.8%**, **+98 Elo** [+53, +146]; 173 checkmates, 27 draws, zero forfeits).
 
-`UCI_Elo` is Stockfish's own strength setting and does not correspond to human or FIDE ratings. The current champion (Gen 4) has no ladder yet. The opponent on the website plays Gen 4 with a fixed node budget per move, and its strength has not been measured.
+**Stockfish 19 ladder (`UCI_LimitStrength`):** Home (Gen 4) against Stockfish 19 at each `UCI_Elo` setting, 30 s + 0.3 s per move, 200 games per rung (1,000 games total). Source: [`engine/results/ladder-gen004.json`](engine/results/ladder-gen004.json) (Gen 3 ladder kept in [`ladder-gen003.json`](engine/results/ladder-gen003.json)).
+
+| Stockfish 19 `UCI_Elo` | Gen 4 W / D / L | Gen 4 score | Gen 3 score |
+|---|---|---|---|
+| 1500 | 179 / 3 / 18 | 90.3% | 87.3% |
+| 1700 | 148 / 0 / 52 | 74.0% | 78.5% |
+| 1900 | 123 / 3 / 74 | 62.3% | 62.3% |
+| 2100 | 95 / 3 / 102 | 48.3% | 52.8% |
+| 2300 | 80 / 5 / 115 | 41.3% | 40.0% |
+
+`UCI_Elo` is Stockfish's own strength setting and does not correspond to human or FIDE ratings. The opponent on the website plays Gen 4 with a fixed node budget per move, and its node-budget ladder has not been measured yet.
 
 </details>
 

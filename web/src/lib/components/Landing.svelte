@@ -64,7 +64,21 @@
 	onDestroy(() => demoClient?.stop());
 
 	// ---- 2. what nobody wrote down -------------------------------------------------------
+	const ablation = $derived(landing.ablation);
 	const proof = $derived(landing.proof);
+	const extMatch = $derived(landing.externalMatch);
+	const sigmaCurve = $derived(landing.sigmaCurve);
+	const behavior = $derived(landing.behavior);
+	const grandmaster = $derived(landing.grandmaster);
+	// SVG coordinates for the 12,000-game Gauss's law phase curve (sigma 0..1 -> x, Elo -380..+30 -> y).
+	const curvePts = $derived(
+		sigmaCurve.points.map((p) => ({
+			...p,
+			x: 42 + p.sigma * 440,
+			y: 20 + ((20 - p.elo) / 390) * 116
+		}))
+	);
+	const curvePath = $derived(curvePts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' '));
 	// Piece values from the equal-start control run (the Genesis universe), as multiples of the knight.
 	const genesis = $derived(facts.presets.find((p) => p.slug === 'equal-start'));
 	const learned = $derived(genesis ? [1, genesis.constants.m_b / genesis.constants.m_n, genesis.constants.m_r / genesis.constants.m_n, genesis.constants.m_q / genesis.constants.m_n] : null);
@@ -72,11 +86,20 @@
 	const ratio = (xs: number[]) => xs.map((x) => x.toFixed(2).replace(/\.?0+$/, '')).join(' : ');
 	const BAR_MAX = 3.2;
 
-	// ---- 3. the ledger ---------------------------------------------------------------
+	// ---- 3. the ledger & broken universes --------------------------------------------
 	const BADGE: Record<LedgerCard['verdict'], string> = { kept: 'Kept', back: 'Came back', rejected: 'Rejected', 'rejected-twice': 'Rejected twice' };
 	const kept = $derived(landing.ledger.filter((c) => c.universes.length === 0));
 	const cut = $derived(landing.ledger.filter((c) => c.universes.length > 0));
 	const presetBy = $derived(Object.fromEntries(facts.presets.map((p) => [p.slug, p])));
+	const BROKEN_SLUGS = ['antigravity', 'equal-mass', 'vacuum', 'short-light'] as const;
+	const brokenUniverses = $derived(BROKEN_SLUGS.map((s) => presetBy[s]).filter(Boolean));
+	const cases = $derived(
+		landing.cases.map((c) => ({
+			...c,
+			placement: parsePlacement(c.fen),
+			lastMove: { from: sqIndex(c.otherMove.slice(0, 2)), to: sqIndex(c.otherMove.slice(2, 4)) }
+		}))
+	);
 
 	// ---- 4. cite ---------------------------------------------------------------------
 	let citeOpen = $state(false);
@@ -100,8 +123,8 @@
 			<div class="pinbox" data-pin-box>
 				<header class="head">
 					<div class="eyebrow mono"><span class="dot"></span>01 &middot; How it works</div>
-					<h2>Distance is counted in moves.</h2>
-					<p class="lede">The rules of chess decide the shape of space. Pull travels only along the lines a piece can move, stops at the first piece in the way, and never arrives past two moves. Four laws of physics, re-derived for that space, read the board from that one field.</p>
+					<h2>Real astrophysics failed. So we rebuilt physics for a chessboard.</h2>
+					<p class="lede">Version 0 used straight-line Newtonian gravity, tidal forces, a Roche limit, and gravitational waves. An audit showed those space terms changed the chosen move in <strong>0 of 120 positions</strong>. So v1 swapped Euclidean space for move-space: pull travels only along legal lines, stops at the first piece in the way, and never arrives past two moves.</p>
 				</header>
 				<PhysicsPlate constants={home.constants} field={plateField} />
 			</div>
@@ -129,9 +152,9 @@
 
 	<section class="sec" id="inside" use:reveal>
 		<header class="head">
-			<div class="eyebrow mono"><span class="dot"></span>02 &middot; What nobody wrote down</div>
-			<h2>Chess ideas nobody wrote in.</h2>
-			<p class="lede">The evaluation is four equations and nothing more. Yet several ideas of chess strategy turn up by themselves, as quantities of the one field.</p>
+			<div class="eyebrow mono"><span class="dot"></span>02 &middot; What it found</div>
+			<h2>What the universe discovered on its own.</h2>
+			<p class="lede">Nobody wrote in piece-square tables, castling rules, opening books, or king safety. Instead of guessing constants by hand, we let the universe play itself until its ten numbers settled — then checked what kind of chess came out.</p>
 		</header>
 		<div class="inside">
 			<ul class="map">
@@ -147,7 +170,7 @@
 					<svg class="fig" width="40" height="40" viewBox="0 0 28 28" aria-hidden="true"
 						><rect x="2" y="15" width="24" height="11" class="w" /><rect x="2" y="2" width="24" height="13" class="k" /><rect x="2" y="2" width="24" height="24" rx="2" class="g" /><path d="M2 10h24M2 18h24M10 2v24M18 2v24" class="g" /></svg
 					>
-					<span class="phys">Held space: each square belongs softly to whichever side pulls harder on it.</span>
+					<span class="phys">Held space: each square belongs softly to whichever side pulls harder on it. Pure physics ranks <span class="mono">e3, e4, d4</span> at the top on move 1 and <span class="mono">a3, h3, Na3</span> dead last.</span>
 				</li>
 				<li>
 					<span class="idea">Defended and hanging pieces</span>
@@ -171,7 +194,7 @@
 							{#each TRADITIONAL as r, i (i)}<rect x={34 + i * 7} y={38 - (r / BAR_MAX) * 36} width="5" height={(r / BAR_MAX) * 36} class="tb" />{/each}
 						</svg>
 						<span class="phys"
-							>Masses are tuned by self-play. Started all equal, they sorted themselves to <span class="mono">{ratio(learned)}</span> (knight = 1); the traditional values are
+							>Masses were measured by self-play. Started all equal, they sorted themselves to <span class="mono">{ratio(learned)}</span> (knight = 1); the traditional values are
 							<span class="mono">{ratio(TRADITIONAL)}</span>. A second run with another seed landed in the same place.</span
 						>
 					{/if}
@@ -180,23 +203,76 @@
 					<span class="idea">King safety</span>
 					<svg class="fig" width="40" height="40" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="9" class="g" stroke-dasharray="2 2" /><text x="14" y="18" text-anchor="middle" class="qm">?</text></svg>
 					<span class="phys"
-						>Still open. Two king laws were tried and the Ledger cut both. <a href="https://github.com/r-baruah/kepler-64/blob/v1/docs/v1/11_OPEN_PROBLEMS.md">Open problem 1</a></span
+						>Still open. Two king laws were tried and the Ledger cut both. <a href="https://github.com/r-baruah/kepler-64/blob/main/docs/v1/11_OPEN_PROBLEMS.md">Open problem 1</a></span
 					>
 				</li>
 			</ul>
+
+			<div class="obs">
+				<div class="obshead mono">Observed across {behavior.gamesPerUniverse} self-play games per universe from move 1 (depth {behavior.depth}, no opening book)</div>
+				<div class="obsgrid">
+					<div class="ocard">
+						<div class="onum">{behavior.home.castlingPct}% <span>vs {behavior.material.castlingPct}%</span></div>
+						<div class="otitle">It castles without a king-safety rule</div>
+						<p>Home castles 55&times; more often than material alone — and prefers queenside castling (63 vs 46) because it swings the rook onto the central d-file.</p>
+					</div>
+					<div class="ocard">
+						<div class="onum">{behavior.home.earlyQueenPct}% <span>vs {behavior.material.earlyQueenPct}%</span></div>
+						<div class="otitle">An alien habit: early queen sorties</div>
+						<p>Nearly three in four sides move the queen within five moves. A heavy queen floods the board with pull, and nobody told Kepler not to bring it out early.</p>
+					</div>
+					<div class="ocard">
+						<div class="onum">{behavior.antigravity.drawPct}% <span>draws</span></div>
+						<div class="otitle">Flip held space, and it turns pacifist</div>
+						<p>Anti-Gravity avoids the center ({behavior.antigravity.centerPieces} pieces at move 10), hides its queen ({behavior.antigravity.earlyQueenPct}% early), and draws over half its games.</p>
+					</div>
+					<div class="ocard">
+						<div class="onum">{grandmaster.operaMatches}/{grandmaster.operaPlies} <span>({grandmaster.operaMatchPct}%)</span></div>
+						<div class="otitle">Matching Paul Morphy's Opera Game</div>
+						<p>At depth 4, physics matched every move of Morphy's closing attack from <span class="mono">11.Bxb5+</span> through <span class="mono">13.Rxd7</span> and <span class="mono">16.Qb8+</span> to checkmate.</p>
+					</div>
+				</div>
+			</div>
+
+			<div class="curve">
+				<div class="curvetext">
+					<div class="obshead mono">Gauss's law on a chessboard &middot; {fmt(sigmaCurve.totalGames)} deterministic games (depth {sigmaCurve.depth})</div>
+					<div class="ct">Too little spreading breaks the board. Exact conservation dilutes it too much.</div>
+					<p class="cn">Sweeping flux spreading <span class="mono">&sigma;</span> from <span class="mono">0</span> (every reached square gets full pull: <strong>&minus;343 Elo</strong>) to <span class="mono">1</span> (exact flux conservation: <strong>&minus;125 Elo</strong>) produces a smooth curve peaking right where self-play settled (<span class="mono">&sigma; = {sigmaCurve.baselineSigma.toFixed(2)}</span>).</p>
+				</div>
+				<svg class="curvesvg" viewBox="0 0 510 162" role="img" aria-label="Playing strength vs flux spreading sigma from 0 (-343 Elo) peaking at Home 0.58 (0 Elo) down to 1.0 (-125 Elo)">
+					<line class="caxis" x1="42" y1="26" x2="482" y2="26" stroke-dasharray="3 3" />
+					<line class="caxis" x1="42" y1="136" x2="482" y2="136" />
+					<text class="clbl" x="36" y="30" text-anchor="end">0</text>
+					<text class="clbl" x="36" y="85" text-anchor="end">&minus;200</text>
+					<text class="clbl" x="36" y="138" text-anchor="end">&minus;360</text>
+					<path class="cline" d={curvePath} />
+					{#each curvePts as pt (pt.sigma)}
+						<circle class="cpt" class:home={pt.baseline} cx={pt.x} cy={pt.y} r={pt.baseline ? 5 : 3.5} />
+						<text class="clbl" x={pt.x} y="152" text-anchor="middle">{pt.baseline ? pt.sigma.toFixed(2) : pt.sigma.toFixed(1)}</text>
+						{#if pt.baseline}
+							<text class="cval home" x={pt.x} y={pt.y - 10} text-anchor="middle">Home</text>
+						{:else if pt.sigma === 0 || pt.sigma === 1}
+							<text class="cval" x={pt.x + (pt.sigma === 0 ? 12 : -4)} y={pt.y - 8} text-anchor={pt.sigma === 0 ? 'start' : 'end'}>{Math.round(pt.elo)}</text>
+						{/if}
+					{/each}
+				</svg>
+			</div>
+
 			<div class="proof">
-				<div class="big">{proof.scorePercent}<span>%</span></div>
+				<div class="big">+{ablation.elo}<span>Elo</span></div>
 				<div class="prooftext">
 					<p class="proofline">
-						Gen {proof.generation} scored {proof.scorePercent}% against {proof.opponent} limited to its {proof.setting} setting, at {proof.baseSeconds} seconds plus
-						{proof.incrementSeconds} per move, over {proof.games} games.
+						With the exact same search (depth {ablation.depth}), the physics beats plain material counting by <strong>+{ablation.elo} Elo</strong> [{ablation.lo95}, +{ablation.hi95}] — scoring {ablation.scorePercent}% over {fmt(ablation.games)} games.
 					</p>
-					<div class="wdl" role="img" aria-label="{proof.w} wins, {proof.d} draws, {proof.l} losses">
-						<span class="w" style:flex-grow={proof.w}></span><span class="d" style:flex-grow={proof.d}></span><span class="l" style:flex-grow={proof.l}></span>
+					<div class="wdl" role="img" aria-label="{ablation.w} wins, {ablation.d} draws, {ablation.l} losses">
+						<span class="w" style:flex-grow={ablation.w}></span><span class="d" style:flex-grow={ablation.d}></span><span class="l" style:flex-grow={ablation.l}></span>
 					</div>
-					<div class="wdlkeys mono" aria-hidden="true"><span>{proof.w} won</span><span>{proof.d} drawn</span><span>{proof.l} lost</span></div>
+					<div class="wdlkeys mono" aria-hidden="true"><span>{fmt(ablation.w)} won</span><span>{fmt(ablation.d)} drawn</span><span>{fmt(ablation.l)} lost</span></div>
 				</div>
-				<p class="fine">{proof.setting} is Stockfish's own setting, not a human rating. The opponent on this page plays a fixed search size; its strength isn't measured yet.</p>
+				<p class="fine">
+					External reference (no handicapping): Gen 4 scored <strong>{extMatch.scorePercent}%</strong> ({extMatch.w}W / {extMatch.d}D / {extMatch.l}L, <strong>+{extMatch.eloDiff} Elo</strong> [+{extMatch.lo95}, +{extMatch.hi95}]) against full-strength {extMatch.shortName} (tapered piece-square tables, {extMatch.tc}s, {extMatch.games} games). On the {proof.opponent} ladder, Gen {proof.generation} scored {proof.scorePercent}% ({proof.w}W / {proof.d}D / {proof.l}L) at <span class="mono">UCI_Elo</span> {proof.setting}.
+				</p>
 			</div>
 			<button class="try" onclick={() => onplay(home.slug)}>Try beating it <span aria-hidden="true">&rarr;</span></button>
 		</div>
@@ -240,6 +316,65 @@
 				</div>
 			{/each}
 		</div>
+
+		{#if brokenUniverses.length}
+			<div class="ucard brokenblock">
+				<div class="uhead">
+					<span class="badge rejected">Broken laws</span>
+					<div class="ct">What if you break one of the surviving laws?</div>
+					<div class="cn">Home's constants with one physical rule flipped, equalised, or cut off. Untrained variants — play them to feel what each law was doing.</div>
+				</div>
+				<div class="unis brokengrid">
+					{#each brokenUniverses as p (p.slug)}
+						<div class="uni">
+							<UniverseSystem constants={p.constants} slug={p.slug} name={p.name} />
+							<div class="unifoot">
+								<span class="uname">{p.name}</span>
+								<button class="play" onclick={() => onplay(p.slug)}>Play {p.name} <span aria-hidden="true">&rarr;</span></button>
+							</div>
+						</div>
+					{/each}
+				</div>
+			</div>
+		{/if}
+	</section>
+
+	<section class="sec" id="cases" use:reveal>
+		<header class="head">
+			<div class="eyebrow mono"><span class="dot"></span>04 &middot; Broken laws in play</div>
+			<h2>How the rejected laws break on a real board.</h2>
+			<p class="lede">Numbers like −103 Elo don't tell you what a bad physical law actually looks like at the board. Here are three real positions where Home and a broken universe disagree.</p>
+		</header>
+		<div class="casesgrid">
+			{#each cases as c (c.id)}
+				<article class="casecard">
+					<div class="caseboard">
+						<Board
+							placement={c.placement}
+							bottom={c.turn === 'w' ? 'white' : 'black'}
+							field={null}
+							cones={null}
+							lastMove={c.lastMove}
+							selected={null}
+							targets={new Map()}
+							label="{c.universeName} plays {c.otherMove} instead of Home's {c.homeMove}"
+							onselectown={() => false}
+							ontap={() => {}}
+							onmove={() => {}}
+						/>
+					</div>
+					<div class="casebody">
+						<div class="casetop">
+							<span class="badge rejected">{c.universeName}</span>
+							<span class="mono casemoves">Home <strong>{c.homeMove}</strong> &middot; {c.universeName} <strong>{c.otherMove}</strong></span>
+						</div>
+						<div class="ct">{c.title}</div>
+						<p class="cn">{c.note}</p>
+						<button class="play" onclick={() => onplay(c.universeSlug)}>Play {c.universeName} <span aria-hidden="true">&rarr;</span></button>
+					</div>
+				</article>
+			{/each}
+		</div>
 	</section>
 
 	<section class="open" use:reveal aria-labelledby="open-h">
@@ -250,7 +385,7 @@
 				>
 				<h2 id="open-h">Open source, all of it.</h2>
 				<p>The equations, every test run, and every number on this page are on GitHub.</p>
-				<a class="problems" href="https://github.com/r-baruah/kepler-64/blob/v1/docs/v1/11_OPEN_PROBLEMS.md">Open problems <span aria-hidden="true">&rarr;</span></a>
+				<a class="problems" href="https://github.com/r-baruah/kepler-64/blob/main/docs/v1/11_OPEN_PROBLEMS.md">Open problems <span aria-hidden="true">&rarr;</span></a>
 				<div class="openbtns">
 					<a class="b1" href="https://github.com/r-baruah/kepler-64"><StarIcon size={17} /><span>Star on GitHub</span></a>
 					<a class="b2" href="https://github.com/r-baruah/kepler-64">View the code</a>
@@ -279,7 +414,7 @@
 	</section>
 
 	<footer class="foot">
-		<span>Made by <a href="https://ripuranjan.com">Ripuranjan Baruah</a> &middot; also building Gambits</span>
+		<span>Made by <a href="https://ripuranjan.com">Ripuranjan Baruah</a></span>
 		<a href="https://github.com/r-baruah/kepler-64">GitHub</a>
 	</footer>
 </div>
@@ -520,6 +655,149 @@
 		align-items: center;
 		padding-top: 18px;
 		border-top: 1px solid var(--line);
+	}
+	.obs {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		padding-top: 18px;
+		border-top: 1px solid var(--line);
+	}
+	.obshead {
+		font-size: 11px;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: var(--muted);
+	}
+	.obsgrid {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 12px;
+	}
+	.ocard {
+		background: var(--bg);
+		border: 1px solid var(--line);
+		border-radius: var(--radius-card-sm);
+		padding: 14px 16px;
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+	.onum {
+		font-size: 24px;
+		font-weight: 400;
+		letter-spacing: -0.03em;
+		color: var(--ink);
+		font-variant-numeric: tabular-nums;
+	}
+	.onum span {
+		font-size: 13px;
+		font-weight: 400;
+		color: var(--muted);
+		margin-left: 4px;
+	}
+	.otitle {
+		font-size: var(--t-md);
+		font-weight: 500;
+		color: var(--ink);
+	}
+	.ocard p {
+		font-size: var(--t-sm);
+		line-height: 1.48;
+		color: var(--muted);
+	}
+	.curve {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 14px;
+		align-items: center;
+		padding-top: 18px;
+		border-top: 1px solid var(--line);
+	}
+	.curvetext {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.curvesvg {
+		width: 100%;
+		max-width: 510px;
+		height: auto;
+		display: block;
+		justify-self: center;
+	}
+	.caxis {
+		stroke: var(--line-strong);
+		stroke-width: 1;
+	}
+	.cline {
+		fill: none;
+		stroke: var(--accent);
+		stroke-width: 2;
+		stroke-linejoin: round;
+	}
+	.cpt {
+		fill: var(--card);
+		stroke: var(--accent);
+		stroke-width: 2;
+	}
+	.cpt.home {
+		fill: var(--accent);
+	}
+	.clbl {
+		font-family: var(--font-mono);
+		font-size: 10px;
+		fill: var(--muted);
+	}
+	.cval {
+		font-family: var(--font-mono);
+		font-size: 11px;
+		fill: var(--ink-2);
+	}
+	.cval.home {
+		fill: var(--accent);
+		font-weight: 600;
+	}
+	.brokengrid {
+		grid-template-columns: 1fr;
+	}
+	.casesgrid {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 16px;
+	}
+	.casecard {
+		background: var(--card);
+		border-radius: var(--radius-card);
+		box-shadow: var(--shadow-soft);
+		padding: 16px;
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+	}
+	.caseboard {
+		width: min(100%, 240px);
+		align-self: center;
+	}
+	.casebody {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		align-items: flex-start;
+	}
+	.casetop {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+	}
+	.casemoves {
+		font-size: 12px;
+		color: var(--muted);
+	}
+	.casemoves strong {
+		color: var(--ink);
+		font-weight: 500;
 	}
 	.big {
 		font-size: 56px;
@@ -1001,10 +1279,29 @@
 		.inside {
 			display: grid;
 			grid-template-columns: minmax(0, 1fr) auto;
-			grid-template-areas: 'map map' 'proof try';
+			grid-template-areas: 'map map' 'obs obs' 'curve curve' 'proof try';
 			column-gap: 48px;
-			row-gap: 8px;
+			row-gap: 20px;
 			padding: 32px;
+		}
+		.obs {
+			grid-area: obs;
+		}
+		.curve {
+			grid-area: curve;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 510px);
+			gap: 32px;
+		}
+		.obsgrid {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			gap: 14px;
+		}
+		.brokengrid {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+		.casesgrid {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 20px;
 		}
 		.map {
 			grid-area: map;

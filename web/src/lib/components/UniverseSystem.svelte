@@ -45,6 +45,9 @@
 	const accretion = $derived(constants.f_acc > 0);
 	const tidal = $derived(constants.lambda_tide > 0);
 	const roche = $derived(slug === 'strong-roche');
+	const antigravity = $derived(constants.lambda_space < 0);
+	const vacuum = $derived(constants.sigma === 0);
+	const shortLight = $derived(constants.c === 1);
 	// The king sits on the far side of the orbit when a king law is drawn.
 	const king = $derived(onOrbit(-90));
 	const rook = $derived(placed[3]);
@@ -54,7 +57,10 @@
 			bodies.map((b) => `${b.name.toLowerCase()} ${b.weight.toFixed(1)}`).join(', ') +
 			(accretion ? '. Captures absorb weight.' : '') +
 			(tidal ? '. Enemy pull drags on the king.' : '') +
-			(roche ? '. The king has a strong Roche limit.' : '')
+			(roche ? '. The king has a strong Roche limit.' : '') +
+			(antigravity ? '. Held space is inverted (repulsive).' : '') +
+			(vacuum ? '. Flux spreading is turned off.' : '') +
+			(shortLight ? '. Light speed is cut to one move.' : '')
 	);
 </script>
 
@@ -65,8 +71,17 @@
 			{#each [1, 2, 3, 4] as i (i)}<line x1="0" y1={i * 20 + 2} x2={W} y2={i * 20 + 2} />{/each}
 		</g>
 	{/if}
-	<ellipse class="orbit" cx={CX} cy={CY} rx={RX} ry={RY} transform="rotate({TILT} {CX} {CY})" />
+	<ellipse class="orbit" class:heavy={vacuum} cx={CX} cy={CY} rx={RX} ry={RY} transform="rotate({TILT} {CX} {CY})" />
+	{#if shortLight}
+		<ellipse class="limit" style:stroke-width={0.9 * k} cx={CX} cy={CY} rx={RX * 0.56} ry={RY * 0.56} transform="rotate({TILT} {CX} {CY})" />
+	{/if}
 	<g class="bary" aria-hidden="true"><line x1={CX - 4} y1={CY} x2={CX + 4} y2={CY} /><line x1={CX} y1={CY - 4} x2={CX} y2={CY + 4} /></g>
+
+	{#if antigravity}
+		<!-- Outward repulsion arrows from the barycentre. -->
+		<path class="arrow" style:stroke-width={1.1 * k} d="M{CX - 14} {CY - 12} L{CX - 26} {CY - 22} M{CX - 20} {CY - 22} L{CX - 26} {CY - 22} L{CX - 25} {CY - 16}" />
+		<path class="arrow" style:stroke-width={1.1 * k} d="M{CX + 14} {CY - 12} L{CX + 26} {CY - 22} M{CX + 20} {CY - 22} L{CX + 26} {CY - 22} L{CX + 25} {CY - 16}" />
+	{/if}
 
 	{#if accretion}
 		<!-- A captured body falls into the rook along a dashed path. -->
@@ -116,6 +131,10 @@
 		fill: none;
 		stroke: var(--orn);
 		stroke-width: 1;
+	}
+	.orbit.heavy {
+		stroke: var(--accent);
+		stroke-width: 1.8;
 	}
 	.bary line {
 		stroke: var(--faint);

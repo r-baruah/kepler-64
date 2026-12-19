@@ -20,7 +20,9 @@
 	}
 	const NAV = [
 		['how', 'How it works'],
-		['ledger', 'Law Ledger']
+		['inside', 'Findings'],
+		['ledger', 'Law Ledger'],
+		['cases', 'Broken laws']
 	] as const;
 </script>
 
