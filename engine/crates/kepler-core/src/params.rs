@@ -120,7 +120,7 @@ impl Params {
         "lambda_tide",
     ];
 
-    /// Bounds per gradient slot (`02_LAWS_SPEC.md` §1).
+    /// Training projection bounds per gradient slot (`02_LAWS_SPEC.md` §1).
     pub const GRAD_BOUNDS: [(f32, f32); 13] = [
         (1.0, 8.0),
         (1.0, 8.0),
@@ -131,6 +131,26 @@ impl Params {
         (0.0, 1.0),
         (0.0, 1.0),
         (0.0, 2.0),
+        (0.1, 10.0),
+        (0.1, 20.0),
+        (0.0, 30.0),
+        (0.0, 2.0),
+    ];
+
+    /// JSON load bounds (`02_LAWS_SPEC.md` §1): widens `m_r`/`m_q` down to `1.0`
+    /// and `lambda_bind`/`lambda_space` to negative values so experimental
+    /// broken-physics universes (equal mass, anti-gravity) load without
+    /// altering training bounds or formulas.
+    pub const LOAD_BOUNDS: [(f32, f32); 13] = [
+        (1.0, 8.0),
+        (1.0, 8.0),
+        (1.0, 12.0),
+        (1.0, 20.0),
+        (0.0, 5.0),
+        (0.0, 1.0),
+        (0.0, 1.0),
+        (-1.0, 1.0),
+        (-2.0, 2.0),
         (0.1, 10.0),
         (0.1, 20.0),
         (0.0, 30.0),
@@ -227,7 +247,7 @@ pub struct Generation {
 }
 
 impl Params {
-    /// Check the constants against `02_LAWS_SPEC.md` §1 bounds.
+    /// Check the constants against `02_LAWS_SPEC.md` §1 load bounds.
     pub fn validate(&self) -> Result<(), String> {
         if !(1..=3).contains(&self.c) {
             return Err(format!("c = {} is outside {{1, 2, 3}}", self.c));
@@ -238,7 +258,7 @@ impl Params {
         for ((name, v), (lo, hi)) in Self::GRAD_NAMES
             .iter()
             .zip(self.grad_values())
-            .zip(Self::GRAD_BOUNDS)
+            .zip(Self::LOAD_BOUNDS)
         {
             if !(lo..=hi).contains(&v) {
                 return Err(format!("{name} = {v} is outside [{lo}, {hi}]"));
@@ -300,6 +320,32 @@ mod tests {
         assert!(Generation::from_json(&gen_json(SPEC_ID_1, "{\"lambda_tide\": 0.5}")).is_err());
         assert!(Generation::from_json(&gen_json(SPEC_ID, "{\"lambda_tide\": 2.5}")).is_err());
         assert!(Generation::from_json(&gen_json("v1.0-spec-0", "{}")).is_err());
+    }
+
+    #[test]
+    fn broken_universe_load_bounds() {
+        // Equal mass (pawn = queen = 1.0) and anti-gravity (negative lambda_space)
+        // are allowed on load while training projection still clamps to GRAD_BOUNDS.
+        let eq = gen_json(
+            SPEC_ID_1,
+            "{\"m_n\": 1.0, \"m_b\": 1.0, \"m_r\": 1.0, \"m_q\": 1.0}",
+        );
+        assert!(Generation::from_json(&eq).is_ok());
+
+        let anti = gen_json(SPEC_ID_1, "{\"lambda_space\": -0.126}");
+        let g = Generation::from_json(&anti).unwrap();
+        assert!(g.constants.lambda_space < 0.0);
+
+        let too_neg = gen_json(SPEC_ID_1, "{\"lambda_space\": -2.5}");
+        assert!(Generation::from_json(&too_neg).is_err());
+
+        // Fast and generic eval paths stay bit-identical under anti-gravity and equal mass.
+        let pos = crate::position::Position::startpos();
+        let p = g.constants;
+        assert_eq!(
+            crate::eval::evaluate::<f32>(&pos, &p).score_white.to_bits(),
+            crate::laws::fast::score_white_f32(&pos, &p).to_bits()
+        );
     }
 
     #[test]

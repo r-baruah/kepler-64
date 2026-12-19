@@ -56,6 +56,8 @@ Every bound is a human prior. Each one is listed here with the reason it exists.
 - `alpha` and `sigma` bounds are mathematical (fractions).
 - `rho`, `k_roche`, `beta` and `lambda_tide` bounds only stop numerical blow-up.
 
+**Load bounds for broken / experimental universes (2026-12-18):** The table above defines the *training* bounds (`GRAD_BOUNDS`) that TDLeaf and SPSA project onto. When loading a hand-built universe file for play or ablations (`Params::validate()`), `m_r` and `m_q` may go down to `1.0` (allowing equal-mass universes where every piece weighs 1 pawn) and `lambda_space` / `lambda_bind` may be negative (`[-2, 2]` and `[-1, 1]`, allowing anti-gravity / inverted-field universes). The equations and training bounds are unchanged, so spec IDs and determinism hashes are unaffected.
+
 ---
 
 ## 2. L1 · Mass
