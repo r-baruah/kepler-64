@@ -423,3 +423,20 @@ Written before any result existed; left unchanged below.
   - **Evidence:** `engine/results/ladder-gen004.json`.
 - **Discarded diagnostic runs (logged for transparency):** Two earlier external-match candidates on CI were discarded before selecting Rustic Alpha 3.0.0: MinimalChess 0.4.1 exited immediately on UCI handshake on `ubuntu-latest` (missing `.NET` runtime), and Simbelmyne v1.0.0 forfeited 32 of 200 games by printing uppercase promotion strings (`c7c8Q`; on the 168 cleanly completed games Kepler scored 90W / 15D / 63L = 58.0%). Neither discarded run is used as evidence.
 - **Caveat:** Clock games are non-deterministic statistics with error bars (determinism rule D3). The website's fixed node-budget levels (`60k / 400k / 1.5M` nodes) still need their own node-budget ladder if we want to publish strength for the browser opponent specifically.
+
+### F44 · Multiverse Round-Robin across all 10 playable universes (2026-12-19) · confirmed
+- **What:** Full deterministic round-robin across all 10 website universes (45 pairings × 24 games = **1,080 games**, 216 games per universe, depth 3, `balanced-200.epd`, both colours per opening, base seed `20261219`).
+- **Evidence:** `engine/results/multiverse-round-robin.json`, `engine/results/multiverse-round-robin.md`, `scripts/audit/multiverse_round_robin.py`.
+- **Standings:** Home **73.1%** (`158.0/216`) · Short Light **70.4%** (`152.0`, tied Home 11–2–11) · Undertow **70.4%** (`152.0`) · Roche **70.1%** (`151.5`) · Genesis **69.7%** (`150.5`, beat First Light 18–2–4) · First Light **48.1%** (`104.0`) · Vacuum **31.7%** (`68.5`) · Equal Mass **31.5%** (`68.0`) · Hunger **30.1%** (`65.0`) · Anti-Gravity **4.9%** (`10.5`, 8W/5D/203L).
+- **Reading:** The league splits into three clear tiers: the Home-family trained universes (~70–73%), hand-set First Light (~48%), and the structurally broken/rejected universes (~30–32%), with Anti-Gravity in its own cellar (~5%).
+
+### F45 · Empty-Board Check: Home on 5 classic endgames (2026-12-19) · confirmed
+- **What:** Home (`gen-004`) tested at 400,000 nodes per move (the browser Default level) on 5 textbook empty-board endgames against identical 400k-node self-defense, up to 50 moves per game.
+- **Evidence:** `engine/results/endgame-check.json`, `engine/results/endgame-check.md`, `scripts/audit/endgame_check.py`.
+- **Results (5/5 checkmates):**
+  - **King & Rook vs. King:** mate in 14 (`1.Ra6`).
+  - **Bishop & Knight vs. King:** mate in 34 (`1.Kf2`), herding the king into the bishop's corner with no endgame tablebase.
+  - **Outside Passed Pawn:** mate in 22 (promoted on move 12 after the king wandered toward the center for 5 moves until promotion entered search).
+  - **King & Pawn Opposition:** mate in 13, finding the quiet tempo `1.e4!` at depth 16.
+  - **Lucena Position:** mate in 20, opening `1.Rg1+ Kh7 2.Rg4!` (building the 4th-rank bridge) and promoting on move 5.
+- **Caveat:** Defended by Home at 400k nodes (not tablebase-optimal defense). The passed-pawn wander before promotion enters horizon confirms that pure field has no static pawn-rank incentive.

@@ -1,0 +1,1218 @@
+{
+  "kind": "multiverse-round-robin",
+  "created": "2026-12-19T09:40:06Z",
+  "setup": {
+    "universes": 10,
+    "matchups": 45,
+    "pairs_per_matchup": 12,
+    "games_per_matchup": 24,
+    "games_per_universe": 216,
+    "total_games": 1080,
+    "depth": 3,
+    "openings": "engine/data/openings/balanced-200.epd",
+    "seed_base": 20261219,
+    "deterministic": true,
+    "elapsed_seconds": 95.4
+  },
+  "standings": [
+    {
+      "slug": "champion",
+      "name": "Home",
+      "file": "generations/gen-004.json",
+      "w": 151,
+      "d": 14,
+      "l": 51,
+      "games": 216,
+      "points": 158.0,
+      "score_pct": 73.1,
+      "vs_home": null,
+      "rank": 1
+    },
+    {
+      "slug": "short-light",
+      "name": "Short Light",
+      "file": "ablations/gen004-c1.json",
+      "w": 144,
+      "d": 16,
+      "l": 56,
+      "games": 216,
+      "points": 152.0,
+      "score_pct": 70.4,
+      "vs_home": {
+        "w": 11,
+        "d": 2,
+        "l": 11,
+        "score": 0.5
+      },
+      "rank": 2
+    },
+    {
+      "slug": "tidal-load",
+      "name": "Undertow",
+      "file": "ablations/gen004-tidal.json",
+      "w": 144,
+      "d": 16,
+      "l": 56,
+      "games": 216,
+      "points": 152.0,
+      "score_pct": 70.4,
+      "vs_home": {
+        "w": 11,
+        "d": 2,
+        "l": 11,
+        "score": 0.5
+      },
+      "rank": 3
+    },
+    {
+      "slug": "strong-roche",
+      "name": "Roche",
+      "file": "ablations/gen004-strong-roche.json",
+      "w": 143,
+      "d": 17,
+      "l": 56,
+      "games": 216,
+      "points": 151.5,
+      "score_pct": 70.1,
+      "vs_home": {
+        "w": 9,
+        "d": 4,
+        "l": 11,
+        "score": 0.4583
+      },
+      "rank": 4
+    },
+    {
+      "slug": "equal-start",
+      "name": "Genesis",
+      "file": "ablations/control-equal-masses-a-candidate.json",
+      "w": 140,
+      "d": 21,
+      "l": 55,
+      "games": 216,
+      "points": 150.5,
+      "score_pct": 69.7,
+      "vs_home": {
+        "w": 8,
+        "d": 4,
+        "l": 12,
+        "score": 0.4167
+      },
+      "rank": 5
+    },
+    {
+      "slug": "gen-0",
+      "name": "First Light",
+      "file": "generations/gen-000.json",
+      "w": 98,
+      "d": 12,
+      "l": 106,
+      "games": 216,
+      "points": 104.0,
+      "score_pct": 48.1,
+      "vs_home": {
+        "w": 4,
+        "d": 1,
+        "l": 19,
+        "score": 0.1875
+      },
+      "rank": 6
+    },
+    {
+      "slug": "vacuum",
+      "name": "Vacuum",
+      "file": "ablations/gen004-vacuum.json",
+      "w": 64,
+      "d": 9,
+      "l": 143,
+      "games": 216,
+      "points": 68.5,
+      "score_pct": 31.7,
+      "vs_home": {
+        "w": 1,
+        "d": 0,
+        "l": 23,
+        "score": 0.0417
+      },
+      "rank": 7
+    },
+    {
+      "slug": "equal-mass",
+      "name": "Equal Mass",
+      "file": "ablations/gen004-equal-mass.json",
+      "w": 63,
+      "d": 10,
+      "l": 143,
+      "games": 216,
+      "points": 68.0,
+      "score_pct": 31.5,
+      "vs_home": {
+        "w": 4,
+        "d": 0,
+        "l": 20,
+        "score": 0.1667
+      },
+      "rank": 8
+    },
+    {
+      "slug": "accretion",
+      "name": "Hunger",
+      "file": "ablations/gen004-accretion.json",
+      "w": 59,
+      "d": 12,
+      "l": 145,
+      "games": 216,
+      "points": 65.0,
+      "score_pct": 30.1,
+      "vs_home": {
+        "w": 2,
+        "d": 1,
+        "l": 21,
+        "score": 0.1042
+      },
+      "rank": 9
+    },
+    {
+      "slug": "antigravity",
+      "name": "Anti-Gravity",
+      "file": "ablations/gen004-antigravity.json",
+      "w": 8,
+      "d": 5,
+      "l": 203,
+      "games": 216,
+      "points": 10.5,
+      "score_pct": 4.9,
+      "vs_home": {
+        "w": 1,
+        "d": 0,
+        "l": 23,
+        "score": 0.0417
+      },
+      "rank": 10
+    }
+  ],
+  "matrix": {
+    "champion": {
+      "champion": null,
+      "equal-start": {
+        "w": 12,
+        "d": 4,
+        "l": 8,
+        "score": 0.5833
+      },
+      "gen-0": {
+        "w": 19,
+        "d": 1,
+        "l": 4,
+        "score": 0.8125
+      },
+      "accretion": {
+        "w": 21,
+        "d": 1,
+        "l": 2,
+        "score": 0.8958
+      },
+      "strong-roche": {
+        "w": 11,
+        "d": 4,
+        "l": 9,
+        "score": 0.5417
+      },
+      "tidal-load": {
+        "w": 11,
+        "d": 2,
+        "l": 11,
+        "score": 0.5
+      },
+      "antigravity": {
+        "w": 23,
+        "d": 0,
+        "l": 1,
+        "score": 0.9583
+      },
+      "equal-mass": {
+        "w": 20,
+        "d": 0,
+        "l": 4,
+        "score": 0.8333
+      },
+      "vacuum": {
+        "w": 23,
+        "d": 0,
+        "l": 1,
+        "score": 0.9583
+      },
+      "short-light": {
+        "w": 11,
+        "d": 2,
+        "l": 11,
+        "score": 0.5
+      }
+    },
+    "equal-start": {
+      "champion": {
+        "w": 8,
+        "d": 4,
+        "l": 12,
+        "score": 0.4167
+      },
+      "equal-start": null,
+      "gen-0": {
+        "w": 18,
+        "d": 2,
+        "l": 4,
+        "score": 0.7917
+      },
+      "accretion": {
+        "w": 16,
+        "d": 4,
+        "l": 4,
+        "score": 0.75
+      },
+      "strong-roche": {
+        "w": 10,
+        "d": 3,
+        "l": 11,
+        "score": 0.4792
+      },
+      "tidal-load": {
+        "w": 13,
+        "d": 2,
+        "l": 9,
+        "score": 0.5833
+      },
+      "antigravity": {
+        "w": 24,
+        "d": 0,
+        "l": 0,
+        "score": 1.0
+      },
+      "equal-mass": {
+        "w": 19,
+        "d": 1,
+        "l": 4,
+        "score": 0.8125
+      },
+      "vacuum": {
+        "w": 21,
+        "d": 0,
+        "l": 3,
+        "score": 0.875
+      },
+      "short-light": {
+        "w": 11,
+        "d": 5,
+        "l": 8,
+        "score": 0.5625
+      }
+    },
+    "gen-0": {
+      "champion": {
+        "w": 4,
+        "d": 1,
+        "l": 19,
+        "score": 0.1875
+      },
+      "equal-start": {
+        "w": 4,
+        "d": 2,
+        "l": 18,
+        "score": 0.2083
+      },
+      "gen-0": null,
+      "accretion": {
+        "w": 20,
+        "d": 0,
+        "l": 4,
+        "score": 0.8333
+      },
+      "strong-roche": {
+        "w": 5,
+        "d": 1,
+        "l": 18,
+        "score": 0.2292
+      },
+      "tidal-load": {
+        "w": 5,
+        "d": 2,
+        "l": 17,
+        "score": 0.25
+      },
+      "antigravity": {
+        "w": 23,
+        "d": 1,
+        "l": 0,
+        "score": 0.9792
+      },
+      "equal-mass": {
+        "w": 18,
+        "d": 1,
+        "l": 5,
+        "score": 0.7708
+      },
+      "vacuum": {
+        "w": 14,
+        "d": 3,
+        "l": 7,
+        "score": 0.6458
+      },
+      "short-light": {
+        "w": 5,
+        "d": 1,
+        "l": 18,
+        "score": 0.2292
+      }
+    },
+    "accretion": {
+      "champion": {
+        "w": 2,
+        "d": 1,
+        "l": 21,
+        "score": 0.1042
+      },
+      "equal-start": {
+        "w": 4,
+        "d": 4,
+        "l": 16,
+        "score": 0.25
+      },
+      "gen-0": {
+        "w": 4,
+        "d": 0,
+        "l": 20,
+        "score": 0.1667
+      },
+      "accretion": null,
+      "strong-roche": {
+        "w": 1,
+        "d": 0,
+        "l": 23,
+        "score": 0.0417
+      },
+      "tidal-load": {
+        "w": 0,
+        "d": 2,
+        "l": 22,
+        "score": 0.0417
+      },
+      "antigravity": {
+        "w": 21,
+        "d": 2,
+        "l": 1,
+        "score": 0.9167
+      },
+      "equal-mass": {
+        "w": 10,
+        "d": 2,
+        "l": 12,
+        "score": 0.4583
+      },
+      "vacuum": {
+        "w": 13,
+        "d": 1,
+        "l": 10,
+        "score": 0.5625
+      },
+      "short-light": {
+        "w": 4,
+        "d": 0,
+        "l": 20,
+        "score": 0.1667
+      }
+    },
+    "strong-roche": {
+      "champion": {
+        "w": 9,
+        "d": 4,
+        "l": 11,
+        "score": 0.4583
+      },
+      "equal-start": {
+        "w": 11,
+        "d": 3,
+        "l": 10,
+        "score": 0.5208
+      },
+      "gen-0": {
+        "w": 18,
+        "d": 1,
+        "l": 5,
+        "score": 0.7708
+      },
+      "accretion": {
+        "w": 23,
+        "d": 0,
+        "l": 1,
+        "score": 0.9583
+      },
+      "strong-roche": null,
+      "tidal-load": {
+        "w": 12,
+        "d": 3,
+        "l": 9,
+        "score": 0.5625
+      },
+      "antigravity": {
+        "w": 24,
+        "d": 0,
+        "l": 0,
+        "score": 1.0
+      },
+      "equal-mass": {
+        "w": 16,
+        "d": 0,
+        "l": 8,
+        "score": 0.6667
+      },
+      "vacuum": {
+        "w": 22,
+        "d": 1,
+        "l": 1,
+        "score": 0.9375
+      },
+      "short-light": {
+        "w": 8,
+        "d": 5,
+        "l": 11,
+        "score": 0.4375
+      }
+    },
+    "tidal-load": {
+      "champion": {
+        "w": 11,
+        "d": 2,
+        "l": 11,
+        "score": 0.5
+      },
+      "equal-start": {
+        "w": 9,
+        "d": 2,
+        "l": 13,
+        "score": 0.4167
+      },
+      "gen-0": {
+        "w": 17,
+        "d": 2,
+        "l": 5,
+        "score": 0.75
+      },
+      "accretion": {
+        "w": 22,
+        "d": 2,
+        "l": 0,
+        "score": 0.9583
+      },
+      "strong-roche": {
+        "w": 9,
+        "d": 3,
+        "l": 12,
+        "score": 0.4375
+      },
+      "tidal-load": null,
+      "antigravity": {
+        "w": 24,
+        "d": 0,
+        "l": 0,
+        "score": 1.0
+      },
+      "equal-mass": {
+        "w": 22,
+        "d": 1,
+        "l": 1,
+        "score": 0.9375
+      },
+      "vacuum": {
+        "w": 19,
+        "d": 2,
+        "l": 3,
+        "score": 0.8333
+      },
+      "short-light": {
+        "w": 11,
+        "d": 2,
+        "l": 11,
+        "score": 0.5
+      }
+    },
+    "antigravity": {
+      "champion": {
+        "w": 1,
+        "d": 0,
+        "l": 23,
+        "score": 0.0417
+      },
+      "equal-start": {
+        "w": 0,
+        "d": 0,
+        "l": 24,
+        "score": 0.0
+      },
+      "gen-0": {
+        "w": 0,
+        "d": 1,
+        "l": 23,
+        "score": 0.0208
+      },
+      "accretion": {
+        "w": 1,
+        "d": 2,
+        "l": 21,
+        "score": 0.0833
+      },
+      "strong-roche": {
+        "w": 0,
+        "d": 0,
+        "l": 24,
+        "score": 0.0
+      },
+      "tidal-load": {
+        "w": 0,
+        "d": 0,
+        "l": 24,
+        "score": 0.0
+      },
+      "antigravity": null,
+      "equal-mass": {
+        "w": 3,
+        "d": 2,
+        "l": 19,
+        "score": 0.1667
+      },
+      "vacuum": {
+        "w": 3,
+        "d": 0,
+        "l": 21,
+        "score": 0.125
+      },
+      "short-light": {
+        "w": 0,
+        "d": 0,
+        "l": 24,
+        "score": 0.0
+      }
+    },
+    "equal-mass": {
+      "champion": {
+        "w": 4,
+        "d": 0,
+        "l": 20,
+        "score": 0.1667
+      },
+      "equal-start": {
+        "w": 4,
+        "d": 1,
+        "l": 19,
+        "score": 0.1875
+      },
+      "gen-0": {
+        "w": 5,
+        "d": 1,
+        "l": 18,
+        "score": 0.2292
+      },
+      "accretion": {
+        "w": 12,
+        "d": 2,
+        "l": 10,
+        "score": 0.5417
+      },
+      "strong-roche": {
+        "w": 8,
+        "d": 0,
+        "l": 16,
+        "score": 0.3333
+      },
+      "tidal-load": {
+        "w": 1,
+        "d": 1,
+        "l": 22,
+        "score": 0.0625
+      },
+      "antigravity": {
+        "w": 19,
+        "d": 2,
+        "l": 3,
+        "score": 0.8333
+      },
+      "equal-mass": null,
+      "vacuum": {
+        "w": 7,
+        "d": 2,
+        "l": 15,
+        "score": 0.3333
+      },
+      "short-light": {
+        "w": 3,
+        "d": 1,
+        "l": 20,
+        "score": 0.1458
+      }
+    },
+    "vacuum": {
+      "champion": {
+        "w": 1,
+        "d": 0,
+        "l": 23,
+        "score": 0.0417
+      },
+      "equal-start": {
+        "w": 3,
+        "d": 0,
+        "l": 21,
+        "score": 0.125
+      },
+      "gen-0": {
+        "w": 7,
+        "d": 3,
+        "l": 14,
+        "score": 0.3542
+      },
+      "accretion": {
+        "w": 10,
+        "d": 1,
+        "l": 13,
+        "score": 0.4375
+      },
+      "strong-roche": {
+        "w": 1,
+        "d": 1,
+        "l": 22,
+        "score": 0.0625
+      },
+      "tidal-load": {
+        "w": 3,
+        "d": 2,
+        "l": 19,
+        "score": 0.1667
+      },
+      "antigravity": {
+        "w": 21,
+        "d": 0,
+        "l": 3,
+        "score": 0.875
+      },
+      "equal-mass": {
+        "w": 15,
+        "d": 2,
+        "l": 7,
+        "score": 0.6667
+      },
+      "vacuum": null,
+      "short-light": {
+        "w": 3,
+        "d": 0,
+        "l": 21,
+        "score": 0.125
+      }
+    },
+    "short-light": {
+      "champion": {
+        "w": 11,
+        "d": 2,
+        "l": 11,
+        "score": 0.5
+      },
+      "equal-start": {
+        "w": 8,
+        "d": 5,
+        "l": 11,
+        "score": 0.4375
+      },
+      "gen-0": {
+        "w": 18,
+        "d": 1,
+        "l": 5,
+        "score": 0.7708
+      },
+      "accretion": {
+        "w": 20,
+        "d": 0,
+        "l": 4,
+        "score": 0.8333
+      },
+      "strong-roche": {
+        "w": 11,
+        "d": 5,
+        "l": 8,
+        "score": 0.5625
+      },
+      "tidal-load": {
+        "w": 11,
+        "d": 2,
+        "l": 11,
+        "score": 0.5
+      },
+      "antigravity": {
+        "w": 24,
+        "d": 0,
+        "l": 0,
+        "score": 1.0
+      },
+      "equal-mass": {
+        "w": 20,
+        "d": 1,
+        "l": 3,
+        "score": 0.8542
+      },
+      "vacuum": {
+        "w": 21,
+        "d": 0,
+        "l": 3,
+        "score": 0.875
+      },
+      "short-light": null
+    }
+  },
+  "matchups": [
+    {
+      "a": "champion",
+      "b": "equal-start",
+      "w": 12,
+      "d": 4,
+      "l": 8,
+      "games": 24,
+      "score_a": 0.5833,
+      "seed": 20261320
+    },
+    {
+      "a": "champion",
+      "b": "gen-0",
+      "w": 19,
+      "d": 1,
+      "l": 4,
+      "games": 24,
+      "score_a": 0.8125,
+      "seed": 20261421
+    },
+    {
+      "a": "champion",
+      "b": "accretion",
+      "w": 21,
+      "d": 1,
+      "l": 2,
+      "games": 24,
+      "score_a": 0.8958,
+      "seed": 20261522
+    },
+    {
+      "a": "champion",
+      "b": "strong-roche",
+      "w": 11,
+      "d": 4,
+      "l": 9,
+      "games": 24,
+      "score_a": 0.5417,
+      "seed": 20261623
+    },
+    {
+      "a": "champion",
+      "b": "tidal-load",
+      "w": 11,
+      "d": 2,
+      "l": 11,
+      "games": 24,
+      "score_a": 0.5,
+      "seed": 20261724
+    },
+    {
+      "a": "champion",
+      "b": "antigravity",
+      "w": 23,
+      "d": 0,
+      "l": 1,
+      "games": 24,
+      "score_a": 0.9583,
+      "seed": 20261825
+    },
+    {
+      "a": "champion",
+      "b": "equal-mass",
+      "w": 20,
+      "d": 0,
+      "l": 4,
+      "games": 24,
+      "score_a": 0.8333,
+      "seed": 20261926
+    },
+    {
+      "a": "champion",
+      "b": "vacuum",
+      "w": 23,
+      "d": 0,
+      "l": 1,
+      "games": 24,
+      "score_a": 0.9583,
+      "seed": 20262027
+    },
+    {
+      "a": "champion",
+      "b": "short-light",
+      "w": 11,
+      "d": 2,
+      "l": 11,
+      "games": 24,
+      "score_a": 0.5,
+      "seed": 20262128
+    },
+    {
+      "a": "equal-start",
+      "b": "gen-0",
+      "w": 18,
+      "d": 2,
+      "l": 4,
+      "games": 24,
+      "score_a": 0.7917,
+      "seed": 20262229
+    },
+    {
+      "a": "equal-start",
+      "b": "accretion",
+      "w": 16,
+      "d": 4,
+      "l": 4,
+      "games": 24,
+      "score_a": 0.75,
+      "seed": 20262330
+    },
+    {
+      "a": "equal-start",
+      "b": "strong-roche",
+      "w": 10,
+      "d": 3,
+      "l": 11,
+      "games": 24,
+      "score_a": 0.4792,
+      "seed": 20262431
+    },
+    {
+      "a": "equal-start",
+      "b": "tidal-load",
+      "w": 13,
+      "d": 2,
+      "l": 9,
+      "games": 24,
+      "score_a": 0.5833,
+      "seed": 20262532
+    },
+    {
+      "a": "equal-start",
+      "b": "antigravity",
+      "w": 24,
+      "d": 0,
+      "l": 0,
+      "games": 24,
+      "score_a": 1.0,
+      "seed": 20262633
+    },
+    {
+      "a": "equal-start",
+      "b": "equal-mass",
+      "w": 19,
+      "d": 1,
+      "l": 4,
+      "games": 24,
+      "score_a": 0.8125,
+      "seed": 20262734
+    },
+    {
+      "a": "equal-start",
+      "b": "vacuum",
+      "w": 21,
+      "d": 0,
+      "l": 3,
+      "games": 24,
+      "score_a": 0.875,
+      "seed": 20262835
+    },
+    {
+      "a": "equal-start",
+      "b": "short-light",
+      "w": 11,
+      "d": 5,
+      "l": 8,
+      "games": 24,
+      "score_a": 0.5625,
+      "seed": 20262936
+    },
+    {
+      "a": "gen-0",
+      "b": "accretion",
+      "w": 20,
+      "d": 0,
+      "l": 4,
+      "games": 24,
+      "score_a": 0.8333,
+      "seed": 20263037
+    },
+    {
+      "a": "gen-0",
+      "b": "strong-roche",
+      "w": 5,
+      "d": 1,
+      "l": 18,
+      "games": 24,
+      "score_a": 0.2292,
+      "seed": 20263138
+    },
+    {
+      "a": "gen-0",
+      "b": "tidal-load",
+      "w": 5,
+      "d": 2,
+      "l": 17,
+      "games": 24,
+      "score_a": 0.25,
+      "seed": 20263239
+    },
+    {
+      "a": "gen-0",
+      "b": "antigravity",
+      "w": 23,
+      "d": 1,
+      "l": 0,
+      "games": 24,
+      "score_a": 0.9792,
+      "seed": 20263340
+    },
+    {
+      "a": "gen-0",
+      "b": "equal-mass",
+      "w": 18,
+      "d": 1,
+      "l": 5,
+      "games": 24,
+      "score_a": 0.7708,
+      "seed": 20263441
+    },
+    {
+      "a": "gen-0",
+      "b": "vacuum",
+      "w": 14,
+      "d": 3,
+      "l": 7,
+      "games": 24,
+      "score_a": 0.6458,
+      "seed": 20263542
+    },
+    {
+      "a": "gen-0",
+      "b": "short-light",
+      "w": 5,
+      "d": 1,
+      "l": 18,
+      "games": 24,
+      "score_a": 0.2292,
+      "seed": 20263643
+    },
+    {
+      "a": "accretion",
+      "b": "strong-roche",
+      "w": 1,
+      "d": 0,
+      "l": 23,
+      "games": 24,
+      "score_a": 0.0417,
+      "seed": 20263744
+    },
+    {
+      "a": "accretion",
+      "b": "tidal-load",
+      "w": 0,
+      "d": 2,
+      "l": 22,
+      "games": 24,
+      "score_a": 0.0417,
+      "seed": 20263845
+    },
+    {
+      "a": "accretion",
+      "b": "antigravity",
+      "w": 21,
+      "d": 2,
+      "l": 1,
+      "games": 24,
+      "score_a": 0.9167,
+      "seed": 20263946
+    },
+    {
+      "a": "accretion",
+      "b": "equal-mass",
+      "w": 10,
+      "d": 2,
+      "l": 12,
+      "games": 24,
+      "score_a": 0.4583,
+      "seed": 20264047
+    },
+    {
+      "a": "accretion",
+      "b": "vacuum",
+      "w": 13,
+      "d": 1,
+      "l": 10,
+      "games": 24,
+      "score_a": 0.5625,
+      "seed": 20264148
+    },
+    {
+      "a": "accretion",
+      "b": "short-light",
+      "w": 4,
+      "d": 0,
+      "l": 20,
+      "games": 24,
+      "score_a": 0.1667,
+      "seed": 20264249
+    },
+    {
+      "a": "strong-roche",
+      "b": "tidal-load",
+      "w": 12,
+      "d": 3,
+      "l": 9,
+      "games": 24,
+      "score_a": 0.5625,
+      "seed": 20264350
+    },
+    {
+      "a": "strong-roche",
+      "b": "antigravity",
+      "w": 24,
+      "d": 0,
+      "l": 0,
+      "games": 24,
+      "score_a": 1.0,
+      "seed": 20264451
+    },
+    {
+      "a": "strong-roche",
+      "b": "equal-mass",
+      "w": 16,
+      "d": 0,
+      "l": 8,
+      "games": 24,
+      "score_a": 0.6667,
+      "seed": 20264552
+    },
+    {
+      "a": "strong-roche",
+      "b": "vacuum",
+      "w": 22,
+      "d": 1,
+      "l": 1,
+      "games": 24,
+      "score_a": 0.9375,
+      "seed": 20264653
+    },
+    {
+      "a": "strong-roche",
+      "b": "short-light",
+      "w": 8,
+      "d": 5,
+      "l": 11,
+      "games": 24,
+      "score_a": 0.4375,
+      "seed": 20264754
+    },
+    {
+      "a": "tidal-load",
+      "b": "antigravity",
+      "w": 24,
+      "d": 0,
+      "l": 0,
+      "games": 24,
+      "score_a": 1.0,
+      "seed": 20264855
+    },
+    {
+      "a": "tidal-load",
+      "b": "equal-mass",
+      "w": 22,
+      "d": 1,
+      "l": 1,
+      "games": 24,
+      "score_a": 0.9375,
+      "seed": 20264956
+    },
+    {
+      "a": "tidal-load",
+      "b": "vacuum",
+      "w": 19,
+      "d": 2,
+      "l": 3,
+      "games": 24,
+      "score_a": 0.8333,
+      "seed": 20265057
+    },
+    {
+      "a": "tidal-load",
+      "b": "short-light",
+      "w": 11,
+      "d": 2,
+      "l": 11,
+      "games": 24,
+      "score_a": 0.5,
+      "seed": 20265158
+    },
+    {
+      "a": "antigravity",
+      "b": "equal-mass",
+      "w": 3,
+      "d": 2,
+      "l": 19,
+      "games": 24,
+      "score_a": 0.1667,
+      "seed": 20265259
+    },
+    {
+      "a": "antigravity",
+      "b": "vacuum",
+      "w": 3,
+      "d": 0,
+      "l": 21,
+      "games": 24,
+      "score_a": 0.125,
+      "seed": 20265360
+    },
+    {
+      "a": "antigravity",
+      "b": "short-light",
+      "w": 0,
+      "d": 0,
+      "l": 24,
+      "games": 24,
+      "score_a": 0.0,
+      "seed": 20265461
+    },
+    {
+      "a": "equal-mass",
+      "b": "vacuum",
+      "w": 7,
+      "d": 2,
+      "l": 15,
+      "games": 24,
+      "score_a": 0.3333,
+      "seed": 20265562
+    },
+    {
+      "a": "equal-mass",
+      "b": "short-light",
+      "w": 3,
+      "d": 1,
+      "l": 20,
+      "games": 24,
+      "score_a": 0.1458,
+      "seed": 20265663
+    },
+    {
+      "a": "vacuum",
+      "b": "short-light",
+      "w": 3,
+      "d": 0,
+      "l": 21,
+      "games": 24,
+      "score_a": 0.125,
+      "seed": 20265764
+    }
+  ]
+}

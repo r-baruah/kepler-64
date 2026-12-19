@@ -21,6 +21,15 @@ Propose a law of your own. It might be borrowed from real physics or invented fo
 
 **Solved when:** it passes the Ledger against the champion.
 
+### "What If?" laws & rabbit holes to try
+Concrete starting points that fit the physics-only rule (each needs a Ledger SPRT against Home):
+
+- **Translucent pieces (X-ray gravity):** Instead of stopping completely at the first blocker, let a fraction `τ` of a piece's pull pass through (optical depth through pieces). Does weak translucency discover pins, skewers, and batteries automatically?
+- **Chess960 (randomized starting space):** Every opening habit in Home (`1.e3`, queenside castling) was tested on the standard starting array. Does pure physics hold up — or outperform handcrafted piece-square engines by even more — when the initial geometry is randomized?
+- **Friendly repulsion (Pauli exclusion):** Give pieces of the same colour a weak short-range repulsion when they crowd onto the same squares or block each other's light cones. Does that stop early queen clutter and improve coordination?
+- **Piece friction / momentum:** Track a small kinetic term or inertia for pieces that moved recently (or sat still for many plies). Does momentum stop aimless shuffling in quiet endgames, or does it hurt tactics?
+- **The open king-safety mystery (see #1):** Both a Roche limit and linear tidal load lost in the Ledger, even though enemy pull on the king's body predicts checkmate well (AUC 0.93, F31). Why does king danger show up clearly in hindsight yet fail when added to the evaluator?
+
 ## 4. Explain a result (no code needed)
 - **Why does a fixed temperature beat a learned one?** Learning the training temperature lost to keeping it fixed at 4 (F32).
 - **Why do the self-found piece values land where they do?** From equal weights, two independent runs settled near knight 2.6, bishop 3.3, rook 4.4, queen 8.2 (pawn = 1). What in the field produces those ratios?
