@@ -12,13 +12,17 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import sys
 import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from behavior import resolve_kepler_train_bin  # noqa: E402
+
 REPO = Path(__file__).resolve().parents[2]
-TRAIN = REPO / "engine" / "target" / "release" / "kepler-train"
+TRAIN = resolve_kepler_train_bin(REPO)
 OPENINGS = REPO / "engine" / "data" / "openings" / "balanced-200.epd"
 DATA = REPO / "engine" / "data"
 OUT_JSON = REPO / "engine" / "results" / "multiverse-round-robin.json"

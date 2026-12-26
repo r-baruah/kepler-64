@@ -1,0 +1,1684 @@
+{
+  "kind": "attractor-audit",
+  "created": "2026-12-19",
+  "setup": {
+    "games_per_regime": 200,
+    "total_games": 2000,
+    "depth": 3,
+    "max_plies": 100,
+    "threads": 6,
+    "seed": 20261220,
+    "regime_a_openings": "startpos",
+    "regime_a_explore_plies": 6,
+    "regime_b_openings": "engine/data/openings/balanced-200.epd",
+    "regime_b_explore_plies": 0
+  },
+  "elapsed_s": 207.29,
+  "universes": [
+    {
+      "slug": "home",
+      "name": "Home (Gen 4)",
+      "gen_file": "engine/data/generations/gen-004.json",
+      "elapsed_a_s": 23.95,
+      "elapsed_b_s": 29.08,
+      "regime_a": {
+        "games": 200,
+        "unique_games": 163,
+        "duplicate_games": 37,
+        "reached": {
+          "6": 200,
+          "10": 200,
+          "16": 200,
+          "20": 200
+        },
+        "unique_pos_ply6": 154,
+        "unique_pos_ply10": 153,
+        "unique_pos_ply16": 151,
+        "unique_pos_ply20": 151,
+        "transpositions_ply10": 10,
+        "transpositions_ply20": 12,
+        "top_opening_6ply": [
+          {
+            "moves": "e2e3 e7e6 d1f3 g7g6 h2h4 d8f6",
+            "count": 8,
+            "pct": 4.0
+          },
+          {
+            "moves": "e2e3 e7e6 d1e2 b7b6 e2f3 b8c6",
+            "count": 7,
+            "pct": 3.5
+          },
+          {
+            "moves": "e2e3 e7e6 d1f3 d8e7 b2b3 e7f6",
+            "count": 4,
+            "pct": 2.0
+          }
+        ],
+        "top_pos_ply10": {
+          "count": 8,
+          "pct": 4.0
+        },
+        "top_pos_ply20": {
+          "count": 8,
+          "pct": 4.0
+        },
+        "full_mirror_ply10_pct": 2.5,
+        "full_mirror_ply20_pct": 0.5,
+        "pawn_mirror_ply10_pct": 6.5,
+        "pawn_mirror_ply20_pct": 0.5
+      },
+      "regime_b": {
+        "games": 200,
+        "reached_ply10": 200,
+        "reached_ply20": 200,
+        "jaccard_sim_p0": 0.5839,
+        "jaccard_sim_p10": 0.3334,
+        "jaccard_sim_p20": 0.2111,
+        "delta_sim_p10": -0.2505,
+        "delta_sim_p20": -0.3728,
+        "white_pieces": {
+          "ply_10": {
+            "Q": {
+              "total": 192,
+              "entropy_bits": 3.445,
+              "top3_pct": 47.9,
+              "top3": [
+                {
+                  "sq": "d1",
+                  "count": 32,
+                  "pct": 16.7
+                },
+                {
+                  "sq": "f3",
+                  "count": 32,
+                  "pct": 16.7
+                },
+                {
+                  "sq": "d2",
+                  "count": 28,
+                  "pct": 14.6
+                }
+              ]
+            },
+            "K": {
+              "total": 200,
+              "entropy_bits": 0.542,
+              "top3_pct": 96.0,
+              "top3": [
+                {
+                  "sq": "e1",
+                  "count": 186,
+                  "pct": 93.0
+                },
+                {
+                  "sq": "c1",
+                  "count": 4,
+                  "pct": 2.0
+                },
+                {
+                  "sq": "f1",
+                  "count": 2,
+                  "pct": 1.0
+                }
+              ]
+            },
+            "R": {
+              "total": 400,
+              "entropy_bits": 1.775,
+              "top3_pct": 91.0,
+              "top3": [
+                {
+                  "sq": "h1",
+                  "count": 180,
+                  "pct": 45.0
+                },
+                {
+                  "sq": "a1",
+                  "count": 170,
+                  "pct": 42.5
+                },
+                {
+                  "sq": "h3",
+                  "count": 14,
+                  "pct": 3.5
+                }
+              ]
+            },
+            "B": {
+              "total": 388,
+              "entropy_bits": 2.273,
+              "top3_pct": 84.5,
+              "top3": [
+                {
+                  "sq": "f1",
+                  "count": 164,
+                  "pct": 42.3
+                },
+                {
+                  "sq": "c1",
+                  "count": 132,
+                  "pct": 34.0
+                },
+                {
+                  "sq": "b2",
+                  "count": 32,
+                  "pct": 8.2
+                }
+              ]
+            },
+            "N": {
+              "total": 390,
+              "entropy_bits": 2.999,
+              "top3_pct": 69.2,
+              "top3": [
+                {
+                  "sq": "g1",
+                  "count": 118,
+                  "pct": 30.3
+                },
+                {
+                  "sq": "b1",
+                  "count": 104,
+                  "pct": 26.7
+                },
+                {
+                  "sq": "c3",
+                  "count": 48,
+                  "pct": 12.3
+                }
+              ]
+            },
+            "P": {
+              "total": 1532,
+              "entropy_bits": 4.464,
+              "top3_pct": 26.4,
+              "top3": [
+                {
+                  "sq": "f2",
+                  "count": 152,
+                  "pct": 9.9
+                },
+                {
+                  "sq": "c2",
+                  "count": 140,
+                  "pct": 9.1
+                },
+                {
+                  "sq": "a2",
+                  "count": 112,
+                  "pct": 7.3
+                }
+              ]
+            }
+          },
+          "ply_20": {
+            "Q": {
+              "total": 158,
+              "entropy_bits": 3.92,
+              "top3_pct": 41.8,
+              "top3": [
+                {
+                  "sq": "d2",
+                  "count": 26,
+                  "pct": 16.5
+                },
+                {
+                  "sq": "e2",
+                  "count": 22,
+                  "pct": 13.9
+                },
+                {
+                  "sq": "f3",
+                  "count": 18,
+                  "pct": 11.4
+                }
+              ]
+            },
+            "K": {
+              "total": 200,
+              "entropy_bits": 1.487,
+              "top3_pct": 87.0,
+              "top3": [
+                {
+                  "sq": "e1",
+                  "count": 150,
+                  "pct": 75.0
+                },
+                {
+                  "sq": "c1",
+                  "count": 12,
+                  "pct": 6.0
+                },
+                {
+                  "sq": "d1",
+                  "count": 12,
+                  "pct": 6.0
+                }
+              ]
+            },
+            "R": {
+              "total": 396,
+              "entropy_bits": 2.993,
+              "top3_pct": 68.7,
+              "top3": [
+                {
+                  "sq": "a1",
+                  "count": 126,
+                  "pct": 31.8
+                },
+                {
+                  "sq": "h1",
+                  "count": 112,
+                  "pct": 28.3
+                },
+                {
+                  "sq": "h3",
+                  "count": 34,
+                  "pct": 8.6
+                }
+              ]
+            },
+            "B": {
+              "total": 370,
+              "entropy_bits": 3.057,
+              "top3_pct": 69.7,
+              "top3": [
+                {
+                  "sq": "f1",
+                  "count": 124,
+                  "pct": 33.5
+                },
+                {
+                  "sq": "c1",
+                  "count": 86,
+                  "pct": 23.2
+                },
+                {
+                  "sq": "b2",
+                  "count": 48,
+                  "pct": 13.0
+                }
+              ]
+            },
+            "N": {
+              "total": 356,
+              "entropy_bits": 3.874,
+              "top3_pct": 47.8,
+              "top3": [
+                {
+                  "sq": "g1",
+                  "count": 74,
+                  "pct": 20.8
+                },
+                {
+                  "sq": "b1",
+                  "count": 50,
+                  "pct": 14.0
+                },
+                {
+                  "sq": "f3",
+                  "count": 46,
+                  "pct": 12.9
+                }
+              ]
+            },
+            "P": {
+              "total": 1454,
+              "entropy_bits": 4.597,
+              "top3_pct": 23.7,
+              "top3": [
+                {
+                  "sq": "f2",
+                  "count": 130,
+                  "pct": 8.9
+                },
+                {
+                  "sq": "c2",
+                  "count": 122,
+                  "pct": 8.4
+                },
+                {
+                  "sq": "a2",
+                  "count": 92,
+                  "pct": 6.3
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "slug": "material",
+      "name": "Material only",
+      "gen_file": "engine/data/ablations/gen001-material-only.json",
+      "elapsed_a_s": 14.95,
+      "elapsed_b_s": 14.88,
+      "regime_a": {
+        "games": 200,
+        "unique_games": 200,
+        "duplicate_games": 0,
+        "reached": {
+          "6": 200,
+          "10": 200,
+          "16": 200,
+          "20": 200
+        },
+        "unique_pos_ply6": 200,
+        "unique_pos_ply10": 200,
+        "unique_pos_ply16": 200,
+        "unique_pos_ply20": 200,
+        "transpositions_ply10": 0,
+        "transpositions_ply20": 0,
+        "top_opening_6ply": [
+          {
+            "moves": "g1f3 b7b6 f3g1 g8h6 h2h4 c8a6",
+            "count": 1,
+            "pct": 0.5
+          },
+          {
+            "moves": "g1f3 b7b5 h2h3 a7a5 d2d4 b8a6",
+            "count": 1,
+            "pct": 0.5
+          },
+          {
+            "moves": "h2h3 g8f6 h3h4 e7e5 g2g3 b8a6",
+            "count": 1,
+            "pct": 0.5
+          }
+        ],
+        "top_pos_ply10": {
+          "count": 1,
+          "pct": 0.5
+        },
+        "top_pos_ply20": {
+          "count": 1,
+          "pct": 0.5
+        },
+        "full_mirror_ply10_pct": 0.0,
+        "full_mirror_ply20_pct": 0.0,
+        "pawn_mirror_ply10_pct": 0.0,
+        "pawn_mirror_ply20_pct": 0.0
+      },
+      "regime_b": {
+        "games": 200,
+        "reached_ply10": 200,
+        "reached_ply20": 198,
+        "jaccard_sim_p0": 0.5839,
+        "jaccard_sim_p10": 0.4623,
+        "jaccard_sim_p20": 0.3408,
+        "delta_sim_p10": -0.1215,
+        "delta_sim_p20": -0.2431,
+        "white_pieces": {
+          "ply_10": {
+            "Q": {
+              "total": 198,
+              "entropy_bits": 0.941,
+              "top3_pct": 93.9,
+              "top3": [
+                {
+                  "sq": "d1",
+                  "count": 170,
+                  "pct": 85.9
+                },
+                {
+                  "sq": "b3",
+                  "count": 10,
+                  "pct": 5.1
+                },
+                {
+                  "sq": "h5",
+                  "count": 6,
+                  "pct": 3.0
+                }
+              ]
+            },
+            "K": {
+              "total": 200,
+              "entropy_bits": 0.463,
+              "top3_pct": 97.0,
+              "top3": [
+                {
+                  "sq": "e1",
+                  "count": 188,
+                  "pct": 94.0
+                },
+                {
+                  "sq": "e2",
+                  "count": 4,
+                  "pct": 2.0
+                },
+                {
+                  "sq": "d1",
+                  "count": 2,
+                  "pct": 1.0
+                }
+              ]
+            },
+            "R": {
+              "total": 400,
+              "entropy_bits": 1.204,
+              "top3_pct": 99.5,
+              "top3": [
+                {
+                  "sq": "h1",
+                  "count": 198,
+                  "pct": 49.5
+                },
+                {
+                  "sq": "a1",
+                  "count": 188,
+                  "pct": 47.0
+                },
+                {
+                  "sq": "a2",
+                  "count": 12,
+                  "pct": 3.0
+                }
+              ]
+            },
+            "B": {
+              "total": 392,
+              "entropy_bits": 1.547,
+              "top3_pct": 93.9,
+              "top3": [
+                {
+                  "sq": "f1",
+                  "count": 182,
+                  "pct": 46.4
+                },
+                {
+                  "sq": "c1",
+                  "count": 180,
+                  "pct": 45.9
+                },
+                {
+                  "sq": "b2",
+                  "count": 6,
+                  "pct": 1.5
+                }
+              ]
+            },
+            "N": {
+              "total": 394,
+              "entropy_bits": 2.208,
+              "top3_pct": 82.2,
+              "top3": [
+                {
+                  "sq": "b1",
+                  "count": 152,
+                  "pct": 38.6
+                },
+                {
+                  "sq": "g1",
+                  "count": 146,
+                  "pct": 37.1
+                },
+                {
+                  "sq": "f3",
+                  "count": 26,
+                  "pct": 6.6
+                }
+              ]
+            },
+            "P": {
+              "total": 1424,
+              "entropy_bits": 4.234,
+              "top3_pct": 27.1,
+              "top3": [
+                {
+                  "sq": "a3",
+                  "count": 142,
+                  "pct": 10.0
+                },
+                {
+                  "sq": "b3",
+                  "count": 124,
+                  "pct": 8.7
+                },
+                {
+                  "sq": "h2",
+                  "count": 120,
+                  "pct": 8.4
+                }
+              ]
+            }
+          },
+          "ply_20": {
+            "Q": {
+              "total": 190,
+              "entropy_bits": 1.642,
+              "top3_pct": 83.2,
+              "top3": [
+                {
+                  "sq": "d1",
+                  "count": 146,
+                  "pct": 76.8
+                },
+                {
+                  "sq": "c2",
+                  "count": 6,
+                  "pct": 3.2
+                },
+                {
+                  "sq": "d2",
+                  "count": 6,
+                  "pct": 3.2
+                }
+              ]
+            },
+            "K": {
+              "total": 198,
+              "entropy_bits": 0.579,
+              "top3_pct": 97.0,
+              "top3": [
+                {
+                  "sq": "e1",
+                  "count": 182,
+                  "pct": 91.9
+                },
+                {
+                  "sq": "d1",
+                  "count": 6,
+                  "pct": 3.0
+                },
+                {
+                  "sq": "f2",
+                  "count": 4,
+                  "pct": 2.0
+                }
+              ]
+            },
+            "R": {
+              "total": 386,
+              "entropy_bits": 1.495,
+              "top3_pct": 95.3,
+              "top3": [
+                {
+                  "sq": "h1",
+                  "count": 190,
+                  "pct": 49.2
+                },
+                {
+                  "sq": "a1",
+                  "count": 166,
+                  "pct": 43.0
+                },
+                {
+                  "sq": "a2",
+                  "count": 12,
+                  "pct": 3.1
+                }
+              ]
+            },
+            "B": {
+              "total": 382,
+              "entropy_bits": 2.078,
+              "top3_pct": 88.0,
+              "top3": [
+                {
+                  "sq": "f1",
+                  "count": 164,
+                  "pct": 42.9
+                },
+                {
+                  "sq": "c1",
+                  "count": 156,
+                  "pct": 40.8
+                },
+                {
+                  "sq": "b2",
+                  "count": 16,
+                  "pct": 4.2
+                }
+              ]
+            },
+            "N": {
+              "total": 384,
+              "entropy_bits": 2.747,
+              "top3_pct": 71.9,
+              "top3": [
+                {
+                  "sq": "g1",
+                  "count": 126,
+                  "pct": 32.8
+                },
+                {
+                  "sq": "b1",
+                  "count": 108,
+                  "pct": 28.1
+                },
+                {
+                  "sq": "d2",
+                  "count": 42,
+                  "pct": 10.9
+                }
+              ]
+            },
+            "P": {
+              "total": 1156,
+              "entropy_bits": 4.366,
+              "top3_pct": 26.0,
+              "top3": [
+                {
+                  "sq": "h3",
+                  "count": 104,
+                  "pct": 9.0
+                },
+                {
+                  "sq": "f3",
+                  "count": 98,
+                  "pct": 8.5
+                },
+                {
+                  "sq": "g3",
+                  "count": 98,
+                  "pct": 8.5
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "slug": "equal-mass",
+      "name": "Equal Mass (4.43)",
+      "gen_file": "engine/data/ablations/gen004-equal-mass.json",
+      "elapsed_a_s": 32.0,
+      "elapsed_b_s": 30.34,
+      "regime_a": {
+        "games": 200,
+        "unique_games": 186,
+        "duplicate_games": 14,
+        "reached": {
+          "6": 200,
+          "10": 200,
+          "16": 200,
+          "20": 200
+        },
+        "unique_pos_ply6": 176,
+        "unique_pos_ply10": 167,
+        "unique_pos_ply16": 166,
+        "unique_pos_ply20": 166,
+        "transpositions_ply10": 19,
+        "transpositions_ply20": 20,
+        "top_opening_6ply": [
+          {
+            "moves": "e2e4 d7d5 e4d5 g8f6 b1c3 f6d5",
+            "count": 5,
+            "pct": 2.5
+          },
+          {
+            "moves": "e2e4 d7d5 e4d5 g8f6 d2d4 d8d5",
+            "count": 3,
+            "pct": 1.5
+          },
+          {
+            "moves": "e2e3 b7b6 d1f3 b8c6 f1b5 c8b7",
+            "count": 2,
+            "pct": 1.0
+          }
+        ],
+        "top_pos_ply10": {
+          "count": 5,
+          "pct": 2.5
+        },
+        "top_pos_ply20": {
+          "count": 5,
+          "pct": 2.5
+        },
+        "full_mirror_ply10_pct": 2.0,
+        "full_mirror_ply20_pct": 0.0,
+        "pawn_mirror_ply10_pct": 7.0,
+        "pawn_mirror_ply20_pct": 3.5
+      },
+      "regime_b": {
+        "games": 200,
+        "reached_ply10": 200,
+        "reached_ply20": 198,
+        "jaccard_sim_p0": 0.5839,
+        "jaccard_sim_p10": 0.3376,
+        "jaccard_sim_p20": 0.2108,
+        "delta_sim_p10": -0.2463,
+        "delta_sim_p20": -0.3731,
+        "white_pieces": {
+          "ply_10": {
+            "Q": {
+              "total": 180,
+              "entropy_bits": 2.543,
+              "top3_pct": 70.0,
+              "top3": [
+                {
+                  "sq": "d1",
+                  "count": 102,
+                  "pct": 56.7
+                },
+                {
+                  "sq": "d2",
+                  "count": 12,
+                  "pct": 6.7
+                },
+                {
+                  "sq": "f3",
+                  "count": 12,
+                  "pct": 6.7
+                }
+              ]
+            },
+            "K": {
+              "total": 200,
+              "entropy_bits": 0.242,
+              "top3_pct": 99.0,
+              "top3": [
+                {
+                  "sq": "e1",
+                  "count": 194,
+                  "pct": 97.0
+                },
+                {
+                  "sq": "d1",
+                  "count": 2,
+                  "pct": 1.0
+                },
+                {
+                  "sq": "g1",
+                  "count": 2,
+                  "pct": 1.0
+                }
+              ]
+            },
+            "R": {
+              "total": 400,
+              "entropy_bits": 1.604,
+              "top3_pct": 93.5,
+              "top3": [
+                {
+                  "sq": "a1",
+                  "count": 184,
+                  "pct": 46.0
+                },
+                {
+                  "sq": "h1",
+                  "count": 178,
+                  "pct": 44.5
+                },
+                {
+                  "sq": "h3",
+                  "count": 12,
+                  "pct": 3.0
+                }
+              ]
+            },
+            "B": {
+              "total": 386,
+              "entropy_bits": 2.406,
+              "top3_pct": 81.9,
+              "top3": [
+                {
+                  "sq": "f1",
+                  "count": 152,
+                  "pct": 39.4
+                },
+                {
+                  "sq": "c1",
+                  "count": 142,
+                  "pct": 36.8
+                },
+                {
+                  "sq": "b2",
+                  "count": 22,
+                  "pct": 5.7
+                }
+              ]
+            },
+            "N": {
+              "total": 386,
+              "entropy_bits": 3.336,
+              "top3_pct": 58.5,
+              "top3": [
+                {
+                  "sq": "c3",
+                  "count": 88,
+                  "pct": 22.8
+                },
+                {
+                  "sq": "g1",
+                  "count": 84,
+                  "pct": 21.8
+                },
+                {
+                  "sq": "b1",
+                  "count": 54,
+                  "pct": 14.0
+                }
+              ]
+            },
+            "P": {
+              "total": 1546,
+              "entropy_bits": 4.459,
+              "top3_pct": 26.4,
+              "top3": [
+                {
+                  "sq": "f2",
+                  "count": 150,
+                  "pct": 9.7
+                },
+                {
+                  "sq": "c2",
+                  "count": 140,
+                  "pct": 9.1
+                },
+                {
+                  "sq": "h2",
+                  "count": 118,
+                  "pct": 7.6
+                }
+              ]
+            }
+          },
+          "ply_20": {
+            "Q": {
+              "total": 156,
+              "entropy_bits": 3.357,
+              "top3_pct": 53.8,
+              "top3": [
+                {
+                  "sq": "d1",
+                  "count": 56,
+                  "pct": 35.9
+                },
+                {
+                  "sq": "e2",
+                  "count": 14,
+                  "pct": 9.0
+                },
+                {
+                  "sq": "d3",
+                  "count": 14,
+                  "pct": 9.0
+                }
+              ]
+            },
+            "K": {
+              "total": 198,
+              "entropy_bits": 1.042,
+              "top3_pct": 94.9,
+              "top3": [
+                {
+                  "sq": "e1",
+                  "count": 162,
+                  "pct": 81.8
+                },
+                {
+                  "sq": "g1",
+                  "count": 16,
+                  "pct": 8.1
+                },
+                {
+                  "sq": "f2",
+                  "count": 10,
+                  "pct": 5.1
+                }
+              ]
+            },
+            "R": {
+              "total": 388,
+              "entropy_bits": 2.917,
+              "top3_pct": 71.1,
+              "top3": [
+                {
+                  "sq": "a1",
+                  "count": 128,
+                  "pct": 33.0
+                },
+                {
+                  "sq": "h1",
+                  "count": 114,
+                  "pct": 29.4
+                },
+                {
+                  "sq": "b1",
+                  "count": 34,
+                  "pct": 8.8
+                }
+              ]
+            },
+            "B": {
+              "total": 352,
+              "entropy_bits": 3.094,
+              "top3_pct": 65.9,
+              "top3": [
+                {
+                  "sq": "f1",
+                  "count": 98,
+                  "pct": 27.8
+                },
+                {
+                  "sq": "c1",
+                  "count": 96,
+                  "pct": 27.3
+                },
+                {
+                  "sq": "b2",
+                  "count": 38,
+                  "pct": 10.8
+                }
+              ]
+            },
+            "N": {
+              "total": 334,
+              "entropy_bits": 3.91,
+              "top3_pct": 42.5,
+              "top3": [
+                {
+                  "sq": "c3",
+                  "count": 62,
+                  "pct": 18.6
+                },
+                {
+                  "sq": "f3",
+                  "count": 44,
+                  "pct": 13.2
+                },
+                {
+                  "sq": "g1",
+                  "count": 36,
+                  "pct": 10.8
+                }
+              ]
+            },
+            "P": {
+              "total": 1448,
+              "entropy_bits": 4.6,
+              "top3_pct": 23.6,
+              "top3": [
+                {
+                  "sq": "c2",
+                  "count": 134,
+                  "pct": 9.3
+                },
+                {
+                  "sq": "f2",
+                  "count": 120,
+                  "pct": 8.3
+                },
+                {
+                  "sq": "a2",
+                  "count": 88,
+                  "pct": 6.1
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "slug": "hunger",
+      "name": "Hunger (accretion)",
+      "gen_file": "engine/data/ablations/gen004-accretion.json",
+      "elapsed_a_s": 25.34,
+      "elapsed_b_s": 19.9,
+      "regime_a": {
+        "games": 200,
+        "unique_games": 178,
+        "duplicate_games": 22,
+        "reached": {
+          "6": 200,
+          "10": 200,
+          "16": 200,
+          "20": 200
+        },
+        "unique_pos_ply6": 173,
+        "unique_pos_ply10": 164,
+        "unique_pos_ply16": 164,
+        "unique_pos_ply20": 164,
+        "transpositions_ply10": 10,
+        "transpositions_ply20": 10,
+        "top_opening_6ply": [
+          {
+            "moves": "e2e3 e7e6 d1f3 d8f6 b1c3 h7h5",
+            "count": 5,
+            "pct": 2.5
+          },
+          {
+            "moves": "e2e4 d7d5 b1c3 d5d4 c3a4 e7e6",
+            "count": 3,
+            "pct": 1.5
+          },
+          {
+            "moves": "d2d4 b7b6 e2e3 e7e6 d1f3 b8c6",
+            "count": 3,
+            "pct": 1.5
+          }
+        ],
+        "top_pos_ply10": {
+          "count": 5,
+          "pct": 2.5
+        },
+        "top_pos_ply20": {
+          "count": 5,
+          "pct": 2.5
+        },
+        "full_mirror_ply10_pct": 3.0,
+        "full_mirror_ply20_pct": 0.0,
+        "pawn_mirror_ply10_pct": 9.0,
+        "pawn_mirror_ply20_pct": 3.5
+      },
+      "regime_b": {
+        "games": 200,
+        "reached_ply10": 200,
+        "reached_ply20": 200,
+        "jaccard_sim_p0": 0.5839,
+        "jaccard_sim_p10": 0.3343,
+        "jaccard_sim_p20": 0.2171,
+        "delta_sim_p10": -0.2496,
+        "delta_sim_p20": -0.3667,
+        "white_pieces": {
+          "ply_10": {
+            "Q": {
+              "total": 200,
+              "entropy_bits": 3.671,
+              "top3_pct": 47.0,
+              "top3": [
+                {
+                  "sq": "f3",
+                  "count": 36,
+                  "pct": 18.0
+                },
+                {
+                  "sq": "d2",
+                  "count": 30,
+                  "pct": 15.0
+                },
+                {
+                  "sq": "d1",
+                  "count": 28,
+                  "pct": 14.0
+                }
+              ]
+            },
+            "K": {
+              "total": 200,
+              "entropy_bits": 0.642,
+              "top3_pct": 96.0,
+              "top3": [
+                {
+                  "sq": "e1",
+                  "count": 182,
+                  "pct": 91.0
+                },
+                {
+                  "sq": "d1",
+                  "count": 8,
+                  "pct": 4.0
+                },
+                {
+                  "sq": "f1",
+                  "count": 2,
+                  "pct": 1.0
+                }
+              ]
+            },
+            "R": {
+              "total": 400,
+              "entropy_bits": 1.684,
+              "top3_pct": 92.5,
+              "top3": [
+                {
+                  "sq": "a1",
+                  "count": 178,
+                  "pct": 44.5
+                },
+                {
+                  "sq": "h1",
+                  "count": 176,
+                  "pct": 44.0
+                },
+                {
+                  "sq": "h3",
+                  "count": 16,
+                  "pct": 4.0
+                }
+              ]
+            },
+            "B": {
+              "total": 396,
+              "entropy_bits": 2.357,
+              "top3_pct": 83.3,
+              "top3": [
+                {
+                  "sq": "f1",
+                  "count": 164,
+                  "pct": 41.4
+                },
+                {
+                  "sq": "c1",
+                  "count": 136,
+                  "pct": 34.3
+                },
+                {
+                  "sq": "b2",
+                  "count": 30,
+                  "pct": 7.6
+                }
+              ]
+            },
+            "N": {
+              "total": 398,
+              "entropy_bits": 2.88,
+              "top3_pct": 73.4,
+              "top3": [
+                {
+                  "sq": "g1",
+                  "count": 130,
+                  "pct": 32.7
+                },
+                {
+                  "sq": "b1",
+                  "count": 110,
+                  "pct": 27.6
+                },
+                {
+                  "sq": "c3",
+                  "count": 52,
+                  "pct": 13.1
+                }
+              ]
+            },
+            "P": {
+              "total": 1538,
+              "entropy_bits": 4.472,
+              "top3_pct": 25.5,
+              "top3": [
+                {
+                  "sq": "f2",
+                  "count": 152,
+                  "pct": 9.9
+                },
+                {
+                  "sq": "c2",
+                  "count": 136,
+                  "pct": 8.8
+                },
+                {
+                  "sq": "b2",
+                  "count": 104,
+                  "pct": 6.8
+                }
+              ]
+            }
+          },
+          "ply_20": {
+            "Q": {
+              "total": 178,
+              "entropy_bits": 4.114,
+              "top3_pct": 39.3,
+              "top3": [
+                {
+                  "sq": "d2",
+                  "count": 28,
+                  "pct": 15.7
+                },
+                {
+                  "sq": "f3",
+                  "count": 22,
+                  "pct": 12.4
+                },
+                {
+                  "sq": "e2",
+                  "count": 20,
+                  "pct": 11.2
+                }
+              ]
+            },
+            "K": {
+              "total": 200,
+              "entropy_bits": 1.519,
+              "top3_pct": 88.0,
+              "top3": [
+                {
+                  "sq": "e1",
+                  "count": 150,
+                  "pct": 75.0
+                },
+                {
+                  "sq": "d1",
+                  "count": 18,
+                  "pct": 9.0
+                },
+                {
+                  "sq": "g1",
+                  "count": 8,
+                  "pct": 4.0
+                }
+              ]
+            },
+            "R": {
+              "total": 396,
+              "entropy_bits": 2.811,
+              "top3_pct": 75.3,
+              "top3": [
+                {
+                  "sq": "a1",
+                  "count": 144,
+                  "pct": 36.4
+                },
+                {
+                  "sq": "h1",
+                  "count": 126,
+                  "pct": 31.8
+                },
+                {
+                  "sq": "h3",
+                  "count": 28,
+                  "pct": 7.1
+                }
+              ]
+            },
+            "B": {
+              "total": 380,
+              "entropy_bits": 3.067,
+              "top3_pct": 68.9,
+              "top3": [
+                {
+                  "sq": "f1",
+                  "count": 130,
+                  "pct": 34.2
+                },
+                {
+                  "sq": "c1",
+                  "count": 100,
+                  "pct": 26.3
+                },
+                {
+                  "sq": "b2",
+                  "count": 32,
+                  "pct": 8.4
+                }
+              ]
+            },
+            "N": {
+              "total": 386,
+              "entropy_bits": 3.586,
+              "top3_pct": 54.4,
+              "top3": [
+                {
+                  "sq": "g1",
+                  "count": 90,
+                  "pct": 23.3
+                },
+                {
+                  "sq": "b1",
+                  "count": 78,
+                  "pct": 20.2
+                },
+                {
+                  "sq": "f3",
+                  "count": 42,
+                  "pct": 10.9
+                }
+              ]
+            },
+            "P": {
+              "total": 1452,
+              "entropy_bits": 4.632,
+              "top3_pct": 23.0,
+              "top3": [
+                {
+                  "sq": "f2",
+                  "count": 126,
+                  "pct": 8.7
+                },
+                {
+                  "sq": "c2",
+                  "count": 120,
+                  "pct": 8.3
+                },
+                {
+                  "sq": "e3",
+                  "count": 88,
+                  "pct": 6.1
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "slug": "antigravity",
+      "name": "Anti-Gravity",
+      "gen_file": "engine/data/ablations/gen004-antigravity.json",
+      "elapsed_a_s": 8.05,
+      "elapsed_b_s": 7.71,
+      "regime_a": {
+        "games": 200,
+        "unique_games": 197,
+        "duplicate_games": 3,
+        "reached": {
+          "6": 200,
+          "10": 200,
+          "16": 200,
+          "20": 200
+        },
+        "unique_pos_ply6": 195,
+        "unique_pos_ply10": 188,
+        "unique_pos_ply16": 186,
+        "unique_pos_ply20": 186,
+        "transpositions_ply10": 8,
+        "transpositions_ply20": 10,
+        "top_opening_6ply": [
+          {
+            "moves": "f2f3 e7e6 a2a3 b8a6 b1c3 g8e7",
+            "count": 2,
+            "pct": 1.0
+          },
+          {
+            "moves": "e2e3 e7e5 b1a3 f8a3 b2a3 g8e7",
+            "count": 2,
+            "pct": 1.0
+          },
+          {
+            "moves": "e2e3 e7e5 f2f4 e5f4 g1e2 f4e3",
+            "count": 2,
+            "pct": 1.0
+          }
+        ],
+        "top_pos_ply10": {
+          "count": 3,
+          "pct": 1.5
+        },
+        "top_pos_ply20": {
+          "count": 3,
+          "pct": 1.5
+        },
+        "full_mirror_ply10_pct": 2.0,
+        "full_mirror_ply20_pct": 0.5,
+        "pawn_mirror_ply10_pct": 3.5,
+        "pawn_mirror_ply20_pct": 2.0
+      },
+      "regime_b": {
+        "games": 200,
+        "reached_ply10": 200,
+        "reached_ply20": 200,
+        "jaccard_sim_p0": 0.5839,
+        "jaccard_sim_p10": 0.3531,
+        "jaccard_sim_p20": 0.242,
+        "delta_sim_p10": -0.2307,
+        "delta_sim_p20": -0.3418,
+        "white_pieces": {
+          "ply_10": {
+            "Q": {
+              "total": 200,
+              "entropy_bits": 1.58,
+              "top3_pct": 89.0,
+              "top3": [
+                {
+                  "sq": "d1",
+                  "count": 144,
+                  "pct": 72.0
+                },
+                {
+                  "sq": "c1",
+                  "count": 26,
+                  "pct": 13.0
+                },
+                {
+                  "sq": "f1",
+                  "count": 8,
+                  "pct": 4.0
+                }
+              ]
+            },
+            "K": {
+              "total": 200,
+              "entropy_bits": 1.105,
+              "top3_pct": 94.0,
+              "top3": [
+                {
+                  "sq": "e1",
+                  "count": 160,
+                  "pct": 80.0
+                },
+                {
+                  "sq": "f2",
+                  "count": 18,
+                  "pct": 9.0
+                },
+                {
+                  "sq": "g1",
+                  "count": 10,
+                  "pct": 5.0
+                }
+              ]
+            },
+            "R": {
+              "total": 400,
+              "entropy_bits": 1.924,
+              "top3_pct": 88.5,
+              "top3": [
+                {
+                  "sq": "h1",
+                  "count": 174,
+                  "pct": 43.5
+                },
+                {
+                  "sq": "a1",
+                  "count": 170,
+                  "pct": 42.5
+                },
+                {
+                  "sq": "f1",
+                  "count": 10,
+                  "pct": 2.5
+                }
+              ]
+            },
+            "B": {
+              "total": 388,
+              "entropy_bits": 2.316,
+              "top3_pct": 81.4,
+              "top3": [
+                {
+                  "sq": "f1",
+                  "count": 152,
+                  "pct": 39.2
+                },
+                {
+                  "sq": "c1",
+                  "count": 126,
+                  "pct": 32.5
+                },
+                {
+                  "sq": "b2",
+                  "count": 38,
+                  "pct": 9.8
+                }
+              ]
+            },
+            "N": {
+              "total": 386,
+              "entropy_bits": 3.337,
+              "top3_pct": 56.0,
+              "top3": [
+                {
+                  "sq": "g1",
+                  "count": 108,
+                  "pct": 28.0
+                },
+                {
+                  "sq": "b1",
+                  "count": 64,
+                  "pct": 16.6
+                },
+                {
+                  "sq": "c3",
+                  "count": 44,
+                  "pct": 11.4
+                }
+              ]
+            },
+            "P": {
+              "total": 1536,
+              "entropy_bits": 4.34,
+              "top3_pct": 27.2,
+              "top3": [
+                {
+                  "sq": "d2",
+                  "count": 146,
+                  "pct": 9.5
+                },
+                {
+                  "sq": "c2",
+                  "count": 140,
+                  "pct": 9.1
+                },
+                {
+                  "sq": "g2",
+                  "count": 132,
+                  "pct": 8.6
+                }
+              ]
+            }
+          },
+          "ply_20": {
+            "Q": {
+              "total": 198,
+              "entropy_bits": 2.176,
+              "top3_pct": 83.8,
+              "top3": [
+                {
+                  "sq": "d1",
+                  "count": 100,
+                  "pct": 50.5
+                },
+                {
+                  "sq": "c1",
+                  "count": 54,
+                  "pct": 27.3
+                },
+                {
+                  "sq": "f1",
+                  "count": 12,
+                  "pct": 6.1
+                }
+              ]
+            },
+            "K": {
+              "total": 200,
+              "entropy_bits": 2.14,
+              "top3_pct": 80.0,
+              "top3": [
+                {
+                  "sq": "e1",
+                  "count": 106,
+                  "pct": 53.0
+                },
+                {
+                  "sq": "d1",
+                  "count": 34,
+                  "pct": 17.0
+                },
+                {
+                  "sq": "f2",
+                  "count": 20,
+                  "pct": 10.0
+                }
+              ]
+            },
+            "R": {
+              "total": 400,
+              "entropy_bits": 2.935,
+              "top3_pct": 69.0,
+              "top3": [
+                {
+                  "sq": "h1",
+                  "count": 122,
+                  "pct": 30.5
+                },
+                {
+                  "sq": "a1",
+                  "count": 112,
+                  "pct": 28.0
+                },
+                {
+                  "sq": "b1",
+                  "count": 42,
+                  "pct": 10.5
+                }
+              ]
+            },
+            "B": {
+              "total": 384,
+              "entropy_bits": 2.825,
+              "top3_pct": 68.8,
+              "top3": [
+                {
+                  "sq": "f1",
+                  "count": 118,
+                  "pct": 30.7
+                },
+                {
+                  "sq": "c1",
+                  "count": 102,
+                  "pct": 26.6
+                },
+                {
+                  "sq": "b2",
+                  "count": 44,
+                  "pct": 11.5
+                }
+              ]
+            },
+            "N": {
+              "total": 380,
+              "entropy_bits": 3.881,
+              "top3_pct": 46.8,
+              "top3": [
+                {
+                  "sq": "g1",
+                  "count": 94,
+                  "pct": 24.7
+                },
+                {
+                  "sq": "e2",
+                  "count": 42,
+                  "pct": 11.1
+                },
+                {
+                  "sq": "b1",
+                  "count": 42,
+                  "pct": 11.1
+                }
+              ]
+            },
+            "P": {
+              "total": 1500,
+              "entropy_bits": 4.461,
+              "top3_pct": 25.5,
+              "top3": [
+                {
+                  "sq": "d2",
+                  "count": 138,
+                  "pct": 9.2
+                },
+                {
+                  "sq": "c2",
+                  "count": 132,
+                  "pct": 8.8
+                },
+                {
+                  "sq": "g2",
+                  "count": 112,
+                  "pct": 7.5
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "kind": "clock-c1-vs-c2",
+  "created": "2026-12-19",
+  "setup": {
+    "games": 100,
+    "pairs": 50,
+    "movetime_ms": 50,
+    "hash_mb": 16,
+    "workers": 4,
+    "max_plies": 200,
+    "resign_cp": 1200,
+    "resign_plies": 6,
+    "openings": "engine/data/openings/balanced-200.epd",
+    "deterministic": false
+  },
+  "result_c1_view": {
+    "w": 30,
+    "d": 30,
+    "l": 40,
+    "score_pct": 45.0,
+    "elo": -34.9,
+    "elo_lo95": -93.5,
+    "elo_hi95": 21.9
+  },
+  "speed_stats": {
+    "c1_mean_depth": 6.55,
+    "c2_mean_depth": 6.11,
+    "c1_mean_nps": 825007,
+    "c2_mean_nps": 696861,
+    "c1_moves": 6346,
+    "c2_moves": 6330,
+    "mean_plies": 126.8
+  },
+  "reasons": {
+    "ply_cap": 16,
+    "adjudicated": 70,
+    "stalemate_or_none": 3,
+    "threefold": 6,
+    "fifty_move": 1,
+    "insufficient_material": 4
+  },
+  "elapsed_s": 172.33
+}

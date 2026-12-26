@@ -1,0 +1,141 @@
+{
+  "kind": "phase-gap-audit",
+  "created": "2026-12-19",
+  "setup": {
+    "referee": "Stockfish 19",
+    "sf_depth": 10,
+    "sf_threads": 4,
+    "sf_hash_mb": 64,
+    "mate_clamp_cp": 1000,
+    "games_per_universe": 30,
+    "kepler_depth": 4,
+    "max_plies": 100,
+    "sample_max_ply": 80,
+    "sample_stride": 2,
+    "openings": "engine/data/openings/balanced-200.epd",
+    "seed": 20261221
+  },
+  "elapsed_s": 101.55,
+  "universes": [
+    {
+      "slug": "home",
+      "name": "Home (Gen 4)",
+      "gen_file": "engine/data/generations/gen-004.json",
+      "selfplay_s": 6.34,
+      "eval_s": 36.06,
+      "games": 30,
+      "overall": {
+        "n_plies": 1124,
+        "mean_cpl": 46.4,
+        "median_cpl": 1.0,
+        "exact_sf_match_pct": 42.4,
+        "good_move_pct": 61.7,
+        "blunder_pct": 5.2
+      },
+      "by_phase": {
+        "early": {
+          "n_plies": 240,
+          "mean_cpl": 46.1,
+          "median_cpl": 27.0,
+          "exact_sf_match_pct": 32.5,
+          "good_move_pct": 52.1,
+          "blunder_pct": 4.2
+        },
+        "middle": {
+          "n_plies": 450,
+          "mean_cpl": 53.2,
+          "median_cpl": 0.0,
+          "exact_sf_match_pct": 43.8,
+          "good_move_pct": 60.2,
+          "blunder_pct": 7.1
+        },
+        "late": {
+          "n_plies": 434,
+          "mean_cpl": 39.5,
+          "median_cpl": 0.0,
+          "exact_sf_match_pct": 46.5,
+          "good_move_pct": 68.4,
+          "blunder_pct": 3.9
+        }
+      },
+      "by_move_type": {
+        "tactical": {
+          "n_plies": 298,
+          "mean_cpl": 28.4,
+          "median_cpl": 0.0,
+          "exact_sf_match_pct": 66.8,
+          "good_move_pct": 76.5,
+          "blunder_pct": 3.4
+        },
+        "quiet": {
+          "n_plies": 826,
+          "mean_cpl": 52.9,
+          "median_cpl": 17.0,
+          "exact_sf_match_pct": 33.7,
+          "good_move_pct": 56.3,
+          "blunder_pct": 5.9
+        }
+      }
+    },
+    {
+      "slug": "material",
+      "name": "Material only",
+      "gen_file": "engine/data/ablations/gen001-material-only.json",
+      "selfplay_s": 6.86,
+      "eval_s": 51.18,
+      "games": 30,
+      "overall": {
+        "n_plies": 1140,
+        "mean_cpl": 81.7,
+        "median_cpl": 48.5,
+        "exact_sf_match_pct": 27.5,
+        "good_move_pct": 43.6,
+        "blunder_pct": 11.2
+      },
+      "by_phase": {
+        "early": {
+          "n_plies": 240,
+          "mean_cpl": 66.6,
+          "median_cpl": 49.0,
+          "exact_sf_match_pct": 20.4,
+          "good_move_pct": 36.7,
+          "blunder_pct": 4.2
+        },
+        "middle": {
+          "n_plies": 434,
+          "mean_cpl": 96.4,
+          "median_cpl": 63.0,
+          "exact_sf_match_pct": 26.7,
+          "good_move_pct": 40.1,
+          "blunder_pct": 16.4
+        },
+        "late": {
+          "n_plies": 466,
+          "mean_cpl": 75.9,
+          "median_cpl": 29.5,
+          "exact_sf_match_pct": 31.8,
+          "good_move_pct": 50.4,
+          "blunder_pct": 10.1
+        }
+      },
+      "by_move_type": {
+        "tactical": {
+          "n_plies": 266,
+          "mean_cpl": 56.7,
+          "median_cpl": 0.0,
+          "exact_sf_match_pct": 54.5,
+          "good_move_pct": 63.5,
+          "blunder_pct": 8.6
+        },
+        "quiet": {
+          "n_plies": 874,
+          "mean_cpl": 89.3,
+          "median_cpl": 62.0,
+          "exact_sf_match_pct": 19.2,
+          "good_move_pct": 37.5,
+          "blunder_pct": 12.0
+        }
+      }
+    }
+  ]
+}

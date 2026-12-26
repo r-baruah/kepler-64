@@ -4,15 +4,15 @@
 Runs Home (`engine/data/generations/gen-004.json`) at 400,000 nodes per move
 (the browser Default level) on 5 textbook endgames where almost all the mass
 is gone from the board:
-  1. King & Queen vs. King (basic mating force)
-  2. King & Rook vs. King (box-in mate)
+  1. King & Rook vs. King (box-in mate)
+  2. Bishop & Knight vs. King (corner mate)
   3. Outside Passed Pawn (rule of the square — race to promote)
   4. King & Pawn Opposition (key squares — escorting the king ahead of the pawn)
-  5. Lucena Position (rook + pawn vs. rook — building the bridge)
+  5. Lucena Position (rook + pawn vs. rook — bridge / liquidation)
 
-Plays each endgame to completion (up to 120 plies) with Home playing both sides
-at 400,000 nodes per move, logging the honest result (checkmate, promoted, draw,
-or stalled), move count, opening moves, and Kepler's evaluation.
+Plays each endgame to completion (up to 100 plies / 50 moves) with Home playing
+both sides at 400,000 nodes per move, logging the result, move count, opening
+moves, and evaluation.
 
 Writes:
   - engine/results/endgame-check.json
@@ -23,12 +23,17 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+import sys
 import time
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from behavior import FenState, is_in_check, resolve_kepler_bin  # noqa: E402
+
 REPO = Path(__file__).resolve().parents[2]
-KEPLER_UCI = REPO / "engine" / "target" / "release" / "kepler"
+KEPLER_UCI = resolve_kepler_bin(REPO)
 HOME_GEN = REPO / "engine" / "data" / "generations" / "gen-004.json"
 OUT_JSON = REPO / "engine" / "results" / "endgame-check.json"
 OUT_MD = REPO / "engine" / "results" / "endgame-check.md"
@@ -99,7 +104,6 @@ class UciEngine:
         self._read_until("uciok")
         self._send(f"setoption name Generation value {gen_path}")
         self._send("setoption name Hash value 32")
-        self._send("setoption name UCI_ShowBreakdown value true")
         self._send("isready")
         self._read_until("readyok")
 
@@ -134,17 +138,7 @@ class UciEngine:
         score_cp = None
         mate = None
         depth = 0
-        breakdown_pieces = None
         for l in lines:
-            if l.startswith("info string breakdown "):
-                # Format: info string breakdown score=... mat=... (or json)
-                if "{" in l:
-                    bd = json.loads(l[len("info string breakdown "):])
-                    breakdown_pieces = len(bd.get("pieces", []))
-                else:
-                    mmat = re.search(r"mat=([+-]?\d+\.\d+)", l)
-                    if mmat:
-                        breakdown_pieces = float(mmat.group(1))
             if " depth " in l and " score " in l:
                 md = re.search(r"depth (\d+)", l)
                 if md:
@@ -157,7 +151,12 @@ class UciEngine:
                 elif mc:
                     score_cp = int(mc.group(1))
                     mate = None
-        return {"best": best, "score_ku": None if score_cp is None else round(score_cp / 100.0, 2), "mate": mate, "depth": depth, "breakdown": breakdown_pieces}
+        return {
+            "best": best,
+            "score_ku": None if score_cp is None else round(score_cp / 100.0, 2),
+            "mate": mate,
+            "depth": depth,
+        }
 
     def close(self) -> None:
         try:
@@ -175,10 +174,9 @@ def play_endgame(eng: UciEngine, case: dict) -> dict:
     outcome = "unfinished"
     reason = "ply_cap"
 
-    # Use python-chess? Not guaranteed installed; detect game end via bestmove (none) + simple repetition check
-    # Actually let's check bestmove == "(none)" or "0000" and also track mate score from search!
-    last_mate_by_mover = None
-    recent_moves: list[str] = []
+    state = FenState.from_fen(case["fen"])
+    seen: Counter[tuple[str, str, str, str]] = Counter()
+    seen[state.rep_key()] = 1
 
     for ply in range(MAX_PLIES):
         info = eng.go(case["fen"], moves, NODES)
@@ -188,39 +186,37 @@ def play_endgame(eng: UciEngine, case: dict) -> dict:
                 raise RuntimeError(f"FEN likely rejected by UCI (got startpos move {info['best']}): {case['fen']}")
         best = info["best"]
         if best in ("(none)", "0000", "none"):
-            # No legal moves for side to move -> either checkmate or stalemate.
-            # If the previous mover announced mate in 1, it's checkmate; otherwise check if previous side had mate.
-            if last_mate_by_mover == 1:
-                winner = "white" if ply % 2 == 1 else "black"
+            if is_in_check(state.board, state.side):
+                winner = "white" if state.side == "b" else "black"
                 outcome = "1-0" if winner == "white" else "0-1"
                 reason = "checkmate"
             else:
                 outcome = "1/2-1/2"
-                reason = "stalemate_or_draw"
+                reason = "stalemate"
             break
         moves.append(best)
+        state.push_uci(best)
         if len(best) == 5 and promoted_ply is None:
             promoted_ply = ply + 1
-        last_mate_by_mover = info["mate"]
 
-        # Simple 3-fold loop detector on 4-ply oscillation (e.g. a->b, c->d, b->a, d->c repeated)
-        recent_moves.append(best)
-        if len(moves) >= 12 and moves[-4:] == moves[-8:-4] == moves[-12:-8]:
+        rep_k = state.rep_key()
+        seen[rep_k] += 1
+        if seen[rep_k] >= 3:
             outcome = "1/2-1/2"
             reason = "repetition"
             break
 
-    # Check if final position is terminal right after loop if we hit MAX_PLIES
+    # Check if the position at MAX_PLIES is already terminal.
     if outcome == "unfinished":
         probe = eng.go(case["fen"], moves, 5000)
         if probe["best"] in ("(none)", "0000", "none"):
-            if last_mate_by_mover == 1:
-                winner = "white" if len(moves) % 2 == 1 else "black"
+            if is_in_check(state.board, state.side):
+                winner = "white" if state.side == "b" else "black"
                 outcome = "1-0" if winner == "white" else "0-1"
                 reason = "checkmate"
             else:
                 outcome = "1/2-1/2"
-                reason = "stalemate_or_draw"
+                reason = "stalemate"
 
     passed = outcome == "1-0"
     return {

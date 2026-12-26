@@ -17,10 +17,14 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from behavior import resolve_kepler_bin  # noqa: E402
+
 REPO = Path(__file__).resolve().parents[2]
-KEPLER_UCI = REPO / "engine" / "target" / "release" / "kepler"
+KEPLER_UCI = resolve_kepler_bin(REPO)
 REPLAYS = REPO / "engine" / "results" / "replays"
 OUT_JSON = REPO / "engine" / "results" / "broken-cases.json"
 OUT_MD = REPO / "engine" / "results" / "broken-cases.md"
@@ -64,28 +68,15 @@ class UciClient:
         lines = self._read_until("bestmove")
         best = lines[-1].split()[1]
         breakdown = {}
-        score_cp = 0
+        score_ku = 0.0
         pv: list[str] = []
         for l in lines:
             if l.startswith("info string breakdown "):
                 breakdown = json.loads(l[len("info string breakdown "):])
-            if " score cp " in l and " pv " in l:
-                m = re.search(r"score cp ([+-]?\d+)", l)
-                if m:
-                    score_cp = int(m.group(1))
+            if " score " in l and " pv " in l:
+                score_ku = _parse_score_ku(l)
                 pv = l.split(" pv ", 1)[1].split()[:6]
-        return {"best": best, "score_ku": round(score_cp / 100.0, 2), "pv": pv, "breakdown": breakdown}
-
-    def eval_after_move(self, fen: str, move: str) -> dict:
-        self._send(f"position fen {fen} moves {move}")
-        self._send("go depth 1")
-        lines = self._read_until("bestmove")
-        breakdown = {}
-        for l in lines:
-            if l.startswith("info string breakdown"):
-                for k, v in re.findall(r"(\w+)=([+-]?\d+\.\d+)", l):
-                    breakdown[k] = float(v)
-        return breakdown
+        return {"best": best, "score_ku": round(score_ku, 2), "pv": pv, "breakdown": breakdown}
 
     def close(self) -> None:
         try:
@@ -93,6 +84,17 @@ class UciClient:
             self.proc.wait(timeout=2)
         except Exception:
             self.proc.kill()
+
+
+def _parse_score_ku(line: str, default: float = 0.0) -> float:
+    m_cp = re.search(r"score cp ([+-]?\d+)", line)
+    if m_cp:
+        return int(m_cp.group(1)) / 100.0
+    m_mate = re.search(r"score mate ([+-]?\d+)", line)
+    if m_mate:
+        m = int(m_mate.group(1))
+        return (300.0 - 0.01 * abs(m)) if m >= 0 else -(300.0 - 0.01 * abs(m))
+    return default
 
 
 def sample_positions() -> list[dict]:
@@ -171,21 +173,15 @@ def main() -> None:
                 other = clients[key].search_fen(fen, depth=4)
                 if other["best"] == h["best"]:
                     continue
-                # Ask Home how bad the other universe's chosen move actually is!
-                home_on_other = clients["home"].search_fen(fen, depth=4)
-                # Evaluate both moves in Home at depth 4 by checking position after each move
-                after_home = clients["home"].search_fen(fen, depth=1)  # placeholder
-                # Faster & cleaner: ask Home's depth-3 eval after playing other's move vs Home's move
                 side_to_move = fen.split()[1]
                 clients["home"]._send(f"position fen {fen} moves {other['best']}")
                 clients["home"]._send("go depth 3")
                 ol = clients["home"]._read_until("bestmove")
                 other_eval_by_home = 0.0
                 for l in ol:
-                    m = re.search(r"score cp ([+-]?\d+)", l)
-                    if m:
-                        # opponent POV after move -> negate for mover POV
-                        other_eval_by_home = -int(m.group(1)) / 100.0
+                    if " score " in l:
+                        # Opponent POV after move -> negate for mover POV.
+                        other_eval_by_home = -_parse_score_ku(l)
 
                 delta_ku = round(h["score_ku"] - other_eval_by_home, 2)
                 if delta_ku >= 0.4:

@@ -6,7 +6,7 @@ Queries the UCI binary (`engine/target/release/kepler`) across universes on:
      `UCI_ShowBreakdown` — zero search, pure physics ordering).
   2. Depth-4 and Depth-6 deterministic search choices from startpos and after
      1.e4, 1.d4, 1.c4, 1.Nf3 across Home, Material-Only, Anti-Gravity,
-     Equal Mass, Hunger, Roche, Vacuum, and Short-Sighted.
+     Equal Mass, Vacuum, Short-Sighted, and Roche.
 
 Writes engine/results/opening-probe.json and engine/results/opening-probe.md.
 """
@@ -15,10 +15,14 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from behavior import resolve_kepler_bin  # noqa: E402
+
 REPO = Path(__file__).resolve().parents[2]
-KEPLER_UCI = REPO / "engine" / "target" / "release" / "kepler"
+KEPLER_UCI = resolve_kepler_bin(REPO)
 OUT_JSON = REPO / "engine" / "results" / "opening-probe.json"
 OUT_MD = REPO / "engine" / "results" / "opening-probe.md"
 
@@ -79,12 +83,15 @@ class UciClient:
                 break
         return lines
 
-    def search(self, moves: list[str], depth: int) -> dict:
+    def search(self, moves: list[str], depth: int | None = None, nodes: int | None = None) -> dict:
         if moves:
             self._send("position startpos moves " + " ".join(moves))
         else:
             self._send("position startpos")
-        self._send(f"go depth {depth}")
+        if nodes is not None:
+            self._send(f"go nodes {nodes}")
+        else:
+            self._send(f"go depth {depth or 4}")
         lines = self._read_until("bestmove")
         best = lines[-1].split()[1]
         breakdown = {}
@@ -110,7 +117,7 @@ def main() -> None:
     home_client = UciClient(REPO / "engine/data/generations/gen-004.json")
     first_move_scores = []
     for mv in WHITE_FIRST_MOVES:
-        res = home_client.search([mv], depth=1)
+        res = home_client.search([mv], nodes=1)
         bd = res["breakdown"]
         first_move_scores.append({
             "move": mv,

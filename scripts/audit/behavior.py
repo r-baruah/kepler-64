@@ -18,13 +18,24 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import tempfile
 from collections import Counter
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-KEPLER_TRAIN = REPO / "engine" / "target" / "release" / "kepler-train"
+
+
+def resolve_kepler_bin(repo: Path = REPO) -> Path:
+    return Path(os.environ.get("KEPLER_BIN") or (repo / "engine" / "target" / "release" / "kepler"))
+
+
+def resolve_kepler_train_bin(repo: Path = REPO) -> Path:
+    return Path(os.environ.get("KEPLER_TRAIN_BIN") or (repo / "engine" / "target" / "release" / "kepler-train"))
+
+
+KEPLER_TRAIN = resolve_kepler_train_bin()
 STARTPOS_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -"
 CENTER_SQS = {(3, 3), (3, 4), (4, 3), (4, 4)}  # d4, e4, d5, e5 (rank, file)
 
@@ -90,6 +101,173 @@ def apply_uci(board: list[list[str | None]], uci: str) -> dict:
         board[tr][tf] = piece
 
     return {"piece": piece, "captured": captured, "castle": castle, "from": (fr, ff), "to": (tr, tf)}
+
+
+def board_key(board: list[list[str | None]]) -> str:
+    parts: list[str] = []
+    for r in range(7, -1, -1):
+        empty = 0
+        row_s: list[str] = []
+        for f in range(8):
+            p = board[r][f]
+            if p is None:
+                empty += 1
+            else:
+                if empty:
+                    row_s.append(str(empty))
+                    empty = 0
+                row_s.append(p)
+        if empty:
+            row_s.append(str(empty))
+        parts.append("".join(row_s))
+    return "/".join(parts)
+
+
+def is_in_check(board: list[list[str | None]], side: str) -> bool:
+    """Return True if `side` ('w' or 'b') king is currently under attack."""
+    king_ch = "K" if side == "w" else "k"
+    kr = kf = -1
+    for r in range(8):
+        for f in range(8):
+            if board[r][f] == king_ch:
+                kr, kf = r, f
+                break
+        if kr >= 0:
+            break
+    if kr < 0:
+        return False
+
+    is_enemy = (lambda ch: ch.islower()) if side == "w" else (lambda ch: ch.isupper())
+
+    # Enemy pawns
+    pawn_r = kr + 1 if side == "w" else kr - 1
+    enemy_pawn = "p" if side == "w" else "P"
+    if 0 <= pawn_r < 8:
+        for df in (-1, 1):
+            nf = kf + df
+            if 0 <= nf < 8 and board[pawn_r][nf] == enemy_pawn:
+                return True
+
+    # Enemy knights
+    enemy_knight = "n" if side == "w" else "N"
+    for dr, df in ((-2, -1), (-2, 1), (-1, -2), (-1, 2), (1, -2), (1, 2), (2, -1), (2, 1)):
+        nr, nf = kr + dr, kf + df
+        if 0 <= nr < 8 and 0 <= nf < 8 and board[nr][nf] == enemy_knight:
+            return True
+
+    # Enemy king
+    enemy_king = "k" if side == "w" else "K"
+    for dr in (-1, 0, 1):
+        for df in (-1, 0, 1):
+            if dr == 0 and df == 0:
+                continue
+            nr, nf = kr + dr, kf + df
+            if 0 <= nr < 8 and 0 <= nf < 8 and board[nr][nf] == enemy_king:
+                return True
+
+    # Orthogonal rays (rook / queen)
+    orth_attackers = ("r", "q") if side == "w" else ("R", "Q")
+    for dr, df in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        nr, nf = kr + dr, kf + df
+        while 0 <= nr < 8 and 0 <= nf < 8:
+            ch = board[nr][nf]
+            if ch is not None:
+                if is_enemy(ch) and ch in orth_attackers:
+                    return True
+                break
+            nr += dr
+            nf += df
+
+    # Diagonal rays (bishop / queen)
+    diag_attackers = ("b", "q") if side == "w" else ("B", "Q")
+    for dr, df in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+        nr, nf = kr + dr, kf + df
+        while 0 <= nr < 8 and 0 <= nf < 8:
+            ch = board[nr][nf]
+            if ch is not None:
+                if is_enemy(ch) and ch in diag_attackers:
+                    return True
+                break
+            nr += dr
+            nf += df
+
+    return False
+
+
+class FenState:
+    """Mutable board + FEN state (side, castling rights, ep, halfmove, fullmove)."""
+
+    def __init__(
+        self,
+        board: list[list[str | None]],
+        side: str = "w",
+        castling: str = "KQkq",
+        ep: str = "-",
+        halfmove: int = 0,
+        fullmove: int = 1,
+    ) -> None:
+        self.board = board
+        self.side = side
+        self.castling = castling or "-"
+        self.ep = ep or "-"
+        self.halfmove = halfmove
+        self.fullmove = fullmove
+
+    @classmethod
+    def from_fen(cls, fen: str) -> "FenState":
+        parts = fen.split()
+        board = parse_fen_board(fen)
+        side = parts[1] if len(parts) > 1 else "w"
+        castling = parts[2] if len(parts) > 2 else "-"
+        ep = parts[3] if len(parts) > 3 else "-"
+        halfmove = int(parts[4]) if len(parts) > 4 else 0
+        fullmove = int(parts[5]) if len(parts) > 5 else 1
+        return cls(board, side, castling, ep, halfmove, fullmove)
+
+    def push_uci(self, uci: str) -> dict:
+        info = apply_uci(self.board, uci)
+        piece = info["piece"]
+        fr, ff = info["from"]
+        tr, tf = info["to"]
+
+        rights = set() if self.castling == "-" else set(self.castling)
+        if piece == "K":
+            rights.discard("K")
+            rights.discard("Q")
+        elif piece == "k":
+            rights.discard("k")
+            rights.discard("q")
+        for sq in ((fr, ff), (tr, tf)):
+            if sq == (0, 0):
+                rights.discard("Q")
+            elif sq == (0, 7):
+                rights.discard("K")
+            elif sq == (7, 0):
+                rights.discard("q")
+            elif sq == (7, 7):
+                rights.discard("k")
+        self.castling = "".join(c for c in "KQkq" if c in rights) or "-"
+
+        if piece in ("P", "p") and abs(tr - fr) == 2:
+            self.ep = f"{chr(ord('a') + ff)}{(fr + tr) // 2 + 1}"
+        else:
+            self.ep = "-"
+
+        if info["captured"] is not None or piece in ("P", "p"):
+            self.halfmove = 0
+        else:
+            self.halfmove += 1
+
+        if self.side == "b":
+            self.fullmove += 1
+        self.side = "b" if self.side == "w" else "w"
+        return info
+
+    def to_fen(self) -> str:
+        return f"{board_key(self.board)} {self.side} {self.castling} {self.ep} {self.halfmove} {self.fullmove}"
+
+    def rep_key(self) -> tuple[str, str, str, str]:
+        return (board_key(self.board), self.side, self.castling, self.ep)
 
 
 def analyze_jsonl(path: Path) -> dict:
@@ -173,7 +351,6 @@ def analyze_jsonl(path: Path) -> dict:
             if ply_idx == 20:
                 center_p20_games += 1
                 center_occ_p20 += sum(1 for r, f in CENTER_SQS if board[r][f] is not None)
-                # Count how many of the 8 starting minor pieces left b1,g1,c1,f1,b8,g8,c8,f8
                 home_minors = [
                     (0, 1, "N"), (0, 6, "N"), (0, 2, "B"), (0, 5, "B"),
                     (7, 1, "n"), (7, 6, "n"), (7, 2, "b"), (7, 5, "b"),
