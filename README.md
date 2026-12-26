@@ -12,7 +12,7 @@ Richard Feynman once compared physics to watching a game of chess without knowin
 
 Kepler-64 runs that the other way round. It knows only the legal rules of chess and evaluates positions with a small physical world laid over the 64 squares. Pieces have mass. Their pull travels only along the lines they can legally move, stops at the first piece in the way, spreads thin over the squares it reaches, and never arrives if it needs more than two moves to get there.
 
-The experiment asks whether that physics, and nothing else, can tell a good position from a bad one well enough to play chess. So far the answer is yes: with the search held identical, the physics beats plain material counting by **+330 Elo over 4,000 games**. The evidence is [below](#does-it-work).
+The experiment asks whether that physics, and nothing else, can tell a good position from a bad one well enough to play chess. So far the answer is yes: with the search held identical, Gen 1's physics (`f_acc = 0.8`) beats plain material counting by **+330 Elo over 4,000 games**. The evidence is [below](#does-it-work).
 
 ## The idea
 
@@ -25,7 +25,7 @@ The experiment asks whether that physics, and nothing else, can tell a good posi
 | **Gauss's law** | A source's flux spreads over the sphere around it, so pull falls off as $1/r^2$ | A piece's pull spreads over the shell of squares it can reach in $h$ moves: divide by $n_h^\sigma$ ($\sigma = 1$ is exact flux conservation) |
 | **Speed of light** | Influence only arrives inside the light cone | Pull only arrives within $c$ moves, and stops at the first piece in its way |
 | **Potential energy** | A body in a field has energy $U = m\Phi$ | A piece's exposure is its mass times (enemy pull − friendly pull) |
-| **Roche limit** | A moon breaks up when tidal pull beats its own gravity | A king's 3×3 body "breaks" when enemy pull beats friendly support *(built, tested, and cut)* |
+| **Roche limit** | A moon breaks up when tidal pull beats its own gravity | A king's 3×3 body "breaks" when enemy pull beats friendly support *(tested and rejected in the Ledger; residual `beta = 2.75` in Gen 4 has no measurable effect: −6 [−16, +4] Elo vs `beta = 0`)* |
 
 To these the board adds one law of its own, **held space**: each square belongs to whichever side pulls on it harder. In practice:
 
@@ -50,7 +50,7 @@ flowchart LR
     E["Law Ledger<br/>(every law must win games)"] -. "gate" .-> C
 ```
 
-**Every law then has to pass a gate.** It plays thousands of games against a copy of the engine without it, and stays only if it makes the engine stronger. That gate is the [Law Ledger](#the-law-ledger), and so far it has cut three laws: the Roche limit, tidal load, and accretion (captured mass making a piece heavier). Self-play also tunes ten constants inside the laws (the masses, how fast pull fades, how thinly it spreads) so that nobody has to hand-pick them. That is the full extent of the learning.
+**Every law then has to pass a gate.** It plays thousands of games against a copy of the engine without it, and stays only if it makes the engine stronger. That gate is the [Law Ledger](#the-law-ledger), and so far it has rejected three laws: the Roche limit, tidal load, and accretion (captured mass making a piece heavier). Self-play also tunes the constants inside the laws (10 carry the measured effect in Home, while 3 residual Roche constants sit at no measurable effect and 2 are zero) so that nobody has to hand-pick them. That is the full extent of the learning.
 
 The four equations are 151 lines of Rust in [`laws/mod.rs`](engine/crates/kepler-core/src/laws/mod.rs). The move-distance geometry they read (how far each piece's pull reaches and where it is blocked) is in [`field.rs`](engine/crates/kepler-core/src/laws/field.rs).
 
@@ -78,7 +78,7 @@ Two control runs started the knight, bishop, rook and queen at the same mass, 4.
 | | Knight | Bishop | Rook | Queen |
 |---|---|---|---|---|
 | Start | 4.43 | 4.43 | 4.43 | 4.43 |
-| Run A | 2.65 | 3.30 | 4.44 | 8.23 |
+| Run A | 2.65 | 3.30 | 4.44 | 8.22 |
 | Run B | 2.63 | 3.28 | 4.43 | 8.23 |
 | As multiples of the knight | 1 | 1.25 | 1.68 | 3.11 (A), 3.12 (B) |
 | Traditional 3 / 3 / 5 / 9, same scale | 1 | 1 | 1.67 | 3 |
@@ -93,7 +93,7 @@ Nobody wrote in opening principles, castling rules, or king safety. To see what 
 - **It castles without a king-safety law.** Home castles **27.3%** of the time (vs. **0.5%** for material alone — 55× more often) and prefers queenside castling (`63` vs. `46`) because it puts the rook straight onto the central d-file.
 - **One unmistakably alien habit: early queen sorties.** **71.5%** of sides in Home move the queen in the first five moves (vs. **8.8%** for material alone). A heavy queen (`7.4 ku`) floods the board with pull, and nobody told Kepler not to bring it out early.
 - **Flip held space negative (`Anti-Gravity`), and chess turns pacifist.** It avoids the center (`0.89` pieces on `d4/d5/e4/e5` at move 10), hides its queen (**2.5%** early), opens `1.f3` / `1.h3`, and draws **57.5%** of its games (vs. **16.5%** for Home).
-- **Against famous human games.** Judged at depth 4 across four classic attacking games ([`grandmaster-audit.md`](engine/results/grandmaster-audit.md)), physics matched **9 of Paul Morphy's 17 moves (53%)** in the Opera Game — including `12.O-O-O`, the rook sacrifice `13.Rxd7`, `14.Rd1` (down 2.3 ku in mass, up +1.14 ku in held space), and `16.Qb8+`. On Anderssen's deeper king-hunt sacrifices in the Immortal and Evergreen games, it disagreed — right where Kepler's missing king-safety law shows up.
+- **Against famous human games.** Judged with **`gen-003` at depth 4** across four classic attacking games ([`grandmaster-audit.md`](engine/results/grandmaster-audit.md)), physics matched **9 of Paul Morphy's 17 moves (53%)** in the Opera Game — including `12.O-O-O`, the rook sacrifice `13.Rxd7`, `14.Rd1` (down 2.3 ku in mass, up +1.14 ku in held space), and `16.Qb8+`. On Anderssen's deeper king-hunt sacrifices in the Immortal and Evergreen games, it disagreed — right where Kepler's missing king-safety law shows up.
 
 ### The Gauss's law curve
 
@@ -128,7 +128,7 @@ All 10 playable universes played every other universe in a full deterministic ro
 
 ### The empty-board check
 
-To test the opposite extreme from the opening, we dropped Home into 5 classic endgames at browser strength (`400,000` nodes per move, playing both sides; [`endgame-check.md`](engine/results/endgame-check.md)). It converted **5 of 5** to checkmate — including **Bishop & Knight vs. King** (34 moves), **King & Pawn opposition** (finding the quiet tempo `1.e4!`), and the **Lucena position** (opening `1.Rg1+` and `2.Rg4` to build the 4th-rank bridge). On the **Outside Passed Pawn**, the white king wandered toward the center for five moves before promotion entered the search horizon — confirming that pure field gives a lone pawn no static rank bonus, even though search still converts it.
+To test the opposite extreme from the opening, we dropped Home into 5 classic endgames at browser strength (`400,000` nodes per move, against identical `400k`-node self-defense — not tablebase-optimal defense; [`endgame-check.md`](engine/results/endgame-check.md)). It converted **5 of 5** to checkmate — including **Bishop & Knight vs. King** (34 moves), **King & Pawn opposition** (finding the quiet tempo `1.e4!`), and the **Lucena position** (opening `1.Rg1+` and `2.Rg4`, then converting via `5.e8=Q Rxe8` into K+R vs. K). On the **Outside Passed Pawn**, the white king wandered toward the center for five moves before promotion entered the search horizon — confirming that pure field gives a lone pawn no static rank bonus, even though search still converts it.
 
 ### How the rejected laws break on a real board
 
@@ -149,7 +149,7 @@ Every law has to earn its place in the [Law Ledger](#the-law-ledger). Each one i
 
 ### Does it work?
 
-- **Same search, physics against material.** Against the *identical* search counting material alone, the physics scores **87%** (`3,313 W / 334 D / 353 L`, **+330 Elo** [+316, +345] at depth 4 over 4,000 games; [`ledger-gen001.md`](engine/results/ledger-gen001.md)).
+- **Same search, physics against material (Gen 1).** Against the *identical* search counting material alone, Gen 1 (`f_acc = 0.8`) scores **87%** (`3,313 W / 334 D / 353 L`, **+330 Elo** [+316, +345] at depth 4 over 4,000 games; [`ledger-gen001.md`](engine/results/ledger-gen001.md)).
 - **It holds at equal time.** Material-only skips the field, so it searches deeper in the same time. Untrained Gen 0 with the equations still scores **68.8%** at 100 ms per move (**+137 Elo** over 200 games; [`m1-gate.md`](engine/results/m1-gate.md)).
 - **Against a full-strength open-source engine (no handicapping).** Against **Rustic Alpha 3.0.0** (a full-strength CCRL-rated Rust engine using tapered piece-square tables), Home (Gen 4) scored **63.8%** (`114 W / 27 D / 59 L`, **+98 Elo** [+53, +146] over 200 games at 30 s + 0.3 s, zero forfeits; [`match-gen004-vs-rustic3.json`](engine/results/match-gen004-vs-rustic3.json)).
 - **Against Stockfish.** On the Stockfish 19 `UCI_LimitStrength` ladder (1,000 games at 30 s + 0.3 s), Home (Gen 4) scored **90.3%** vs. 1500, **62.3%** vs. 1900, **48.3%** vs. 2100, and **41.3%** vs. 2300 (`UCI_Elo` is Stockfish's own strength scale, separate from human ratings; [full ladder](#against-stockfish)).
@@ -213,7 +213,7 @@ That is the entire evaluation. The last two terms, a **Roche limit** (enemy pull
 
 ## Ten numbers
 
-Self-play does tune Kepler-64, so the learned part deserves an exact size. It is the constants inside the hand-written equations, and that is all. A neural-network chess engine stores tens of millions of weights. Kepler-64's spec defines **15 constants** in total ([`params.rs`](engine/crates/kepler-core/src/params.rs)). In the current champion (**Home**, Gen 4, [`gen-004.json`](engine/data/generations/gen-004.json)), **10 of them carry the measured effect**: nine decimals and one integer (`c = 2`), about **40 bytes** in total. Three more, the Roche limit's, are still switched on but make no measurable difference, and the last two are at zero. You could set the whole evaluation by hand with sliders.
+Self-play does tune Kepler-64, so the learned part deserves an exact size. It is the constants inside the hand-written equations, and that is all. A neural-network chess engine stores tens of millions of weights. Kepler-64's spec defines **15 constants** in total ([`params.rs`](engine/crates/kepler-core/src/params.rs)). In the current champion (**Home**, Gen 4, [`gen-004.json`](engine/data/generations/gen-004.json)), **13 constants are non-zero** in evaluation and **10 of them carry the measured effect**: nine decimals and one integer (`c = 2`), about **40 bytes** in total. Three more — the spec-1 Roche limit's (`beta = 2.75`, `k_roche = 3.34`, `rho = 1.56`) — remain non-zero from TDLeaf drift, yet make no measurable difference (`−6 [−16, +4]` Elo vs. `beta = 0`), and the last two (`f_acc`, `lambda_tide`) are at zero. You could set the whole evaluation by hand with sliders.
 
 | Constant | Value in Home | Role | Status |
 |---|---|---|---|

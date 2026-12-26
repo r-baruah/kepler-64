@@ -17,14 +17,14 @@ Rules:
 
 | id | question | answered by |
 |---|---|---|
-| Q1 | Does self-play rediscover roughly 3/3/5/9 piece values, starting from those values and from perturbed ones? | **F20: yes in one equal-mass run (order and ratios); replication pending** |
-| Q2 | Does the universe value a bishop above a knight? | learned `m_b` vs `m_n` |
-| Q3 | Does accretion survive (`f_acc` > 0), or is it rejected? | **answered by F17: rejected at Gen 1** |
-| Q4 | Which light speed wins: pull that travels 1, 2 or 3 moves? | **answered by F18: 1 or 2, not 3** |
-| Q5 | Which laws survive the Ledger, and which get cut? | **answered by F16–F19 (Gen 1 ledger)** |
-| Q6 | How strong is it against calibrated opponents? | Stockfish ladder (M4) |
-| Q7 | Where does it lose: pawn races, endgames, closed positions? | ladder game review, tactics suite |
-| Q8 | Is the gauge (king torn apart) a good predictor of the game result several moves later? | replay analysis of ladder games |
+| Q1 | Does self-play rediscover roughly 3/3/5/9 piece values, starting from those values and from perturbed ones? | **answered by F20 & F24: yes, reproduced across two independent equal-mass seeds (N 2.65/2.63, B 3.30/3.28, R 4.44/4.43, Q 8.22/8.23)** |
+| Q2 | Does the universe value a bishop above a knight? | **answered by F15, F20, F24, F36: yes, bishop settles ~15–25% above knight across seeds and generations** |
+| Q3 | Does accretion survive (`f_acc` > 0), or is it rejected? | **answered by F17 (rejected at Gen 1, −103 Elo) & F44 (30.1% in round-robin)** |
+| Q4 | Which light speed wins: pull that travels 1, 2 or 3 moves? | **answered by F18 (equal depth: c = 1 ties c = 2, c = 3 loses 14 Elo), F44 (Short Light ties Home 11–2–11), and F50 (equal time, 50 ms/move, 100 games: c = 1 searches +18% faster and +0.44 plies deeper yet scores 45.0%, −34.9 Elo [−93.5, +21.9] vs c = 2; wider clock match with re-tuned c = 1 still optional)** |
+| Q5 | Which laws survive the Ledger, and which get cut? | **answered by F16–F19 (Gen 1), F26–F27 (Gen 3), F35 (Gen 4), F42 (`sigma` sweep)** |
+| Q6 | How strong is it against calibrated opponents? | **answered by F21 (Gen 2), F29 (Gen 3), F43 (Gen 4 Stockfish ladder + 63.8% vs full-strength Rustic Alpha 3.0.0); browser node-budget ladder still open** |
+| Q7 | Where does it lose: pawn races, endgames, closed positions? | **partially answered by F28 (tactics), F40 (misses quiet king-hunt attacks), F45 (5/5 empty-board endgames, but 5-move passed-pawn wander before promotion enters search)** |
+| Q8 | Is the gauge (king torn apart) a good predictor of the game result several moves later? | **answered by F31 & F33: yes for prediction (AUC 0.93 overall, 0.90 at equal material), no for control (tidal load hurts by −248 Elo)** |
 
 ---
 
@@ -138,7 +138,7 @@ Rules:
 ### F18 · Pull needs only one or two moves of travel (2026-10-24) · confirmed
 - **What:** light speed c = 2 beats c = 3 by **14 Elo** [4, 24], and c = 1 ties c = 2 (+3 [−7, +13]). Influence that takes three moves to arrive adds noise rather than information.
 - **Evidence:** `ledger-gen001-c3.json`, `ledger-gen001-c1.json`.
-- **Note:** c = 1 is cheaper to compute, so at equal *time* it may be the better choice. Not tested yet.
+- **Note:** c = 1 is cheaper to compute, so at equal *time* it may be the better choice. Not tested yet. F44's depth-3 round-robin later showed the same pattern (`Short Light` tied `Home` 11–2–11 and finished 2nd at 70.4%); `Home` kept `c = 2` as its baseline, leaving equal-time `c = 1` vs `c = 2` open.
 
 ### F19 · Binding energy and the spec-1 Roche limit both hurt (2026-10-24) · confirmed
 - **What:**
@@ -151,7 +151,7 @@ Rules:
 ### F20 · Starting from equal masses, self-play recovered the human piece order (2026-10-24) · confirmed (two seeds, see F24)
 - **What:**
   - The knight, bishop, rook and queen all started at 4.43, so the army's total equals the human-valued army's (39), with the other laws at Gen 0.
-  - After 30 TDLeaf rounds (60,000 self-play games, depth 4, GitHub Actions) they settled at **N 2.65, B 3.30, R 4.44, Q 8.23**.
+  - After 30 TDLeaf rounds (60,000 self-play games, depth 4, GitHub Actions) they settled at **N 2.65, B 3.30, R 4.44, Q 8.22** (`8.2248`).
   - Ratios to the knight: **bishop 1.25, rook 1.68, queen 3.11**. The human convention is 1.00, 1.67 and 3.00.
   - The order queen > rook > bishop > knight emerged with no human values and no human games. The temperature cooled from 6.0 to 2.42, the same pattern as F13.
 - **Evidence:** `engine/results/control-equal-masses-a/` (round files and candidate), run `control-equal-masses-a` in `r-baruah/kepler-64-compute`.
@@ -192,7 +192,7 @@ Rules:
 ### F24 · A second universe with a different seed found the same piece values (2026-10-24) · confirmed
 - **What:**
   - `control-equal-masses-b` repeated F20 exactly (all four masses starting at 4.43, 30 rounds × 2,000 games, depth 4) with a different self-play seed. Its games differ from round 1 on.
-  - It settled at **N 2.63, B 3.28, R 4.43, Q 8.23**; seed a settled at N 2.65, B 3.30, R 4.44, Q 8.23.
+  - It settled at **N 2.63, B 3.28, R 4.43, Q 8.23**; seed a settled at N 2.65, B 3.30, R 4.44, Q 8.22.
   - Ratios to the knight: **bishop 1.25, rook 1.68, queen 3.12** (seed a: 1.25, 1.68, 3.11).
   - Both switched the Roche gain `beta` off (at its bound of 0) and drove binding `lambda_bind` close to zero, matching F14 and F19.
 - **Evidence:** `engine/results/control-equal-masses-b/` (round files and candidate), compared with `engine/results/control-equal-masses-a/`.
@@ -330,7 +330,7 @@ Written before any result existed; left unchanged below.
 - **What:** the `gen004-tide-a` candidate with tidal load switched off beat gen-003 by **+30 Elo [+20, +40]** over 4,000 games at depth 4 (SPRT H1). Accepted as `gen-004` (a spec-1 universe). With tidal load left on, the same candidate scored only +13 [+3, +23].
 - **Evidence:** `engine/results/gen004b-vs-gen003.json`, `engine/results/gen004tide-vs-gen003.json`, `engine/data/generations/gen-004.json`.
 - **What moved from gen-003:** queen 8.28 → 7.39, rook 4.83 → 4.24, bishop 3.53 → 3.12, knight 3.04 → 2.72 (every piece lighter relative to the pawn); the king's own pull `kappa` 1.88 → 2.63; `alpha` 0.46 → 0.54; the spec-1 Roche gain `beta` 1.49 → 2.75.
-- **Roche row at Gen 4:** switching the spec-1 Roche gauge off changes strength by **-6 [-16, +4]** (H0, `engine/results/ledger-gen004-roche0.json`). As at Gen 3 (F27): training keeps growing its weight, but it doesn't make the engine stronger. Growth of a weight under TDLeaf is not evidence a law helps.
+- **Roche row at Gen 4:** switching the spec-1 Roche gauge off changes strength by **-6 [-16, +4]** (H0, `engine/results/ledger-gen004-roche0.json`). Home (`gen-004`) carries `beta = 2.75` strictly as a residual drift from TDLeaf training, not because the Roche limit drives play — as at Gen 3 (F27), training grows the weight without improving strength. Growth of a weight under TDLeaf is not evidence a law helps.
 - **Caveat:** engine vs engine at fixed depth. No new ladder yet (closed in F43).
 
 ### F37 · Broken-universe load bounds and the equal-mass `m = 1` quiescence cliff (2026-12-18) · confirmed
@@ -377,6 +377,7 @@ Written before any result existed; left unchanged below.
   - **Hunger is the most crowded and violent:** Highest center occupation (`2.15` pieces), shortest games (`97.5` plies), and lowest draw rate (`11.0%`), as pieces fight over captures to grow heavier.
   - **Anti-Gravity turns pacifist:** `57.5%` draws, longest games (`140.3` plies), lowest center occupation (`0.89`), top first move `1.f3` (`57/200`), and kingside-only castling (`43` vs `5`, tucking the rook away instead of centralising it).
   - **Undertow White-first asymmetry (note from local depth-3 pilot):** In the 40-game depth-3 pilot, Undertow produced `33 W / 4 D / 3 L` with `100%` early queen and `40/40` `1.e3`, because the side moving first immediately loads enemy king-body pull. Worth checking White/Black score splits across all 9 depth-4 batches later.
+- **Note on opening-move differences vs. F38:** In deterministic F38, Short Light plays `1.e4`/`1.Nf3` and Anti-Gravity plays `1.h3`, whereas here their most frequent first moves are `1.e3` (`57/200`) and `1.f3` (`57/200`). That difference is expected: F39 randomises the first 6 plies within a `0.15 ku` window, sampling across near-tied opening moves.
 
 ### F40 · Grandmaster vs. Physics audit on four famous attacking games (2026-12-18) · confirmed
 - **What:** Exact move-agreement audit comparing Kepler-64 (`gen-003`, depth 4) against Paul Morphy (Opera Game 1858), Adolf Anderssen (Immortal 1851, Evergreen 1852), and Bobby Fischer (Game of the Century 1956), read from the committed Replay v3 files in `engine/results/replays/`.
@@ -386,6 +387,7 @@ Written before any result existed; left unchanged below.
   - **Opera Game (1858):** Matched **9/17 (53%)** of Morphy's moves, including **every move of the closing attack** from `11.Bxb5+` through `12.O-O-O`, `13.Rxd7` (exchange sacrifice), `14.Rd1` (down `−2.34 ku` in material, up `+1.14 ku` in held space, search `+1.46 ku`), `15.Bxd7+`, `16.Qb8+`, and `17.Rd8#`.
   - **Game of the Century (1956):** Matched **18/41 (44%)** of Fischer's moves, including the entire windmill sequence (`18...Bxc4+`, `19...Ne2+`, `20...Nxd4+`, `21...Ne2+`, `22...Nc3+`) while down `−3.75 ku` in mass.
   - **Immortal (35%) & Evergreen (38%):** Disagreed on Anderssen's quieter speculative sacrifices (`12.h4`, `14.Qf3`, `17.Nd5`) where compensation was pure king-hunt danger — consistent with Open Problem #1 (Kepler has no king-safety law).
+- **Generation note:** These four replays were recorded with `gen-003` (the committed replay files), whereas F38–F39 and F41–F45 ran on `gen-004`. Keep the generation explicit when citing Morphy or Fischer numbers.
 
 ### F41 · Concrete board positions where rejected and broken laws fail (2026-12-18) · confirmed
 - **What:** Automated scan of 78 real positions (from `v0_closed_blunders.epd` and the committed replays) at depth 4, ranking the largest move disagreements between Home (`gen-004`) and Material-only, Hunger, Roche, and Anti-Gravity.
@@ -420,6 +422,7 @@ Written before any result existed; left unchanged below.
   - **Evidence:** `engine/results/match-gen004-vs-rustic3.json`.
 - **What (Gen 4 Stockfish 19 ladder):** Home (`gen-004`) against Stockfish 19 `UCI_LimitStrength` at `1500, 1700, 1900, 2100, 2300`, 200 games per rung (**1,000 games total**), `30+0.3`, Hash 32 MB each (`r-baruah/kepler-64-compute`, run `50345515787`).
   - **Result:** 1500: **90.3%** (`179/3/18`) · 1700: **74.0%** (`148/0/52`) · 1900: **62.3%** (`123/3/74`) · 2100: **48.3%** (`95/3/102`, −12.2 [−60.5, +35.7]) · 2300: **41.3%** (`80/5/115`). Zero crashes or forfeits.
+  - **Comparison with Gen 3 (F29):** Although Gen 4 beats Gen 3 by `+30 Elo` at depth 4 (F36), on the 200-game Stockfish rungs it edges ahead at 1500 (`90.3%` vs `87.3%`) and 2300 (`41.3%` vs `40.0%`), matches at 1900 (`62.3%`), and sits slightly lower at 1700 (`74.0%` vs `78.5%`) and 2100 (`48.3%` vs `52.8%`). The 95% confidence intervals at 2100 overlap heavily (`[−60.5, +35.7]` vs `[−28, +67]`), reflecting normal 200-game variance and Stockfish `UCI_LimitStrength` noise rather than a regression.
   - **Evidence:** `engine/results/ladder-gen004.json`.
 - **Discarded diagnostic runs (logged for transparency):** Two earlier external-match candidates on CI were discarded before selecting Rustic Alpha 3.0.0: MinimalChess 0.4.1 exited immediately on UCI handshake on `ubuntu-latest` (missing `.NET` runtime), and Simbelmyne v1.0.0 forfeited 32 of 200 games by printing uppercase promotion strings (`c7c8Q`; on the 168 cleanly completed games Kepler scored 90W / 15D / 63L = 58.0%). Neither discarded run is used as evidence.
 - **Caveat:** Clock games are non-deterministic statistics with error bars (determinism rule D3). The website's fixed node-budget levels (`60k / 400k / 1.5M` nodes) still need their own node-budget ladder if we want to publish strength for the browser opponent specifically.
@@ -428,7 +431,7 @@ Written before any result existed; left unchanged below.
 - **What:** Full deterministic round-robin across all 10 website universes (45 pairings × 24 games = **1,080 games**, 216 games per universe, depth 3, `balanced-200.epd`, both colours per opening, base seed `20261219`).
 - **Evidence:** `engine/results/multiverse-round-robin.json`, `engine/results/multiverse-round-robin.md`, `scripts/audit/multiverse_round_robin.py`.
 - **Standings:** Home **73.1%** (`158.0/216`) · Short Light **70.4%** (`152.0`, tied Home 11–2–11) · Undertow **70.4%** (`152.0`) · Roche **70.1%** (`151.5`) · Genesis **69.7%** (`150.5`, beat First Light 18–2–4) · First Light **48.1%** (`104.0`) · Vacuum **31.7%** (`68.5`) · Equal Mass **31.5%** (`68.0`) · Hunger **30.1%** (`65.0`) · Anti-Gravity **4.9%** (`10.5`, 8W/5D/203L).
-- **Reading:** The league splits into three clear tiers: the Home-family trained universes (~70–73%), hand-set First Light (~48%), and the structurally broken/rejected universes (~30–32%), with Anti-Gravity in its own cellar (~5%).
+- **Reading:** The league splits into three clear tiers: the Home-family trained universes (~70–73%), hand-set First Light (~48%), and the structurally broken/rejected universes (~30–32%), with Anti-Gravity in its own cellar (~5%). Anti-Gravity's 8 wins came mostly from other broken worlds (`3` vs Equal Mass, `3` vs Vacuum, `1` vs Hunger) plus one depth-3 upset against Home (`1W/0D/23L`), alongside 5 draws (`2` Equal Mass, `2` Hunger, `1` First Light).
 
 ### F45 · Empty-Board Check: Home on 5 classic endgames (2026-12-19) · confirmed
 - **What:** Home (`gen-004`) tested at 400,000 nodes per move (the browser Default level) on 5 textbook empty-board endgames against identical 400k-node self-defense, up to 50 moves per game.
@@ -438,5 +441,66 @@ Written before any result existed; left unchanged below.
   - **Bishop & Knight vs. King:** mate in 34 (`1.Kf2`), herding the king into the bishop's corner with no endgame tablebase.
   - **Outside Passed Pawn:** mate in 22 (promoted on move 12 after the king wandered toward the center for 5 moves until promotion entered search).
   - **King & Pawn Opposition:** mate in 13, finding the quiet tempo `1.e4!` at depth 16.
-  - **Lucena Position:** mate in 20, opening `1.Rg1+ Kh7 2.Rg4!` (building the 4th-rank bridge) and promoting on move 5.
+  - **Lucena Position:** mate in 20, opening `1.Rg1+ Kh7 2.Rg4`, then converting via `5.e8=Q Rxe8 6.Kxe8` (queen-for-rook trade into K+R vs. K against 400k self-defense, not a 4th-rank bridge).
 - **Caveat:** Defended by Home at 400k nodes (not tablebase-optimal defense). The passed-pawn wander before promotion enters horizon confirms that pure field has no static pawn-rank incentive.
+
+### F46 · Game reproduction, transpositions, and piece "gravity wells" (2026-12-19) · confirmed
+- **What:** Two-regime statistical audit across five universes (`Home`, `Material only`, `Equal Mass`, `Hunger`, `Anti-Gravity`), `200` games per universe per regime (**2,000 games total**, depth 3, `max_plies = 100`, seed `20261220`).
+  - **Regime A (`startpos`, 6-ply exploration within `0.15 ku`):** measures exact game duplication, unique positions, transpositions (same board reached via distinct move prefixes), and vertical mirror symmetry.
+  - **Regime B (`balanced-200.epd`, `explore_plies = 0`, pure deterministic):** measures exact mean pairwise Jaccard board similarity at `+0 / +10 / +20` plies plus spatial Shannon entropy and top-3 square concentration per White piece type.
+- **Evidence:** `engine/results/attractor-audit.json`, `engine/results/attractor-audit.md`, `scripts/audit/attractor_audit.py`.
+- **Key numbers (Regime A — `startpos` with jitter):**
+  - **Home (Gen 4):** `163/200` unique games (**37 exact duplicates, 18.5%**); unique positions shrink to `154` at ply 6, `153` at ply 10 (`10` transpositions), `151` at ply 20 (`12` transpositions); one position recurs `8` times (`4.0%`). Top 6-ply sequence: `e2e3 e7e6 d1f3 g7g6 h2h4 d8f6` (`8/200`). Full vertical mirror `2.5%`, pawn mirror `6.5%` at ply 10.
+  - **Material only:** `200/200` unique games, `0` duplicates, `0` transpositions, `0.0%` mirror symmetry — every quiet move ties at `0.00 ku`, so the `0.15 ku` window samples uniformly across all legal moves.
+  - **Equal Mass (4.43):** `186/200` unique (`14` duplicates) and the **highest transposition funneling** (`19` at ply 10, `20` at ply 20). Top line: `e2e4 d7d5 e4d5 g8f6 b1c3 f6d5` (`5/200`).
+  - **Hunger:** `178/200` unique (`22` duplicates), `10` transpositions, highest pawn-mirror symmetry (`9.0%` at ply 10).
+  - **Anti-Gravity:** `197/200` unique (`3` duplicates), `8` transpositions at ply 10 (`10` at ply 20).
+- **Key numbers (Regime B — 200 distinct openings, deterministic):**
+  - **Jaccard similarity (`+0 → +10 → +20` plies from `0.5839`):** Home `0.5839 → 0.3334 → 0.2111` (`Δ = −0.3728`), Equal Mass `0.2108`, Hunger `0.2171`, Anti-Gravity `0.2420`, Material only `0.3408` (`Δ = −0.2431`). Home diverges *more* than Material only across distinct openings because Material only leaves pieces parked on their home squares.
+  - **White queen "gravity wells" at +20 plies:** Home puts `42%` of White queens on just `d2` (`16.5%`), `e2` (`13.9%`), and `f3` (`11.4%`; `f3` hits `16.7%` at `+10`), entropy `3.92` bits. Hunger shares the exact same three squares (`d2: 15.7%`, `f3: 12.4%`, `e2: 11.2%`; `f3: 18.0%` at `+10`). Anti-Gravity glues `84%` of queens to the back rank (`d1: 50.5%`, `c1: 27.3%`, `f1: 6.1%`), hiding on `c1` over a quarter of the time. Material only leaves `76.8%` on `d1`. Equal Mass keeps `56.7%` on `d1` at `+10` (`35.9%` at `+20`) and funnels knights to `c3` (`22.8%` at `+10`, `19%` at `+20`).
+- **Reading:** Your suspicion is confirmed *in a sharp, two-part way*. From `startpos` with small opening jitter, Kepler's smooth 10-constant field creates strong early bottlenecks (`18.5%` exact duplicate games in Home and `10–20` transpositions across the physics universes vs. `0` for Material only). From `200` distinct openings, positions do *not* collapse into one universal board—they stay more varied than Material only—but individual pieces are pulled into distinct geometric gravity wells (`f3/d2/e2` for Home/Hunger queens, `c1` for Anti-Gravity queens, `c3` for Equal Mass knights).
+- **Caveat:** Depth 3 self-play only. Because the evaluator is deterministic with only 10 constants, near-tied opening moves cluster sharply inside a narrow `0.15 ku` window; higher search depth or wider opening books (`balanced-200.epd`) diversify lines.
+
+### F47 · Phase-by-phase Stockfish gap: sharp tactics, improvising openings, quiet-move drift (2026-12-19) · confirmed
+- **What:** `30` balanced self-play games each for **Home (`gen-004`)** and **Material only** (`gen001-material-only.json`) from `balanced-200.epd` (Kepler depth 4, zero jitter, seed `20261221`), sampling every second ply up to ply 80 and scoring each move against **Stockfish 19** at depth 10 (mate scores clamped to `±1000 cp`).
+- **Evidence:** `engine/results/phase-gap-audit.json`, `engine/results/phase-gap-audit.md`, `scripts/audit/phase_gap_audit.py`.
+- **Overall:**
+  - **Home (`gen-004`, 1,124 plies):** mean CPL **`46.4`**, median CPL **`1.0`**, exact SF match **`42.4%`**, good (`≤30 cp`) **`61.7%`**, blunders (`≥200 cp`) **`5.2%`**.
+  - **Material only (1,140 plies):** mean CPL **`81.7`**, median CPL **`48.5`**, exact SF match **`27.5%`**, good **`43.6%`**, blunders **`11.2%`**.
+- **By game phase (Home):**
+  - **Early (plies 1–16):** `240` plies, mean `46.1`, **highest median CPL `27.0`**, **lowest exact match `32.5%`**, good `52.1%`, blunders `4.2%`.
+  - **Middle (plies 17–46):** `450` plies, **highest mean CPL `53.2`**, median `0.0`, exact match `43.8%`, good `60.2%`, **highest blunder rate `7.1%`** (still less than half Material only's `16.4%`).
+  - **Late (ply 47+ or ≤12 pieces):** `434` plies, mean `39.5`, median `0.0`, exact match `46.5%`, good `68.4%`, blunders `3.9%`.
+- **By move type (tactical vs. quiet):**
+  - **Tactical (captures/promotions):** Home matches Stockfish **`66.8%`** (`298` plies, mean `28.4`, median `0.0`, good `76.5%`, blunders `3.4%`); Material only `54.5%` (mean `56.7`, blunders `8.6%`).
+  - **Quiet moves:** Home exact match halves to **`33.7%`** (`826` plies, mean `52.9`, median `17.0`, good `56.3%`, blunders `5.9%`) — yet still slashes Material only's quiet-move median CPL from **`62.0` to `17.0 cp`** and nearly doubles exact SF matches (`33.7%` vs. `19.2%`).
+- **Reading:** Quantifies the "pre-computer / hobbyist human" impression directly. Without opening theory, Home shows its widest everyday gap in the **early phase** (median `27 cp`, `32.5%` match) and concentrates its worst occasional misses in the **quiet moves** and **middlegame** (`7.1%` blunders, `53.2 cp` mean). On concrete **tactical** choices it agrees with Stockfish two-thirds of the time, and even on quiet positional moves the 10-constant field cuts Material-only's median error by nearly fourfold.
+- **Caveat:** Depth 4 self-play evaluated by depth 10 Stockfish on `30` games per universe (mate scores clamped to `±1000 cp`). Because `kepler-train selfplay` pairs games by `i / 2`, running `30` games with `explore_plies = 0` played `15` unique openings twice identically (so the sampled plies reflect `15` unique trajectories per universe). Already-decided self-play endgames also compress late-phase CPL, so the late-phase drop should not be read as endgame mastery on its own (pair with `F45`).
+
+### F48 · Romantic vs. Positional era agreement: sharp on open attacks, blind on Karpovian squeezes (2026-12-19) · confirmed
+- **What:** Compared **Home (`gen-004`, depth 6)**, **Material only (`gen001-material-only.json`, depth 6)**, and **Stockfish 19 (depth 10)** across `6` canonical human games (`372` plies total): `3` Romantic/open tactical (`Opera Game 1858`, `Immortal Game 1851`, `Game of the Century 1956`, from `engine/results/replays/`) and `3` Positional/prophylactic (`Immortal Zugzwang 1923`, `Rubinstein vs. Salwe 1908`, `Karpov vs. Unzicker 1974`, Stockfish-verified UCI).
+- **Evidence:** `engine/results/era-style-audit.json`, `engine/results/era-style-audit.md`, `scripts/audit/era_style_audit.py`.
+- **Aggregated by era:**
+  - **Romantic (`160` plies):** Home **`48.1%`** (winner `46.9%`), Material only `47.5%` (winner `48.1%`), Stockfish `58.1%` (winner `67.9%`), Home==SF `43.8%` (Mat==SF `39.4%`).
+  - **Positional (`212` plies):** Home **`24.5%`** (winner `29.0%`), Material only `18.4%` (winner `18.7%`), Stockfish `46.7%` (winner `56.1%`), Home==SF `27.8%` (Mat==SF `23.1%`).
+- **Standout games:**
+  - **Opera Game (Morphy, 1858):** Home matched **`64.7%`** of Morphy's winning moves (`51.5%` overall) vs. Stockfish `57.6%` overall.
+  - **Karpov vs. Unzicker (1974):** Home collapsed to **`12.6%`** overall (`18.2%` of Karpov's moves) and agreed with Stockfish just **`16.1%`** of the time — trailing even Material only on Stockfish agreement (`Mat == SF 25.3%` vs. `Home == SF 16.1%`), whereas Stockfish matched `47.1%` overall (`63.6%` of Karpov's moves).
+  - **Rubinstein vs. Salwe (1908) & Immortal Zugzwang (1923):** Home (`34.7%` / `30.0%`) clearly outperformed Material only (`26.7%` / `22.0%`), showing the field captures some space/activity logic even in quiet games — yet still trails Stockfish sharply on prophylaxis and long-term maneuvering.
+- **Reading:** Confirms both sides of the "pre-computer human" thesis honestly. On **Romantic attacking games**, Home nearly doubles its agreement relative to positional games (`48.1%` vs. `24.5%`), though the Material-only control (`47.5%`) shows that depth-6 alpha-beta search does most of the forcing-move heavy lifting there. On **Positional games**, the physics field clearly separates Home *above* Material only (`+6.1` points overall, `+10.3` points on the winners' moves), yet hits a brick wall on Karpov's ultra-quiet prophylactic blockade (`12.6%` vs. Stockfish's `47.1%`).
+- **Caveat:** `6` famous games (`372` plies), depth 6 Kepler vs. depth 10 Stockfish (as seen on Romantic games where `Home 48.1%` vs. `Material only 47.5%`, depth-6 search drives most tactical agreement). Small sample, illustrative rather than exhaustive.
+
+### F49 · Scrambled-board (Chess960-style) check reveals the exact cause of `1.e3` (2026-12-19) · confirmed
+- **What:** Tested **Home (`gen-004`)** on `20` deterministic legal Chess960 back ranks (opposite-color bishops, king between rooks, mirrored, castling disabled, seed `20261222`): (1) strength match vs. Material only (`40` games, depth 4) and (2) behavioral self-play (`40` games, depth 3, zero jitter).
+- **Evidence:** `engine/results/chess960-probe.json`, `engine/results/chess960-probe.md`, `scripts/audit/chess960_probe.py`.
+- **Strength:** Home beat Material only **`37W / 2D / 1L` (`95.0%`**, pentanomial `[0, 0, 1, 2, 17]`, point estimate `+511.5` Elo, Wald `1 - 1e-6` upper clamp `[+366.8, +2400.0]`) — *at least* as dominant as in standard chess (`+155` to `+330` Elo; `40` games is below the 200-game Elo gate and the upper bound reflects the Wald clamp).
+- **Behavioral twist & unifying discovery:** Early queen rate jumped from `71.5%` (standard chess) to **`87.5%`**, center occupation at ply 20 dropped from `1.68` to **`0.85`**, and **`40/40`** games opened with a pawn across `7/20` unique first moves. Inspecting the sample back ranks revealed the exact physical rule behind `1.e3`: Home pushes the pawn diagonally in front of **wherever the queen starts** toward the center (`Q` on `a1` → `1.b3`, `Q` on `b1` → `1.c3`, `Q` on `f1` → `1.e3`). Thus `1.e3` in standard chess is not an accidental opening quirk — it is the general rule *"open the queen's longest two-hop diagonal toward the center."*
+- **Caveat:** `20` scrambled starts (`40` games per check, below the 200-game Elo gate), castling disabled; because `kepler-train selfplay` pairs games by `i / 2` and `explore_plies = 0`, the `40` behavioral games played `20` unique trajectories twice identically. The `75.0%` draw rate reflects `26/40` self-play games hitting the 100-ply cap without opening jitter.
+
+### F50 · Equal-time speed-of-light match: `c = 1` runs 18% faster yet trails `c = 2` on the clock (2026-12-19) · confirmed (small sample)
+- **What:** `100` equal-time games (`50` balanced openings × both colors from `balanced-200.epd`) between **Short Light (`gen004-c1.json`, `c = 1`)** and **Home (`gen-004.json`, `c = 2`)** at **`movetime 50 ms`**, Hash `16 MB`, `4` parallel workers.
+- **Evidence:** `engine/results/clock-c1-vs-c2.json`, `engine/results/clock-c1-vs-c2.md`, `scripts/audit/clock_c1_vs_c2.py`.
+- **Result (`c = 1` view):** **`30W / 30D / 40L` (`45.0%`, Elo `−34.9 [−93.5, +21.9]`)**. Mean game length `126.8` plies (`70` adjudicated, `16` ply cap, `6` threefold, `4` insufficient material, `3` stalemate/none, `1` fifty-move).
+- **Speed & depth:** `c = 1` ran **`18.4%` faster** (**`825,007` nps** vs. `696,861` nps) and searched **`+0.44` plies deeper** on average (depth **`6.55`** vs. **`6.11`**) across `6,346` vs. `6,330` moves.
+- **Reading:** Closes the first equal-time test of Open Question `Q4`. Cutting the speed of light from `2` moves to `1` buys nearly half a ply of extra depth at `50 ms/move`, yet does not beat `c = 2` on the scoreboard — Home's two-hop queen/bishop horizon appears to hold real positional value once clocks are short and depth reaches 6+.
+- **Caveat:** `N = 100` non-deterministic clock games is below the 200-game Elo reporting gate (`04_TRAINING_AND_GATES.md` §2) and leaves a 95% CI spanning zero (`[−93.5, +21.9]`). `3` games ended as `stalemate_or_none` (checkmates/stalemates/unclassified terminations in that run), and `gen004-c1.json` was not re-tuned specifically for `c = 1`. A larger (`≥ 200` games), re-tuned `c = 1` run at longer time control would give a tighter verdict.

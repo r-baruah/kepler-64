@@ -40,7 +40,7 @@ Stockfish units also need a Stockfish binary (downloaded by the worker, path in 
 **Integrity:** every shard records `spec`, `gen_hash` (or `a_hash`/`b_hash`) and `config`. The reducer refuses mixed shards. A shard that fails validation is re-queued, never patched.
 
 **Output schemas** (version 1):
-- `tdleaf-shard`: spec, gen_hash, seed, games, plies, grad_sum[12], abs_d_sum, results, elapsed_ms, config, deterministic, result_hash
+- `tdleaf-shard`: spec, gen_hash, seed, games, plies, grad_sum[13], abs_d_sum, results, elapsed_ms, config, deterministic, result_hash
 - `sprt-shard`: spec, a_hash, b_hash, seed, pentanomial[5], wdl, elapsed_ms, config, deterministic, result_hash
 - `evolve-shard`: see §4 (also carries `deterministic` and `result_hash`)
 

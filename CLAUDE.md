@@ -11,7 +11,7 @@ Instructions for Claude when working in this repo. This file stands on its own. 
 Don't redo the v0 audit. If a doc looks wrong, check the code or rerun the measurement, then fix the doc.
 
 ## What Kepler-64 is (one paragraph)
-A chess engine whose only judgement is a physical field. The rules of chess define the shape of space: pull travels only along the lines pieces can legally move, and stops at the first piece in the way. Pieces have learned masses; squares belong to whoever pulls on them harder; a piece's exposure is the enemy pull on it against its defenders' pull. About a dozen constants (piece masses, light speed in moves, and the weights of each law) are learned by self-play, and every law must earn its place in the Law Ledger: laws that don't (accretion, two versions of a Roche limit for the king) stay in the spec at weight 0 as alternate universes. Nothing else about chess is written in. v1 is a Rust rewrite (`engine/`) after an audit showed v0's headline physics didn't influence its moves (`docs/v1/01_V0_AUDIT.md`).
+A chess engine whose only judgement is a physical field. The rules of chess define the shape of space: pull travels only along the lines pieces can legally move, and stops at the first piece in the way. Pieces have learned masses; squares belong to whoever pulls on them harder; a piece's exposure is the enemy pull on it against its defenders' pull. About a dozen constants (piece masses, light speed in moves, and the weights of each law) are learned by self-play, and every law must earn its place in the Law Ledger: laws that don't (accretion, tidal load, spec-1 Roche) stay in the spec as alternate universes at weight 0 — or, for spec-1 Roche in `gen-004`, with residual TDLeaf drift (`beta = 2.75`, `−6 [−16, +4]` Elo vs `beta = 0`). Nothing else about chess is written in. v1 is a Rust rewrite (`engine/`) after an audit showed v0's headline physics didn't influence its moves (`docs/v1/01_V0_AUDIT.md`).
 
 ## Subagent models: choose one every time you delegate
 Whenever you start a subagent (the Agent tool or a workflow), set its `model` on purpose. Don't let it inherit yours by default.
@@ -64,7 +64,7 @@ cargo build --release -j6
 cargo test --release -j6
 cargo clippy --all-targets -- -D warnings
 cargo fmt --check
-cargo bench -p kepler-core
+cargo run --release -p kepler-core --example bench
 ```
 Matches and suites: `cargo run --release -p kepler-train -- <selfplay|tdleaf|match|ladder|ablate|suite|openings|calibrate|replay> --help`.
 

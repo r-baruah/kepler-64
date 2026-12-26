@@ -1,5 +1,7 @@
 cff-version: 1.2.0
 message: "If you use Kepler-64 in your research or benchmarks, please cite it as below."
+version: "1.0.0-beta.1"
+date-released: "2026-11-23"
 authors:
   - family-names: Baruah
     given-names: Ripuranjan

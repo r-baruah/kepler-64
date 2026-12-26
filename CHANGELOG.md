@@ -2,6 +2,20 @@
 
 All notable changes to Kepler-64 are recorded here. Every number points to the committed file it comes from.
 
+## [Unreleased]
+
+Post-beta benchmarks, audits, and website expansion on `v1` (closing the Gen 4 ladder and multi-universe gaps noted in `1.0.0-beta.1` below):
+
+### Engine & Benchmarks
+- **Gen 4 Stockfish 19 ladder** ([`ladder-gen004.json`](engine/results/ladder-gen004.json)): 200 games per rung at 30 s + 0.3 s (1,000 games total) — 90.3% vs `UCI_Elo` 1500, 74.0% vs 1700, 62.3% vs 1900, 48.3% vs 2100, and 41.3% vs 2300.
+- **Full-strength external match vs Rustic Alpha 3.0.0** ([`match-gen004-vs-rustic3.json`](engine/results/match-gen004-vs-rustic3.json)): 63.8% (`114 W / 27 D / 59 L`, **+98 Elo** [+53, +146]) over 200 games at 30 s + 0.3 s, zero forfeits.
+- **Behavioral & physical audits:** Gauss `sigma` sweep across 12,000 games ([`sigma-sweep-gen004.md`](engine/results/sigma-sweep-gen004.md)), 10-universe round-robin across 1,080 games ([`multiverse-round-robin.md`](engine/results/multiverse-round-robin.md)), 1,800-game behavioral audit ([`behavior-audit.md`](engine/results/behavior-audit.md)), 5/5 empty-board endgames at 400k nodes ([`endgame-check.md`](engine/results/endgame-check.md)), opening/broken-case/attractor/phase/era/Chess960/clock-c1-vs-c2 probes (findings F37–F50 in [`09_FINDINGS.md`](docs/v1/09_FINDINGS.md)).
+- **`Params::validate()` load bounds** widened to `LOAD_BOUNDS` so broken-law universes (`lambda_space < 0`, equal piece weights) load cleanly without altering training bounds.
+
+### Website
+- **10 playable universes** (adding **Anti-Gravity**, **Equal Mass**, **Vacuum**, and **Short Light** alongside Home, Genesis, First Light, Hunger, Roche, and Undertow; [`web/content/universes.md`](web/content/universes.md)).
+- **Quiet Preprint landing page (`/`)** and **`/play` Watch mode** (live universe-vs-universe matches, Kepler Vision overlay, 3 node-budget levels `60k` / `400k` / `1.5M`, and live Mass / Space / Exposure readouts).
+
 ## [1.0.0-beta.1] - 2026-11-23
 
 First public beta of v1, the Rust rewrite. Kepler-64 is an experiment in playing chess with a standard lookahead search and an evaluation made only of four physics formulas built for a 2D board. There is no neural network, no opening book and no hand-written chess heuristic in the evaluation. Self-play is used only to tune its constants and to test each law.

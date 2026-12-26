@@ -8,7 +8,7 @@ Two rules govern this file:
 
 ## 1. Training: TDLeaf(λ) self-play
 
-TDLeaf(λ) is the method used for KnightCap (Baxter, Tridgell & Weaver, 1998) to tune a small set of evaluation parameters by self-play. It fits v1 well: few constants, a smooth evaluation, exact gradients (`Dual<12>`, see `03_ENGINE_ARCHITECTURE.md` §3).
+TDLeaf(λ) is the method used for KnightCap (Baxter, Tridgell & Weaver, 1998) to tune a small set of evaluation parameters by self-play. It fits v1 well: few constants, a smooth evaluation, exact gradients (`Dual<13>` / `NGRAD = 13`, see `03_ENGINE_ARCHITECTURE.md` §3).
 
 **One round** (`kepler-train tdleaf`):
 1. **Self-play.** N games from the opening suite (§4), both colours, the current generation against itself.
@@ -38,11 +38,11 @@ TDLeaf(λ) is the method used for KnightCap (Baxter, Tridgell & Weaver, 1998) to
   "acceptance": { "sprt": "results/sprt-gen001-vs-gen000.json" } }
 ```
 
-**Compute budget (one laptop, 10 of 12 threads):**
-- Measured 2026-10-24 (machine under load): about 1 game/s at depth 4 on 10 threads, including exploration. An idle machine is estimated at 2–3× faster.
+**Compute budget (one laptop, 6 threads or fewer locally):**
+- Measured 2026-10-24 (machine under load, 10 threads): about 1 game/s at depth 4, including exploration. An idle machine is estimated at 2–3× faster.
 - A round of 2,000 games is therefore about 12–35 minutes, depending on load.
-- A generation (20 rounds plus SPRT) fits overnight.
-- `kepler-train` takes `--threads` (default 10) and `--max-minutes`, and checkpoints every round, so a run can stop and resume.
+- A generation (20 rounds plus SPRT) fits overnight (or runs as remote work units; see `08_DISTRIBUTED_COMPUTE.md`).
+- Pass `--threads 6` (or fewer) locally per `AGENTS.md`/`CLAUDE.md` (the binary's raw CLI flag defaults to 10) and `--max-minutes`; `kepler-train` checkpoints every round, so a run can stop and resume.
 
 ## 2. Statistics
 
@@ -82,9 +82,10 @@ For each law, play SPRT: **v1 (full) vs v1 with that law removed**, at the curre
 | L4a binding | `lambda_bind = 0` |
 | L4b space | `lambda_space = 0` |
 | L5 Roche | `beta = 0` |
+| L5b tidal load | `lambda_tide = 0` |
 | L6 accretion | `f_acc = 0` |
 | L1 learned mass | masses reset to 3/3/5/9 (the human values) |
-| all physics | material only (`T_bind = T_space = T_roche = 0`) |
+| all physics | material only (`T_bind = T_space = T_roche = T_tide = 0`) |
 
 **Outcome per law:**
 - **kept:** removing it is significantly worse;

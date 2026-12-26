@@ -11,7 +11,7 @@ engine/
     kepler-core/             no I/O, no threads. Compiles to native and wasm32-unknown-unknown
       src/
         lib.rs
-        params.rs            Constants (the 14 of 02_LAWS_SPEC §1), bounds, JSON load/save, generation metadata
+        params.rs            Constants (the 15 of 02_LAWS_SPEC §1), bounds, JSON load/save, generation metadata
         scalar.rs            Scalar trait: f32 for play, Dual<N> (value + N partials) for training
         state.rs             GameState: cozy_chess::Board + accreted mass A[64] + history hashes; make/unmake
         laws/
@@ -29,6 +29,8 @@ engine/
           ordering.rs        TT move, MVV-LVA by learned rest mass, killers, history
           tt.rs              transposition table (Zobrist from cozy-chess), depth-preferred + always-replace buckets
         replay.rs            Replay v3 export (see §6)
+      examples/
+        bench.rs             benchmarks: perft, eval, search nps
     kepler-uci/              binary `kepler`: UCI protocol, options (Hash, Threads=1, Depth, Generation, MultiPV)
     kepler-train/            binary `kepler-train`: selfplay, tdleaf, match, ladder, ablate, suite, calibrate
     kepler-wasm/             wasm-bindgen bindings (cdylib) for the website
@@ -37,12 +39,11 @@ engine/
     openings/                opening suite for matches (tracked)
     generations/             gen-000.json, gen-001.json, … (tracked; the website reads these)
   results/                   committed match and suite results that public numbers link to (tracked)
-  benches/                   criterion benches: perft, eval, search nps
 ```
 
 **Dependencies (all permissive licences, checked 2026-10-23):**
 - `cozy-chess` 0.3 (MIT): board representation, legal move generation, magic attack tables, Zobrist. Verified to build for `wasm32-unknown-unknown`.
-- `serde`/`serde_json` (data), `wasm-bindgen` (web only), `criterion` (benches only).
+- `serde`/`serde_json` (data), `wasm-bindgen` (web only).
 - No GPL dependencies. `shakmaty` is GPL-3 and must not be used.
 
 ## 2. Ownership of rules vs laws
@@ -55,7 +56,7 @@ engine/
 
 - **One generic implementation.** `evaluate<S: Scalar>` computes the full breakdown.
   - `S = f32` in play.
-  - `S = Dual<12>` in training: value plus the 12 analytically tuned constants, giving exact gradients by forward-mode differentiation. No JAX and no finite differences, except in tests.
+  - `S = Dual<13>` (`NGRAD = 13`) in training: value plus the 13 analytically tuned constants (including `lambda_tide`), giving exact gradients by forward-mode differentiation. No JAX and no finite differences, except in tests.
 - **Fast path:** `eval_f32(&GameState, &Constants<f32>) -> f32` skips the breakdown allocation. A test asserts that it equals `evaluate::<f32>().score_white` bit-for-bit.
 - **Field computation** per piece: a hop-1 bitboard from attack tables. For `c ≥ 2`, a hop-2 bitboard as the union of attack sets from each relocation square, computed with the piece lifted off its square. Shell sizes come from popcounts. Pull is then added to `Φ` square by square: a few hundred float adds per side.
 - **Incremental updates are a milestone 2 optimisation** (recompute only pieces whose rays touch the changed squares). Milestone 1 recomputes from scratch, which is simpler to verify.
@@ -92,7 +93,7 @@ Mate scores are `±(30000 − ply)` internally. Threads = 1 in milestones 1–3.
   - `Hash` (MB, default 64);
   - `Depth` (default 0 = unlimited);
   - `Generation` (default = latest in `data/generations/`, or a path to a JSON);
-  - `UCI_ShowBreakdown` (bool; prints `info string` with the four terms and both kings' `η/ρ`).
+  - `UCI_ShowBreakdown` (bool; prints `info string` with the five terms including `tide` and both kings' `η/ρ`).
 - Accreted mass is rebuilt from the `position … moves …` list. That's why UCI play is exact.
 
 ### 6.2 WASM (`kepler-wasm`), the contract the website codes against
@@ -114,7 +115,7 @@ type SearchResult = { best: string; scoreKu: number /* side to move */; mateIn: 
                       depth: number; seldepth: number; nodes: number; pv: string[] }
 ```
 - `reason` is one of `checkmate`, `stalemate`, `fifty_move_rule`, `insufficient_material`, `threefold_repetition`. The wrapper keeps the hash history, so repetition is exact, and plays through `Position::play`, so accreted mass is carried.
-- `breakdown()`, `state()` and `search()` return plain objects (`serde-wasm-bindgen`, JSON-compatible, no `Map`s). `Report` (`kepler-core::eval::Report`) has `terms {material, bind, space, roche, score_white}`, `field {white[64], black[64]}` (square index a1 = 0 ... h8 = 63), `pieces[] {square, piece, color, rest_mass, accreted, carried_mass, emission, energy, hops[3][]}`, `kings[2] {square, body[], stress, binding, eta, gauge, break_ratio}`, `constants`, `generation`. Per-side `energy` sums to the evaluator's `U_W` and `U_B`.
+- `breakdown()`, `state()` and `search()` return plain objects (`serde-wasm-bindgen`, JSON-compatible, no `Map`s). `Report` (`kepler-core::eval::Report`) has `terms {material, bind, space, roche, tide, score_white}`, `field {white[64], black[64]}` (square index a1 = 0 ... h8 = 63), `pieces[] {square, piece, color, rest_mass, accreted, carried_mass, emission, energy, hops[3][]}`, `kings[2] {square, body[], stress, binding, eta, gauge, break_ratio}`, `constants`, `generation`. Per-side `energy` sums to the evaluator's `U_W` and `U_B`.
 - **Time limits.** `std::time::Instant` panics on `wasm32-unknown-unknown`, so the wasm build has no clock (`kepler_core::clock::Instant` is a stub whose `elapsed()` is 0). `movetimeMs` is therefore turned into a node budget, `nodes = movetimeMs * nps / 1000`, with `nps` defaulting to a conservative 150,000 (override it per call once a device is measured). The search stops at the end of the iteration that reaches the budget, or inside it (`Limits.nodes`); the result is the last completed depth. With no limit at all it searches depth 4.
 - The engine runs in a Web Worker. Search is synchronous inside the worker. Cancelling means terminating the worker, since there is no clock or stop flag to poll.
 - Build: `cargo build -p kepler-wasm --release --target wasm32-unknown-unknown`, then `wasm-bindgen --target web|nodejs --out-dir crates/kepler-wasm/pkg <wasm>` (CLI version must equal the `wasm-bindgen` crate, 0.2.100). Node smoke test: `node crates/kepler-wasm/tests/smoke.mjs`.
@@ -141,7 +142,7 @@ Written by `kepler-train replay --gen <json> (--pgn <file> [--game N] | --selfpl
 | M1 | perft(5) start position < 1 s; eval ≥ 200k positions/s; search ≥ 150k nps |
 | M2 | search ≥ 1M nps native; WASM ≥ 30% of native; depth 6 in < 1 s in the browser on a mid-range phone |
 
-Measure with `cargo bench`, and record each milestone's numbers in `engine/results/perf-<milestone>.md`.
+Measure with `cargo run --release -p kepler-core --example bench`, and record each milestone's numbers in `engine/results/perf-<milestone>.md`.
 
 ## 8. Local build rules (8 GB RAM machine)
 

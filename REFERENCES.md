@@ -1,6 +1,23 @@
 # Scientific References & Theoretical Foundations
 
-> **This is the v0 reading list** (the frozen Python and JAX prototype in `kepler64/`, once called "The Roche Engine"). v0 applied these laws in straight-line space; v1 re-derived its laws for a board where distance is counted in moves, and they are specified in [`docs/v1/02_LAWS_SPEC.md`](docs/v1/02_LAWS_SPEC.md). Kept for the record.
+## v1 Core References (Rust Engine)
+
+The v1 laws (`docs/v1/02_LAWS_SPEC.md`) re-derive field, Gauss spreading, light speed, and binding energy on the board's legal-move graph. Key v1 references:
+
+1. **Baxter, J., Tridgell, A., & Weaver, L. (1998).** *KnightCap: A chess program that learns by combining TD(λ) with game-tree search.* Proceedings of the 15th International Conference on Machine Learning (ICML 1998), 28–36.
+   - `TDLeaf(λ)` reinforcement learning method used to tune v1's constants through self-play.
+2. **cozy-chess.** *Bitboard chess move generation and attack tables in Rust (MIT).*
+   - Underlying board representation, magic bitboards, and Zobrist hashing in `kepler-core`.
+3. **Stockfish / Fishtest SPRT & Pentanomial Model.**
+   - Sequential Probability Ratio Test (`elo0 = 0`, `elo1 = 10`, `α = β = 0.05`) on paired openings used in the v1 Law Ledger and generation gates (`docs/v1/04_TRAINING_AND_GATES.md`).
+
+For citing Kepler-64 v1, see [`CITATION.cff`](CITATION.cff).
+
+---
+
+## v0 Reading List (Frozen Python/JAX Baseline)
+
+> **This section is the v0 reading list** (the frozen Python and JAX prototype in `kepler64/`, once called "The Roche Engine"). v0 applied these laws in straight-line space; v1 re-derived its laws for a board where distance is counted in moves, and they are specified in [`docs/v1/02_LAWS_SPEC.md`](docs/v1/02_LAWS_SPEC.md). Kept for the record.
 
 This document catalogs the academic literature, astrophysical foundations, computational mechanics, and chess programming references foundational to the **Kepler-64 (The Roche Engine)** project.
 
