@@ -2,8 +2,10 @@ name: Engine (Rust)
 
 on:
   push:
+    branches: [main, v1]
     paths: ['engine/**', '.github/workflows/engine.yml']
   pull_request:
+    branches: [main, v1]
     paths: ['engine/**', '.github/workflows/engine.yml']
 
 jobs:

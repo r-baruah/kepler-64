@@ -1,5 +1,9 @@
-name: Train Kepler-64
+name: Train Kepler-64 (v0 frozen)
 
+# NOTICE: kepler64/ (v0 Python/JAX) is frozen as a baseline (see AGENTS.md).
+# This workflow is manual-only (workflow_dispatch) for reproducing v0 runs and
+# does NOT auto-commit or push changes back to kepler64/. v1 training runs via
+# engine/ (`kepler-train`) in the compute repo (`docs/v1/08_DISTRIBUTED_COMPUTE.md`).
 on:
   workflow_dispatch:
     inputs:
@@ -11,9 +15,6 @@ on:
         description: "Self-play training rounds (each is MRR-gated)"
         required: false
         default: "1"
-  # Uncomment to also train automatically on every push to main:
-  # push:
-  #   branches: [main]
 
 jobs:
   train:
@@ -22,9 +23,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          # Need a real token (not default) so we can commit the trained constants back.
-          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -37,24 +35,16 @@ jobs:
           pip install -r requirements.txt
           # scripts/train.py adds repo root to sys.path; no editable install needed.
 
-      - name: Run training
+      - name: Run v0 training (frozen baseline reproduction; output uploaded as artifact)
         env:
           XLA_FLAGS: "--xla_force_host_platform_device_count=4"
           OMP_NUM_THREADS: "4"
         run: |
-          # Self-play path: a round only updates trained_constants.json if the
-          # held-out MRR gate passes (--source data would bypass that gate).
           python scripts/train.py --rounds "${{ github.event.inputs.rounds || '1' }}" \
             --steps "${{ github.event.inputs.steps || '80' }}"
 
-      - name: Commit trained constants
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -f kepler64/training/trained_constants.json
-          if git diff --cached --quiet; then
-            echo "No change in trained constants."
-          else
-            git commit -m "train: update trained_constants.json [skip ci]"
-            git push
-          fi
+      - name: Upload trained constants artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: v0-trained-constants
+          path: kepler64/training/trained_constants.json

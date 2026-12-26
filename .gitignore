@@ -53,12 +53,15 @@ data/
 !tests/**/*.pgn
 
 # Local agent tooling (not part of the project)
+.agents/
 .commandcode/
 .github/agents/
 .github/hooks/
 .github/skills/
 .impeccable/
 .kilo/
+.qoder/
+skills-lock.json
 
 # Debug / scratch scripts
 /_*.py
