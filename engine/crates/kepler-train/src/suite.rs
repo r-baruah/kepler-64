@@ -72,7 +72,7 @@ pub fn run(args: SuiteArgs) -> Result<(), String> {
         let am_mv = parse(&am)?;
         let bm_mv = parse(&bm)?;
         let fen = chess::fen_with_counters(&p.fen4);
-        let _ = eng.new_game();
+        eng.new_game()?;
         let res = eng.go(&format!("position fen {fen}"), &go, timeout);
         let depth = res.as_ref().ok().and_then(|r| r.depth);
         let (uci, san, score, err) = match res {

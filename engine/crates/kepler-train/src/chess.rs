@@ -4,6 +4,7 @@
 //! cozy-chess encodes castling as "king takes own rook" (e1h1). UCI engines use e1g1.
 
 use cozy_chess::{Board, Color, File, GameStatus, Move, Piece, Rank, Square};
+use kepler_core::search::insufficient_material_draw;
 
 pub fn legal_moves(b: &Board) -> Vec<Move> {
     let mut v = Vec::new();
@@ -25,20 +26,6 @@ pub fn board_from_fen4(fen4: &str) -> Result<Board, String> {
 
 fn is_castle(b: &Board, mv: Move) -> bool {
     b.piece_on(mv.from) == Some(Piece::King) && b.color_on(mv.to) == Some(b.side_to_move())
-}
-
-/// cozy move -> UCI string (castling as e1g1).
-#[cfg_attr(not(test), allow(dead_code))]
-pub fn move_to_uci(b: &Board, mv: Move) -> String {
-    if is_castle(b, mv) {
-        let file = if mv.to.file() > mv.from.file() {
-            File::G
-        } else {
-            File::C
-        };
-        return format!("{}{}", mv.from, Square::new(file, mv.from.rank()));
-    }
-    mv.to_string()
 }
 
 /// UCI string -> legal cozy move (converting e1g1 to king-takes-rook). Err if the text
@@ -247,30 +234,6 @@ pub fn san_to_move(b: &Board, san: &str) -> Result<Move, String> {
     }
 }
 
-fn insufficient_material(b: &Board) -> bool {
-    if !(b.pieces(Piece::Pawn) | b.pieces(Piece::Rook) | b.pieces(Piece::Queen)).is_empty() {
-        return false;
-    }
-    let knights = b.pieces(Piece::Knight).len() as usize;
-    let bishops = b.pieces(Piece::Bishop);
-    if knights + bishops.len() as usize <= 1 {
-        return true;
-    }
-    if knights == 0 {
-        let mut light = false;
-        let mut dark = false;
-        for sq in bishops {
-            if (sq.file() as u8 + sq.rank() as u8) % 2 == 1 {
-                light = true;
-            } else {
-                dark = true;
-            }
-        }
-        return !(light && dark);
-    }
-    false
-}
-
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum End {
     WhiteWins,
@@ -299,7 +262,7 @@ pub fn game_end(b: &Board, history: &[Board]) -> Option<(End, &'static str)> {
         }
         GameStatus::Ongoing => {}
     }
-    if insufficient_material(b) {
+    if insufficient_material_draw(b) {
         return Some((End::Draw, "insufficient_material"));
     }
     if history.iter().filter(|h| h.same_position(b)).count() >= 3 {
@@ -311,6 +274,7 @@ pub fn game_end(b: &Board, history: &[Board]) -> Option<(End, &'static str)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kepler_core::search::move_to_uci;
 
     fn b(fen: &str) -> Board {
         Board::from_fen(fen, false).unwrap()

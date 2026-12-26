@@ -14,11 +14,12 @@ struct Entry {
     hash: u64,
     acc: u64,
     score: u32,
+    valid: bool,
 }
 
 pub struct EvalCache {
     table: Vec<Entry>,
-    params_key: String,
+    params: Option<Params>,
 }
 
 #[inline]
@@ -39,30 +40,28 @@ fn acc_hash(acc: &[f32; 64]) -> u64 {
 impl EvalCache {
     pub fn new() -> Self {
         EvalCache {
-            // hash 0 with acc 0 and score 0 is a valid-looking empty entry; the
-            // `acc` field of an empty slot is set to a value acc_hash can't give
-            // for hash 0 positions only by chance, so mark empties explicitly.
             table: vec![
                 Entry {
                     hash: 0,
-                    acc: u64::MAX,
-                    score: 0
+                    acc: 0,
+                    score: 0,
+                    valid: false,
                 };
                 1 << BITS
             ],
-            params_key: String::new(),
+            params: None,
         }
     }
 
     /// Call once per search: invalidates the cache if the constants differ.
     pub fn set_params(&mut self, p: &Params) {
-        let key = format!("{p:?}");
-        if key != self.params_key {
-            self.params_key = key;
+        if self.params.as_ref() != Some(p) {
+            self.params = Some(*p);
             self.table.fill(Entry {
                 hash: 0,
-                acc: u64::MAX,
+                acc: 0,
                 score: 0,
+                valid: false,
             });
         }
     }
@@ -73,7 +72,7 @@ impl EvalCache {
         let acc = acc_hash(&pos.acc);
         let idx = ((hash ^ acc.rotate_left(17)) as usize) & ((1 << BITS) - 1);
         let e = &mut self.table[idx];
-        if e.hash == hash && e.acc == acc {
+        if e.valid && e.hash == hash && e.acc == acc {
             return f32::from_bits(e.score);
         }
         let s = eval_f32(pos, p);
@@ -81,6 +80,7 @@ impl EvalCache {
             hash,
             acc,
             score: s.to_bits(),
+            valid: true,
         };
         s
     }

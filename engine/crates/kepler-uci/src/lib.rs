@@ -147,7 +147,7 @@ impl Engine {
             }
             i += 2;
         }
-        let _ = infinite; // no async stop in M1: an unbounded `go` runs to the depth cap
+        let _ = infinite; // search is synchronous; an unbounded `go` runs to the depth cap
         if lim.depth.is_none() && self.depth_opt > 0 {
             lim.depth = Some(self.depth_opt);
         }
@@ -184,6 +184,7 @@ impl Engine {
             "bind": b.bind,
             "space": b.space,
             "roche": b.roche,
+            "tide": b.tide,
             "score_white": b.score_white,
             "white_king": b.king_report(Color::White, &self.params),
             "black_king": b.king_report(Color::Black, &self.params),

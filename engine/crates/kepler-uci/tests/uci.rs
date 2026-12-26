@@ -74,6 +74,37 @@ fn castling_roundtrip() {
 fn breakdown_option() {
     let out =
         drive("setoption name UCI_ShowBreakdown value true\nposition startpos\ngo depth 1\nquit\n");
-    assert!(out.contains("info string breakdown {"));
-    assert!(out.contains("white_king"));
+    let line = out
+        .lines()
+        .find_map(|l| l.strip_prefix("info string breakdown "))
+        .expect("breakdown line");
+    let v: serde_json::Value = serde_json::from_str(line).unwrap();
+    assert!(v["white_king"].is_object());
+    assert!(v["tide"].is_number());
+    assert_eq!(v["tide"].as_f64().unwrap(), 0.0);
+
+    let tmp = std::env::temp_dir().join(format!("kepler-uci-tide-{}.json", std::process::id()));
+    std::fs::write(
+        &tmp,
+        r#"{"generation": 1, "spec": "v1.0-spec-2", "constants": {"lambda_tide": 0.5}}"#,
+    )
+    .unwrap();
+    let out = drive(&format!(
+        "setoption name Generation value {}\nsetoption name UCI_ShowBreakdown value true\nposition startpos moves e2e4 e7e5 d1h5\ngo depth 1\nquit\n",
+        tmp.display()
+    ));
+    let _ = std::fs::remove_file(&tmp);
+    let line = out
+        .lines()
+        .find_map(|l| l.strip_prefix("info string breakdown "))
+        .expect("spec-2 breakdown line");
+    let v: serde_json::Value = serde_json::from_str(line).unwrap();
+    let tide = v["tide"].as_f64().unwrap();
+    assert!(tide != 0.0, "expected nonzero tide in {v}");
+    let sum = v["material"].as_f64().unwrap()
+        + v["bind"].as_f64().unwrap()
+        + v["space"].as_f64().unwrap()
+        + v["roche"].as_f64().unwrap()
+        + tide;
+    assert!((sum - v["score_white"].as_f64().unwrap()).abs() < 1e-5);
 }

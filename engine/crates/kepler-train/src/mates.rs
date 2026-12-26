@@ -20,8 +20,9 @@ pub struct MatesArgs {
     /// Stockfish binary (default: env KEPLER_STOCKFISH)
     #[arg(long)]
     stockfish: Option<PathBuf>,
-    #[arg(long, default_value = "engine/data/openings/balanced-200.epd")]
-    openings: PathBuf,
+    /// Opening suite (default: data/openings/balanced-200.epd)
+    #[arg(long)]
+    openings: Option<PathBuf>,
     #[arg(long, default_value_t = 100)]
     count: usize,
     #[arg(long, default_value_t = 1)]
@@ -33,10 +34,12 @@ pub struct MatesArgs {
     /// Plies of random play after the opening, at most
     #[arg(long = "max-plies", default_value_t = 120)]
     max_plies: usize,
-    #[arg(long, default_value = "engine/data/suites/mate1.epd")]
-    out1: PathBuf,
-    #[arg(long, default_value = "engine/data/suites/mate2.epd")]
-    out2: PathBuf,
+    /// Mate-in-1 suite output (default: data/suites/mate1.epd)
+    #[arg(long)]
+    out1: Option<PathBuf>,
+    /// Mate-in-2 suite output (default: data/suites/mate2.epd)
+    #[arg(long)]
+    out2: Option<PathBuf>,
     /// Give up after this many random games
     #[arg(long = "max-games", default_value_t = 200_000)]
     max_games: u64,
@@ -94,13 +97,15 @@ fn verify(sf: &mut Engine, f: &Found, mate_len: i32, depth: u32) -> Result<bool,
         &format!("depth {depth}"),
         Duration::from_secs(120),
     )?;
-    Ok(r.score == Some(Score::Mate(mate_len)) && r.bestmove == chess::move_to_uci(&f.board, f.mv))
+    Ok(r.score == Some(Score::Mate(mate_len))
+        && r.bestmove == kepler_core::search::move_to_uci(&f.board, f.mv))
 }
 
 fn write_suite(
-    path: &PathBuf,
+    path: &std::path::Path,
     kind: &str,
     a: &MatesArgs,
+    openings: &std::path::Path,
     sf_name: &str,
     list: &[Found],
 ) -> Result<(), String> {
@@ -113,7 +118,7 @@ fn write_suite(
         a.count,
         util::utc_date(),
         a.max_plies,
-        a.openings
+        openings
             .file_name()
             .map(|s| s.to_string_lossy().to_string())
             .unwrap_or_default(),
@@ -146,7 +151,19 @@ pub fn run(args: MatesArgs) -> Result<(), String> {
     )?;
     let mut sf = Engine::start(&spec)?;
     let sf_name = sf.id_name.clone();
-    let openings: Vec<Board> = epd::parse_file(&args.openings)?
+    let openings_path = args
+        .openings
+        .clone()
+        .unwrap_or_else(|| util::resolve_engine_path("data/openings/balanced-200.epd"));
+    let out1 = args
+        .out1
+        .clone()
+        .unwrap_or_else(|| util::resolve_engine_path("data/suites/mate1.epd"));
+    let out2 = args
+        .out2
+        .clone()
+        .unwrap_or_else(|| util::resolve_engine_path("data/suites/mate2.epd"));
+    let openings: Vec<Board> = epd::parse_file(&openings_path)?
         .iter()
         .map(|e| chess::board_from_fen4(&e.fen4))
         .collect::<Result<_, _>>()?;
@@ -223,12 +240,12 @@ pub fn run(args: MatesArgs) -> Result<(), String> {
             l2.len()
         ));
     }
-    write_suite(&args.out1, "1", &args, &sf_name, &l1)?;
-    write_suite(&args.out2, "2", &args, &sf_name, &l2)?;
+    write_suite(&out1, "1", &args, &openings_path, &sf_name, &l1)?;
+    write_suite(&out2, "2", &args, &openings_path, &sf_name, &l2)?;
     println!(
         "mates: {games} games, {sf_reject} Stockfish rejects -> {} and {}",
-        args.out1.display(),
-        args.out2.display()
+        out1.display(),
+        out2.display()
     );
     Ok(())
 }

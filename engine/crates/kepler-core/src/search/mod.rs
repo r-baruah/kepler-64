@@ -106,20 +106,27 @@ pub fn move_from_uci(board: &Board, s: &str) -> Option<Move> {
     found
 }
 
-fn legal_moves(board: &Board) -> Vec<Move> {
-    let mut v = Vec::with_capacity(48);
-    board.generate_moves(|pm| {
-        v.extend(pm);
-        false
-    });
-    v
-}
-
-fn insufficient_material(b: &Board) -> bool {
+pub fn insufficient_material_draw(b: &Board) -> bool {
     if !(b.pieces(Piece::Pawn) | b.pieces(Piece::Rook) | b.pieces(Piece::Queen)).is_empty() {
         return false;
     }
-    (b.pieces(Piece::Knight) | b.pieces(Piece::Bishop)).len() <= 1
+    let knights = b.pieces(Piece::Knight).len();
+    let bishops = b.pieces(Piece::Bishop);
+    if knights + bishops.len() <= 1 {
+        return true;
+    }
+    if knights == 0 {
+        let (mut light, mut dark) = (false, false);
+        for sq in bishops {
+            if (sq.file() as u8 + sq.rank() as u8) % 2 == 1 {
+                light = true;
+            } else {
+                dark = true;
+            }
+        }
+        return !(light && dark);
+    }
+    false
 }
 
 fn score_to_tt(s: f32, ply: usize) -> f32 {
@@ -151,6 +158,7 @@ pub struct Searcher {
     // per-search state
     stack: Vec<u64>,
     pv: Vec<Vec<Move>>,
+    move_bufs: Vec<Vec<(Move, i32)>>,
     nodes: u64,
     seldepth: u32,
     start: Instant,
@@ -172,8 +180,11 @@ impl Searcher {
             killers: [[None; 2]; MAX_PLY + 2],
             history: vec![0; 2 * 64 * 64],
             stop: Arc::new(AtomicBool::new(false)),
-            stack: Vec::new(),
-            pv: vec![Vec::new(); MAX_PLY + 2],
+            stack: Vec::with_capacity(256),
+            pv: (0..MAX_PLY + 2)
+                .map(|_| Vec::with_capacity(MAX_PLY + 2))
+                .collect(),
+            move_bufs: (0..MAX_PLY + 2).map(|_| Vec::with_capacity(64)).collect(),
             nodes: 0,
             seldepth: 0,
             start: Instant::now(),
@@ -181,7 +192,9 @@ impl Searcher {
             node_limit: None,
             aborted: false,
             can_abort: false,
-            qpv: vec![Vec::new(); MAX_PLY + 2],
+            qpv: (0..MAX_PLY + 2)
+                .map(|_| Vec::with_capacity(MAX_PLY + 2))
+                .collect(),
             track_qpv: false,
         }
     }
@@ -269,9 +282,16 @@ impl Searcher {
         }
         let max_depth = limits.depth.unwrap_or(64).clamp(1, 64);
 
-        let moves = legal_moves(&root.board);
+        let root_moves = &mut self.move_bufs[0];
+        root_moves.clear();
+        root.board.generate_moves(|pm| {
+            for mv in pm {
+                root_moves.push((mv, 0));
+            }
+            false
+        });
         let mut result = SearchResult {
-            best: moves.first().copied(),
+            best: root_moves.first().map(|&(m, _)| m),
             score_ku: 0.0,
             mate_in: None,
             depth: 0,
@@ -280,7 +300,7 @@ impl Searcher {
             pv: Vec::new(),
             elapsed_ms: 0,
         };
-        if moves.is_empty() {
+        if root_moves.is_empty() {
             result.score_ku = if root.board.checkers().is_empty() {
                 0.0
             } else {
@@ -293,7 +313,7 @@ impl Searcher {
         }
         if let Some(e) = self.tt.probe(root.board.hash())
             && let Some(m) = e.mv
-            && moves.contains(&m)
+            && root_moves.iter().any(|&(x, _)| x == m)
         {
             result.best = Some(m);
         }
@@ -379,43 +399,39 @@ impl Searcher {
         false
     }
 
-    fn order_moves(
-        &self,
+    fn score_and_sort_moves(
+        &mut self,
         pos: &Position,
         params: &Params,
-        moves: Vec<Move>,
         tt_move: Option<Move>,
         ply: usize,
         captures_only_scores: bool,
-    ) -> Vec<(Move, i32)> {
+    ) {
         let b = &pos.board;
         let us = b.side_to_move() as usize;
-        let mut out: Vec<(Move, i32)> = moves
-            .into_iter()
-            .map(|mv| {
-                let score = if Some(mv) == tt_move {
-                    2_000_000_000
-                } else if is_capture(b, mv) {
-                    let victim = b.piece_on(mv.to).unwrap_or(Piece::Pawn);
-                    let attacker = b.piece_on(mv.from).unwrap_or(Piece::Pawn);
-                    let promo = mv.promotion.map_or(0.0, |p| params.rest_mass(p));
-                    1_000_000_000
-                        + ((params.rest_mass(victim) + promo) * 1000.0 - params.rest_mass(attacker))
-                            as i32
-                } else if let Some(p) = mv.promotion {
-                    900_000_000 + (params.rest_mass(p) * 1000.0) as i32
-                } else if !captures_only_scores && self.killers[ply][0] == Some(mv) {
-                    800_000_000
-                } else if !captures_only_scores && self.killers[ply][1] == Some(mv) {
-                    790_000_000
-                } else {
-                    self.history[(us * 64 + mv.from as usize) * 64 + mv.to as usize]
-                };
-                (mv, score)
-            })
-            .collect();
-        out.sort_by_key(|&(_, s)| std::cmp::Reverse(s));
-        out
+        let buf = &mut self.move_bufs[ply];
+        for (mv, score) in buf.iter_mut() {
+            let mv = *mv;
+            *score = if Some(mv) == tt_move {
+                2_000_000_000
+            } else if is_capture(b, mv) {
+                let victim = b.piece_on(mv.to).unwrap_or(Piece::Pawn);
+                let attacker = b.piece_on(mv.from).unwrap_or(Piece::Pawn);
+                let promo = mv.promotion.map_or(0.0, |p| params.rest_mass(p));
+                1_000_000_000
+                    + ((params.rest_mass(victim) + promo) * 1000.0 - params.rest_mass(attacker))
+                        as i32
+            } else if let Some(p) = mv.promotion {
+                900_000_000 + (params.rest_mass(p) * 1000.0) as i32
+            } else if !captures_only_scores && self.killers[ply][0] == Some(mv) {
+                800_000_000
+            } else if !captures_only_scores && self.killers[ply][1] == Some(mv) {
+                790_000_000
+            } else {
+                self.history[(us * 64 + mv.from as usize) * 64 + mv.to as usize]
+            };
+        }
+        buf.sort_by_key(|&(_, s)| std::cmp::Reverse(s));
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -432,11 +448,8 @@ impl Searcher {
     ) -> f32 {
         let board = &pos.board;
         let in_check = !board.checkers().is_empty();
-        // Clear this ply's line on every entry, PV or not, before any early
-        // return. A null-window child that returns without clearing would leave
-        // a stale line from an earlier sibling, and the parent would append it
-        // to its PV: illegal moves in `info pv`, which crashed the UCI layer
-        // (ladder gen002). Only reporting changes; scores and moves don't.
+        // Clear this ply's PV on every entry before any early return so a non-PV
+        // child cannot leave a stale tail for its parent.
         if ply < self.pv.len() {
             self.pv[ply].clear();
         }
@@ -456,7 +469,7 @@ impl Searcher {
         self.seldepth = self.seldepth.max(ply as u32);
         let hm = board.halfmove_clock() as usize;
         if ply > 0 {
-            if self.is_repetition(hm) || insufficient_material(board) {
+            if self.is_repetition(hm) || insufficient_material_draw(board) {
                 return 0.0;
             }
             // Mate distance pruning.
@@ -482,8 +495,15 @@ impl Searcher {
             }
         }
 
-        let moves = legal_moves(board);
-        if moves.is_empty() {
+        let buf = &mut self.move_bufs[ply];
+        buf.clear();
+        board.generate_moves(|pm| {
+            for mv in pm {
+                buf.push((mv, 0));
+            }
+            false
+        });
+        if buf.is_empty() {
             return if in_check { -MATE + ply as f32 } else { 0.0 };
         }
         if hm >= 100 {
@@ -525,13 +545,15 @@ impl Searcher {
             }
         }
 
-        let ordered = self.order_moves(pos, params, moves, tt_move, ply, false);
+        self.score_and_sort_moves(pos, params, tt_move, ply, false);
         let orig_alpha = alpha;
         let mut best = -INF;
         let mut best_move = None;
         let us = board.side_to_move() as usize;
+        let n_moves = self.move_bufs[ply].len();
 
-        for (i, &(mv, _)) in ordered.iter().enumerate() {
+        for i in 0..n_moves {
+            let mv = self.move_bufs[ply][i].0;
             let quiet = !is_capture(board, mv) && mv.promotion.is_none();
             let child = pos.play(mv, params);
             self.stack.push(child.board.hash());
@@ -598,10 +620,11 @@ impl Searcher {
                 if score > alpha {
                     alpha = score;
                     if is_pv {
-                        let mut line = Vec::with_capacity(self.pv[ply + 1].len() + 1);
+                        let (left, right) = self.pv.split_at_mut(ply + 1);
+                        let line = &mut left[ply];
+                        line.clear();
                         line.push(mv);
-                        line.extend_from_slice(&self.pv[ply + 1]);
-                        self.pv[ply] = line;
+                        line.extend_from_slice(&right[0]);
                     }
                     if alpha >= beta {
                         if quiet {
@@ -649,7 +672,7 @@ impl Searcher {
         }
         self.seldepth = self.seldepth.max(ply as u32);
         let board = &pos.board;
-        if insufficient_material(board) {
+        if insufficient_material_draw(board) {
             return 0.0;
         }
         let in_check = !board.checkers().is_empty();
@@ -675,24 +698,31 @@ impl Searcher {
             }
             alpha = alpha.max(stand);
         }
-        let candidates: Vec<Move> = if in_check {
-            legal_moves(board)
+        let buf = &mut self.move_bufs[ply];
+        buf.clear();
+        if in_check {
+            board.generate_moves(|pm| {
+                for m in pm {
+                    buf.push((m, 0));
+                }
+                false
+            });
         } else {
             // Same moves, same order as filtering the full list.
-            let mut v = Vec::with_capacity(16);
             board.generate_moves(|pm| {
                 for m in pm {
                     if is_capture(board, m) || m.promotion.is_some() {
-                        v.push(m);
+                        buf.push((m, 0));
                     }
                 }
                 false
             });
-            v
-        };
-        let ordered = self.order_moves(pos, params, candidates, None, ply, true);
+        }
+        self.score_and_sort_moves(pos, params, None, ply, true);
         let mut best = stand;
-        for &(mv, _) in &ordered {
+        let n_moves = self.move_bufs[ply].len();
+        for i in 0..n_moves {
+            let mv = self.move_bufs[ply][i].0;
             if !in_check {
                 // Delta pruning with rest masses: even winning the victim (and a
                 // promotion) plus a pawn of slack cannot reach alpha.
@@ -716,10 +746,11 @@ impl Searcher {
                 if score > alpha {
                     alpha = score;
                     if self.track_qpv {
-                        let mut line = Vec::with_capacity(self.qpv[ply + 1].len() + 1);
+                        let (left, right) = self.qpv.split_at_mut(ply + 1);
+                        let line = &mut left[ply];
+                        line.clear();
                         line.push(mv);
-                        line.extend_from_slice(&self.qpv[ply + 1]);
-                        self.qpv[ply] = line;
+                        line.extend_from_slice(&right[0]);
                     }
                     if alpha >= beta {
                         break;

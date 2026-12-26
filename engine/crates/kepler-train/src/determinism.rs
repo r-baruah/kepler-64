@@ -144,12 +144,26 @@ pub fn run_unit(kind: &str, args: &[String], out: &Path) -> Result<String, Strin
         .ok_or_else(|| format!("{}: no result_hash", out.display()))
 }
 
+/// Resolve the engine directory when `--engine-dir` was left at its default `.`
+/// and the command was invoked from the repo root instead of `engine/`.
+fn resolve_engine_dir(engine_dir: &Path) -> PathBuf {
+    if engine_dir == Path::new(".")
+        && !engine_dir.join("data").is_dir()
+        && Path::new("engine/data").is_dir()
+    {
+        PathBuf::from("engine")
+    } else {
+        engine_dir.to_path_buf()
+    }
+}
+
 /// Prefix the `data/...` paths of a reference unit with the engine directory.
 fn resolve(args: &[String], engine_dir: &Path) -> Vec<String> {
+    let dir = resolve_engine_dir(engine_dir);
     args.iter()
         .map(|a| {
             if a.starts_with("data/") {
-                engine_dir.join(a).display().to_string()
+                dir.join(a).display().to_string()
             } else {
                 a.clone()
             }

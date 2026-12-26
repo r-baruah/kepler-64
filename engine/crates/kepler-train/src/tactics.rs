@@ -28,9 +28,9 @@ pub struct TacticsArgs {
     /// Stockfish binary (default: env KEPLER_STOCKFISH)
     #[arg(long)]
     stockfish: Option<PathBuf>,
-    /// Directory of ladder result JSON files (each has `games` with `opening` and `moves_uci`)
-    #[arg(long, default_value = "engine/results/ladder-gen002")]
-    games: PathBuf,
+    /// Directory of ladder result JSON files (default: results/ladder-gen002)
+    #[arg(long)]
+    games: Option<PathBuf>,
     #[arg(long, default_value_t = 200)]
     count: usize,
     #[arg(long, default_value_t = 1)]
@@ -52,8 +52,9 @@ pub struct TacticsArgs {
     /// Give up after examining this many positions
     #[arg(long = "max-scan", default_value_t = 30_000)]
     max_scan: usize,
-    #[arg(long, default_value = "engine/data/suites/tactics-own.epd")]
-    out: PathBuf,
+    /// Output EPD file (default: data/suites/tactics-own.epd)
+    #[arg(long)]
+    out: Option<PathBuf>,
 }
 
 /// The selection filter. `best` and `second` are Stockfish scores for the side to move.
@@ -107,9 +108,12 @@ struct Kept {
     second: Score,
 }
 
-fn collect(args: &TacticsArgs) -> Result<(Vec<Cand>, usize, Vec<String>), String> {
-    let mut files: Vec<PathBuf> = std::fs::read_dir(&args.games)
-        .map_err(|e| format!("{}: {e}", args.games.display()))?
+fn collect(
+    games_dir: &std::path::Path,
+    min_ply: usize,
+) -> Result<(Vec<Cand>, usize, Vec<String>), String> {
+    let mut files: Vec<PathBuf> = std::fs::read_dir(games_dir)
+        .map_err(|e| format!("{}: {e}", games_dir.display()))?
         .filter_map(|e| e.ok().map(|e| e.path()))
         .filter(|p| p.extension().is_some_and(|x| x == "json"))
         .collect();
@@ -133,7 +137,7 @@ fn collect(args: &TacticsArgs) -> Result<(Vec<Cand>, usize, Vec<String>), String
             let game = ngames;
             ngames += 1;
             for (ply, m) in mv.iter().enumerate() {
-                if ply >= args.min_ply
+                if ply >= min_ply
                     && b.status() == GameStatus::Ongoing
                     && chess::legal_moves(&b).len() >= 2
                     && seen.insert(fen4(&b))
@@ -170,9 +174,17 @@ pub fn run(args: TacticsArgs) -> Result<(), String> {
             "MultiPV=2".into(),
         ],
     )?;
+    let games_dir = args
+        .games
+        .clone()
+        .unwrap_or_else(|| util::resolve_engine_path("results/ladder-gen002"));
+    let out_path = args
+        .out
+        .clone()
+        .unwrap_or_else(|| util::resolve_engine_path("data/suites/tactics-own.epd"));
     let mut sf = Engine::start(&spec)?;
     let sf_name = sf.id_name.clone();
-    let (cands, ngames, names) = collect(&args)?;
+    let (cands, ngames, names) = collect(&games_dir, args.min_ply)?;
     let mut order: Vec<usize> = (0..cands.len()).collect();
     let mut rng = XorShift::new(args.seed);
     for i in (1..order.len()).rev() {
@@ -260,7 +272,7 @@ pub fn run(args: TacticsArgs) -> Result<(), String> {
          # command: kepler-train suite-build-tactics --games {} --count {} --seed {} --sf-depth {} --sf-threads {} --pre-depth {} --min-ply {} --per-game {} --out {}; built {}\n\
          # c0 holds Stockfish's best and second-best scores in cp for the side to move (centipawns here are Stockfish's, not Kepler units).\n",
         names.len(),
-        args.games.display(),
+        games_dir.display(),
         ngames,
         cands.len(),
         args.min_ply,
@@ -278,7 +290,7 @@ pub fn run(args: TacticsArgs) -> Result<(), String> {
         MIN_BEST / 2,
         MAX_BEST + 300,
         MIN_GAP / 2,
-        args.games.display(),
+        games_dir.display(),
         args.count,
         args.seed,
         args.sf_depth,
@@ -286,7 +298,7 @@ pub fn run(args: TacticsArgs) -> Result<(), String> {
         args.pre_depth,
         args.min_ply,
         args.per_game,
-        args.out.display(),
+        out_path.display(),
         util::utc_date(),
     );
     for (i, k) in kept.iter().enumerate() {
@@ -303,15 +315,15 @@ pub fn run(args: TacticsArgs) -> Result<(), String> {
             fmt_score(k.second),
         ));
     }
-    if let Some(p) = args.out.parent() {
+    if let Some(p) = out_path.parent() {
         std::fs::create_dir_all(p).map_err(|e| format!("{}: {e}", p.display()))?;
     }
-    std::fs::write(&args.out, text).map_err(|e| format!("{}: {e}", args.out.display()))?;
+    std::fs::write(&out_path, text).map_err(|e| format!("{}: {e}", out_path.display()))?;
     println!(
         "tactics: {} candidates, {scanned} examined, {} kept -> {}",
         cands.len(),
         kept.len(),
-        args.out.display()
+        out_path.display()
     );
     Ok(())
 }

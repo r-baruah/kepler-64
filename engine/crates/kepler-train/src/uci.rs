@@ -73,6 +73,7 @@ pub struct GoResult {
     pub bestmove: String,
     pub score: Option<Score>,
     pub depth: Option<u32>,
+    pub elapsed_ms: u64,
 }
 
 pub struct Engine {
@@ -188,8 +189,9 @@ impl Engine {
     ) -> Result<GoResult, String> {
         self.sync()?;
         self.send(position)?;
+        let t0 = Instant::now();
         self.send(&format!("go {go_args}"))?;
-        let deadline = Instant::now() + timeout;
+        let deadline = t0 + timeout;
         let mut score = None;
         let mut depth = None;
         loop {
@@ -210,6 +212,7 @@ impl Engine {
                         bestmove: bm,
                         score,
                         depth,
+                        elapsed_ms: t0.elapsed().as_millis() as u64,
                     });
                 }
                 Some("info") => {

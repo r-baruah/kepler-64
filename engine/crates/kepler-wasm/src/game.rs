@@ -1,10 +1,12 @@
 //! Game state and the engine calls, free of any JS types.
 
-use cozy_chess::{Board, Color, GameStatus, Piece};
+use cozy_chess::{Color, GameStatus};
 use kepler_core::eval::{self, Report};
 use kepler_core::params::{Generation, Params};
 use kepler_core::position::Position;
-use kepler_core::search::{Limits, Searcher, move_from_uci, move_to_uci};
+use kepler_core::search::{
+    Limits, Searcher, insufficient_material_draw, move_from_uci, move_to_uci,
+};
 use serde::{Deserialize, Serialize};
 
 /// Nodes per second assumed when turning `movetimeMs` into a node budget.
@@ -56,30 +58,6 @@ pub struct SearchOut {
     pub seldepth: u32,
     pub nodes: u64,
     pub pv: Vec<String>,
-}
-
-/// Draws that cozy-chess does not detect by itself.
-fn insufficient_material(b: &Board) -> bool {
-    if !(b.pieces(Piece::Pawn) | b.pieces(Piece::Rook) | b.pieces(Piece::Queen)).is_empty() {
-        return false;
-    }
-    let knights = b.pieces(Piece::Knight).len();
-    let bishops = b.pieces(Piece::Bishop);
-    if knights + bishops.len() <= 1 {
-        return true;
-    }
-    if knights == 0 {
-        let (mut light, mut dark) = (false, false);
-        for sq in bishops {
-            if (sq.file() as u8 + sq.rank() as u8) % 2 == 1 {
-                light = true;
-            } else {
-                dark = true;
-            }
-        }
-        return !(light && dark);
-    }
-    false
 }
 
 pub struct Game {
@@ -168,7 +146,7 @@ impl Game {
             }
             GameStatus::Ongoing => {}
         }
-        if insufficient_material(b) {
+        if insufficient_material_draw(b) {
             return Some(("1/2-1/2", "insufficient_material"));
         }
         let cur = *self.hashes.last().expect("history is never empty");

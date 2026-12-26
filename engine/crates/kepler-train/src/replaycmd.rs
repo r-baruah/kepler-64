@@ -56,8 +56,6 @@ pub struct ReplayArgs {
     out: PathBuf,
 }
 
-// ---------------------------------------------------------------- output types
-
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct SearchInfo {
@@ -139,8 +137,6 @@ struct ReplayOut {
     plies: Vec<PlyOut>,
 }
 
-// ------------------------------------------------------------------- rounding
-
 fn r4(x: f32) -> f32 {
     (x * 1e4).round() / 1e4
 }
@@ -152,6 +148,7 @@ fn round_report(r: &mut Report) {
         &mut t.bind,
         &mut t.space,
         &mut t.roche,
+        &mut t.tide,
         &mut t.score_white,
     ] {
         *v = r4(*v);
@@ -185,8 +182,6 @@ fn piece_letter(p: Piece) -> char {
         Piece::King => 'K',
     }
 }
-
-// ------------------------------------------------------------------------ PGN
 
 struct PgnGame {
     headers: BTreeMap<String, String>,
@@ -276,8 +271,6 @@ fn tokenize_movetext(text: &str) -> (Vec<String>, String) {
     }
     (san, result)
 }
-
-// ------------------------------------------------------------------ the game
 
 struct Job<'a> {
     params: &'a Params,
@@ -653,5 +646,19 @@ mod tests {
         assert_eq!(g[0].headers["White"], "x y");
         assert_eq!(g[1].san, ["d4", "d5"]);
         assert_eq!(g[1].result, "1/2-1/2");
+    }
+
+    #[test]
+    fn round_report_rounds_tide_term() {
+        let pos = Position::from_fen("4k3/8/8/8/8/3Q4/8/4K3 w - - 0 1").unwrap();
+        let p = Params {
+            lambda_tide: 0.34,
+            ..Params::default()
+        };
+        let mut r = eval::report(&pos, &p, None);
+        let raw_tide = r.terms.tide;
+        assert!(raw_tide != 0.0);
+        round_report(&mut r);
+        assert_eq!(r.terms.tide, r4(raw_tide));
     }
 }

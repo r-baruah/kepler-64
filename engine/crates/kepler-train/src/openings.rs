@@ -26,8 +26,9 @@ pub struct BuildArgs {
     max_cp: i32,
     #[arg(long, default_value_t = 1)]
     seed: u64,
-    #[arg(long, default_value = "engine/data/openings/balanced-200.epd")]
-    out: PathBuf,
+    /// Output EPD file (default: data/openings/balanced-200.epd)
+    #[arg(long)]
+    out: Option<PathBuf>,
 }
 
 fn fen4(b: &Board) -> String {
@@ -105,15 +106,19 @@ pub fn run(args: BuildArgs) -> Result<(), String> {
     for (i, b) in kept.iter().enumerate() {
         text.push_str(&format!("{b} ; id \"open-{:03}\"\n", i + 1));
     }
-    if let Some(parent) = args.out.parent() {
+    let out_path = args
+        .out
+        .clone()
+        .unwrap_or_else(|| util::resolve_engine_path("data/openings/balanced-200.epd"));
+    if let Some(parent) = out_path.parent() {
         std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
     }
-    std::fs::write(&args.out, text).map_err(|e| format!("{}: {e}", args.out.display()))?;
+    std::fs::write(&out_path, text).map_err(|e| format!("{}: {e}", out_path.display()))?;
     println!(
         "openings: tried {tried}, kept {}, duplicates {dupes}, unbalanced {unbalanced}, dead {dead}, {:.1}s -> {}",
         kept.len(),
         t0.elapsed().as_secs_f64(),
-        args.out.display()
+        out_path.display()
     );
     Ok(())
 }

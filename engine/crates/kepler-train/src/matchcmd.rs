@@ -149,10 +149,10 @@ fn play_game(
     black_spec: &EngineSpec,
     white_name: &str,
     black_name: &str,
-) -> GameRecord {
+) -> Result<GameRecord, String> {
     let mut moves: Vec<String> = Vec::new();
-    let (end, reason) = run_game(cfg, fen4, white_spec, black_spec, &mut moves);
-    GameRecord {
+    let (end, reason) = run_game(cfg, fen4, white_spec, black_spec, &mut moves)?;
+    Ok(GameRecord {
         opening: fen4.to_string(),
         white: white_name.to_string(),
         black: black_name.to_string(),
@@ -160,7 +160,7 @@ fn play_game(
         reason,
         plies: moves.len(),
         moves_uci: moves,
-    }
+    })
 }
 
 #[allow(clippy::collapsible_if)]
@@ -170,37 +170,34 @@ fn run_game(
     white_spec: &EngineSpec,
     black_spec: &EngineSpec,
     moves: &mut Vec<String>,
-) -> (End, String) {
+) -> Result<(End, String), String> {
     let start_fen = chess::fen_with_counters(fen4);
     let mut board = match Board::from_fen(&start_fen, false) {
         Ok(b) => b,
-        Err(e) => return (End::Draw, format!("bad_opening: {e:?}")),
+        Err(e) => return Ok((End::Draw, format!("bad_opening: {e:?}"))),
     };
     let mut white = match Engine::start(white_spec) {
         Ok(e) => e,
-        Err(m) => return (End::BlackWins, format!("engine_error(white): {m}")),
+        Err(m) => return Ok((End::BlackWins, format!("engine_error(white): {m}"))),
     };
     let mut black = match Engine::start(black_spec) {
         Ok(e) => e,
-        Err(m) => return (End::WhiteWins, format!("engine_error(black): {m}")),
+        Err(m) => return Ok((End::WhiteWins, format!("engine_error(black): {m}"))),
     };
     if let Err(m) = white.new_game() {
-        return (End::BlackWins, format!("engine_error(white): {m}"));
+        return Ok((End::BlackWins, format!("engine_error(white): {m}")));
     }
     if let Err(m) = black.new_game() {
-        return (End::WhiteWins, format!("engine_error(black): {m}"));
+        return Ok((End::WhiteWins, format!("engine_error(black): {m}")));
     }
     let mut sf = match &cfg.sf {
-        Some(p) => match Engine::start(&EngineSpec::plain(&p.to_string_lossy())) {
-            Ok(mut e) => {
-                let _ = e.new_game();
-                Some(e)
-            }
-            Err(m) => {
-                eprintln!("warning: adjudication engine failed to start: {m}");
-                None
-            }
-        },
+        Some(p) => {
+            let mut e = Engine::start(&EngineSpec::plain(&p.to_string_lossy()))
+                .map_err(|m| format!("adjudication engine failed to start: {m}"))?;
+            e.new_game()
+                .map_err(|m| format!("adjudication engine new_game failed: {m}"))?;
+            Some(e)
+        }
         None => None,
     };
     let (mut wtime, mut btime) = match cfg.limit {
@@ -212,10 +209,10 @@ fn run_game(
     let mut streak_sign = 0i32;
     loop {
         if let Some((e, r)) = chess::game_end(&board, &history) {
-            return (e, r.to_string());
+            return Ok((e, r.to_string()));
         }
         if moves.len() >= cfg.max_plies {
-            return (End::Draw, "max_plies".to_string());
+            return Ok((End::Draw, "max_plies".to_string()));
         }
         let stm = board.side_to_move();
         let (eng, name) = if stm == Color::White {
@@ -235,9 +232,7 @@ fn run_game(
                 )
             }
         };
-        let t0 = Instant::now();
         let res = eng.go(&position_cmd(&start_fen, moves), &go_args, timeout);
-        let elapsed = t0.elapsed().as_millis() as i64;
         let r = match res {
             Ok(r) => r,
             Err(m) => {
@@ -247,9 +242,10 @@ fn run_game(
                 } else {
                     format!("engine_error: {m}")
                 };
-                return fail(stm, reason);
+                return Ok(fail(stm, reason));
             }
         };
+        let elapsed = r.elapsed_ms as i64;
         if let Limit::Tc { inc_ms, .. } = cfg.limit {
             let clock = if stm == Color::White {
                 &mut wtime
@@ -258,7 +254,7 @@ fn run_game(
             };
             *clock -= elapsed;
             if *clock < 0 {
-                return fail(stm, "time_forfeit".to_string());
+                return Ok(fail(stm, "time_forfeit".to_string()));
             }
             *clock += inc_ms as i64;
         }
@@ -271,7 +267,7 @@ fn run_game(
                     position_cmd(&start_fen, moves),
                     r.bestmove
                 );
-                return fail(stm, format!("illegal_move: {}", r.bestmove));
+                return Ok(fail(stm, format!("illegal_move: {}", r.bestmove)));
             }
         };
         moves.push(r.bestmove.clone());
@@ -311,7 +307,7 @@ fn run_game(
                         } else {
                             End::BlackWins
                         };
-                        return (e, "adjudicated_sf".to_string());
+                        return Ok((e, "adjudicated_sf".to_string()));
                     }
                 }
             }
@@ -386,6 +382,12 @@ pub fn run(args: MatchArgs) -> Result<(), String> {
         chess::board_from_fen4(&o.fen4)?;
     }
     let n_games = args.games.unwrap_or(openings.len() * 2);
+    if let Some(ref sf_path) = args.adjudicate_sf {
+        let mut e = Engine::start(&EngineSpec::plain(&sf_path.to_string_lossy()))
+            .map_err(|m| format!("adjudication engine failed to start: {m}"))?;
+        e.new_game()
+            .map_err(|m| format!("adjudication engine new_game failed: {m}"))?;
+    }
     let cfg = Cfg {
         limit,
         max_plies: args.max_plies,
@@ -394,7 +396,7 @@ pub fn run(args: MatchArgs) -> Result<(), String> {
     let started = util::utc_iso();
     let t0 = Instant::now();
     let next = AtomicUsize::new(0);
-    let results: Mutex<Vec<Option<GameRecord>>> = Mutex::new(vec![None; n_games]);
+    let results: Mutex<Vec<Option<Result<GameRecord, String>>>> = Mutex::new(vec![None; n_games]);
     let done = AtomicUsize::new(0);
     let workers = args.concurrency.max(1).min(n_games.max(1));
     std::thread::scope(|s| {
@@ -414,15 +416,17 @@ pub fn run(args: MatchArgs) -> Result<(), String> {
                         play_game(&cfg, fen4, &b_spec, &a_spec, &args.b_name, &args.a_name)
                     };
                     let n = done.fetch_add(1, Ordering::SeqCst) + 1;
-                    eprintln!(
-                        "[{n}/{n_games}] game {} {} vs {}: {} ({}, {} plies)",
-                        i + 1,
-                        rec.white,
-                        rec.black,
-                        rec.result,
-                        rec.reason,
-                        rec.plies
-                    );
+                    if let Ok(ref g) = rec {
+                        eprintln!(
+                            "[{n}/{n_games}] game {} {} vs {}: {} ({}, {} plies)",
+                            i + 1,
+                            g.white,
+                            g.black,
+                            g.result,
+                            g.reason,
+                            g.plies
+                        );
+                    }
                     results.lock().unwrap()[i] = Some(rec);
                 }
             });
@@ -433,7 +437,7 @@ pub fn run(args: MatchArgs) -> Result<(), String> {
         .unwrap()
         .into_iter()
         .flatten()
-        .collect();
+        .collect::<Result<Vec<_>, _>>()?;
     let finished = util::utc_iso();
 
     // Score from A's point of view.

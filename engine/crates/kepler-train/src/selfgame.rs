@@ -136,10 +136,12 @@ impl Adjudicator {
     /// Resign: both this ply's mover and the previous ply's mover see the same side ahead
     /// by at least `resign_ku` (scores are in each mover's own view, so they have opposite
     /// signs: e.g. this mover <= -resign_ku and the previous mover >= +resign_ku), for
-    /// `resign_plies` consecutive plies. Plies strictly alternate sides, so "the side to
-    /// move scores <= -K and the previous mover >= +K" can only hold on every other ply;
-    /// this form is its symmetric extension (the side ahead may be to move too). Draw: ply >= draw_after and |score| <= draw_ku for
-    /// `draw_plies` consecutive plies. Mate scores (about +-30000) exceed any threshold.
+    /// `resign_plies` consecutive plies. Draw: `ply >= draw_after` and `|score| <= draw_ku`
+    /// for `draw_plies` consecutive plies. Mate scores (about +-30000) exceed any threshold.
+    ///
+    /// Note: plies strictly alternate sides, so "the side to move scores <= -K and the
+    /// previous mover >= +K" can only hold on every other ply; checking opposite signs
+    /// extends this symmetrically so either side can be to move.
     pub fn update(&mut self, ply: usize, score: Option<f32>) -> Option<Verdict> {
         if !self.adj.enabled {
             return None;
@@ -227,7 +229,7 @@ pub struct GameCfg {
     /// Record the PV leaf of every ply (TDLeaf).
     pub record: bool,
     /// Measure the recorded leaf at the end of the quiescence line from the PV leaf
-    /// (`Searcher::quiet_leaf`, T5) instead of at the PV leaf itself.
+    /// (`Searcher::quiet_leaf`) instead of at the PV leaf itself.
     pub quiet_leaf: bool,
     /// Temperature `T` (ku) in `v = tanh(eval / T)` for leaf values.
     pub temperature: f32,
@@ -447,7 +449,7 @@ pub fn play_game(
             }
         }
         let mv = mv.ok_or("no move")?;
-        out.moves.push(chess::move_to_uci(&b, mv));
+        out.moves.push(kepler_core::search::move_to_uci(&b, mv));
         hashes.push(b.hash());
         poss[0] = poss[0].play(mv, params[0]);
         poss[1] = poss[1].play(mv, params[1]);

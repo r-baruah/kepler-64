@@ -1,5 +1,5 @@
-//! `kepler-train evolve`, `evolve-shard`, `evolve-reduce`: cosmological natural selection
-//! (T3) with a cooling schedule (T4).
+//! `kepler-train evolve`, `evolve-shard`, `evolve-reduce`: SPSA optimization
+//! with a cooling schedule.
 //!
 //! Twin universes `theta+` and `theta-` around the current constants play each other; the
 //! winner pulls the constants towards itself. This is SPSA on playing strength.
@@ -84,12 +84,12 @@ pub fn with_theta(base: &Params, th: &[f32; NP]) -> Params {
     p
 }
 
-/// T4: perturbation size `c_K = c0 / (K+1)^0.101`.
+/// Perturbation size `c_K = c0 / (K+1)^0.101`.
 pub fn c_k(c0: f64, k: u64) -> f64 {
     c0 / libm::pow(k as f64 + 1.0, C_EXP)
 }
 
-/// T4: step size `a_K = a0 / (K+1+A)^0.602`.
+/// Step size `a_K = a0 / (K+1+A)^0.602`.
 pub fn a_k(a0: f64, big_a: f64, k: u64) -> f64 {
     a0 / libm::pow(k as f64 + 1.0 + big_a, A_EXP)
 }

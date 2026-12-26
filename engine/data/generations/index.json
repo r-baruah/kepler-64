@@ -89,7 +89,7 @@
         "depth": 4,
         "file": "results/gen004b-vs-gen003.json"
       },
-      "ladder": null
+      "ladder": "results/ladder-gen004.json"
     }
   ]
 }

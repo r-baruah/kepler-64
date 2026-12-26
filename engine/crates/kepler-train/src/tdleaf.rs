@@ -2,11 +2,11 @@
 //!
 //! Conventions
 //! * `v_t = tanh(eval_white(leaf_t) / T)` in the view of the side that moved at ply `t`;
-//!   a mate score gives `v_t = +-1` with zero gradient. `leaf_t` is the quiet leaf (T5):
-//!   the end of the quiescence line from the PV leaf. `T` is the learned temperature (T1).
+//!   a mate score gives `v_t = +-1` with zero gradient. `leaf_t` is the quiet leaf:
+//!   the end of the quiescence line from the PV leaf. `T` is the learned temperature.
 //! * `d_t = -v_{t+1} - v_t` (next value negated into the same view); the last ply uses the
 //!   game result for its mover (+1 / 0 / -1). Games stopped by the max-plies cap follow
-//!   `--capped-target` (T6): `drop` (default) gives them no gradient at all, `score` uses
+//!   `--capped-target`: `drop` (default) gives them no gradient at all, `score` uses
 //!   `tanh(final root search score / T)` as the last target, `draw` is the old behaviour.
 //! * Update direction `sum_t grad v_t * e_t`, `e_t = d_t - lambda * e_{t+1}`. The spec's
 //!   `sum_{j>=t} lambda^{j-t} d_j` is written with every `d_j` in one common view; with
@@ -14,15 +14,15 @@
 //!   `(-1)^{j-t}`, which is what the recursion implements. (With lambda = 0 the two agree.)
 //! * Gradient ASCENT on agreement: `v` moves toward its target, so theta += step.
 //! * Adam runs on theta normalised by its bound range `hi - lo`, so `--lr 0.01` means
-//!   "about 1% of a constant's allowed range per round" for all 12 constants alike. The
+//!   "about 1% of a constant's allowed range per round" for all 13 constants alike. The
 //!   result is projected onto the bounds.
 //! * `c` and `f_acc` are left unchanged (outer-loop constants).
-//! * Temperature (T1): `T` is parameterised as `log T` (bounds `T` in [0.5, 50]) and
+//! * Temperature: `T` is parameterised as `log T` (bounds `T` in [0.5, 50]) and
 //!   learned by the same Adam (same relative learning rate, relative to the `log T` bound
 //!   range) from `dv/dlogT = T * dv/dT = -(1 - v^2) * eval / T`, summed with the same `e_t`
 //!   weights as the constants (`grad_logT_sum`). `--no-learn-temperature` keeps it fixed.
 //!   `T` is not a law constant: it lives in the checkpoint and `training.temperature`.
-//! * `--conserve-mass` (T2): after each step the four masses are rescaled by one common
+//! * `--conserve-mass`: after each step the four masses are rescaled by one common
 //!   factor so `8 + 2 m_n + 2 m_b + 2 m_r + m_q` equals its value at the start of the run.
 //!
 //! Work units
@@ -90,7 +90,7 @@ pub struct PlayOpts {
     adj: AdjArgs,
 }
 
-/// T6: how games stopped at the ply cap enter the TD targets.
+/// How games stopped at the ply cap enter the TD targets.
 #[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CappedTarget {
     Drop,
@@ -108,7 +108,7 @@ impl CappedTarget {
     }
 }
 
-/// Temperature bounds (ku) and its Adam range on the log scale (T1).
+/// Temperature bounds (ku) and its Adam range on the log scale.
 pub const T_BOUNDS: (f32, f32) = (0.5, 50.0);
 pub const DEFAULT_T: f32 = 4.0;
 
@@ -564,7 +564,7 @@ pub fn total_mass(p: &Params) -> f64 {
     8.0 + 2.0 * (p.m_n + p.m_b + p.m_r) as f64 + p.m_q as f64
 }
 
-/// T2: rescale the four piece masses by one common factor so `total_mass == target`, then
+/// Rescale the four piece masses by one common factor so `total_mass == target`, then
 /// clamp to the bounds (a clamp can leave the total off target).
 pub fn conserve_mass(p: &mut Params, target: f64) {
     let have = total_mass(p) - 8.0;
@@ -1167,7 +1167,7 @@ mod tests {
         "2",
         "--lambda",
         "0.7",
-        // keep the capped games in the gradient (the pre-T6 behaviour) for the round trip
+        // keep capped games in the gradient (draw target) for the round-trip test
         "--capped-target",
         "draw",
     ];

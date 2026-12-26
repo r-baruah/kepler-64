@@ -185,6 +185,18 @@ pub fn yes() -> bool {
     true
 }
 
+/// Resolve a path relative to `engine/` whether running from `engine/` or the repo root.
+pub fn resolve_engine_path(rel_from_engine: &str) -> std::path::PathBuf {
+    let local = std::path::PathBuf::from(rel_from_engine);
+    if std::path::Path::new("data").is_dir() || local.exists() {
+        local
+    } else if std::path::Path::new("engine/data").is_dir() {
+        std::path::PathBuf::from("engine").join(rel_from_engine)
+    } else {
+        local
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
