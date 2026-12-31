@@ -14,7 +14,7 @@ Post-beta benchmarks, audits, and website expansion on `v1` (closing the Gen 4 l
 
 ### Website
 - **10 playable universes** (adding **Anti-Gravity**, **Equal Mass**, **Vacuum**, and **Short Light** alongside Home, Genesis, First Light, Hunger, Roche, and Undertow; [`web/content/universes.md`](web/content/universes.md)).
-- **Quiet Preprint landing page (`/`)** and **`/play` Watch mode** (live universe-vs-universe matches, Kepler Vision overlay, 3 node-budget levels `60k` / `400k` / `1.5M`, and live Mass / Space / Exposure readouts).
+- **Watch mode & Kepler Vision** (live universe-vs-universe matches, Kepler Vision overlay, 3 node-budget levels `60k` / `400k` / `1.5M`, and live Mass / Space / Exposure readouts).
 
 ## [1.0.0-beta.1] - 2026-11-23
 
